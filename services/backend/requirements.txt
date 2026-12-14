@@ -24,7 +24,7 @@ email-validator==2.3.0
 # Authentication
 # NOTE: Using PyJWT instead of python-jose to avoid ecdsa CVE-2024-23342
 PyJWT[crypto]==2.15.1
-passlib[bcrypt]==1.7.4
+passlib[bcrypt]==1.9.6
 
 # Configuration & Environment
 config==0.5.1
