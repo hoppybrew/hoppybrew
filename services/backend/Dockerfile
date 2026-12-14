@@ -5,7 +5,7 @@
 # -----------------------------------------------------------------------------
 # Stage 1: Builder - Install dependencies and build wheels
 # -----------------------------------------------------------------------------
-FROM python:3.12.8-slim AS builder
+FROM python:3.15.3-slim AS builder
 
 WORKDIR /build
 
@@ -23,7 +23,7 @@ RUN pip wheel --no-cache-dir --wheel-dir /wheels -r requirements.txt
 # -----------------------------------------------------------------------------
 # Stage 2: Production - Minimal runtime image
 # -----------------------------------------------------------------------------
-FROM python:3.12.8-slim AS production
+FROM python:3.15.3-slim AS production
 
 # Install runtime dependencies only (no build tools)
 RUN apt-get update && \
