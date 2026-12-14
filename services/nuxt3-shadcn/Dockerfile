@@ -5,7 +5,7 @@
 # -----------------------------------------------------------------------------
 # Stage 1: Builder - Install dependencies and build application
 # -----------------------------------------------------------------------------
-FROM node:22-alpine AS builder
+FROM node:26-alpine AS builder
 
 WORKDIR /app
 
@@ -34,7 +34,7 @@ RUN yarn run build
 # -----------------------------------------------------------------------------
 # Stage 2: Production - Minimal runtime image
 # -----------------------------------------------------------------------------
-FROM node:22-alpine AS production
+FROM node:26-alpine AS production
 
 # Install curl for health checks
 RUN apk add --no-cache curl
