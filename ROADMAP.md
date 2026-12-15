@@ -51,10 +51,3 @@ Wanted, but further out:
   depend on interest and on someone with the device to test it.
 - **Easier installs on home-server platforms**, for example an Unraid
   Community Applications template.
-
-## Not planned
-
-- **A hosted or cloud version.** HoppyBrew is self-hosted, and your brewing
-  data stays on your own server.
-- **Accounts outside your own install.** There is no sign-up with us and no
-  subscription, and that will not change.
