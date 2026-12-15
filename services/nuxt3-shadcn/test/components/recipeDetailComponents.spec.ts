@@ -387,6 +387,8 @@ describe('RecipeDetailParametersCard', () => {
     const text = wrapper.text().replace(/\s+/g, ' ')
     expect(text).toContain('OG--')
     expect(text).toContain('FG--')
+    // An empty value is a plain "--", with no unit after it.
+    for (const unit of ['L', 'min', '%', 'EBC']) expect(text).not.toContain(`-- ${unit}`)
     expect(text).not.toContain('NaN')
     expect(text).not.toContain('undefined')
     expect(wrapper.find('span.rounded-full').attributes('style')).toContain('background-color: rgb(163, 163, 163)')
@@ -492,7 +494,7 @@ describe('RecipeDetailVitalsCard', () => {
     expect(bare.find('[data-testid="vital-glass"]').attributes('data-fill')).toBe(RECIPE_NO_COLOUR_HEX)
   })
 
-  it('gives the figure, the glass and the parameters dot one colour', () => {
+  it('gives the glass and the parameters dot one colour', () => {
     const vitals = mount(RecipeDetailVitalsCard, { props: { recipe: RECIPE }, global: { stubs } })
     const params = mount(RecipeDetailParametersCard, {
       props: { recipe: RECIPE, isEditMode: false, form: recipeEditFormFrom(RECIPE) },
@@ -501,7 +503,21 @@ describe('RecipeDetailVitalsCard', () => {
     const hex = recipeDetailSrmColor(9)
     const rgb = `rgb(${[1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)).join(', ')})`
     expect(vitals.find('[data-testid="vital-glass"]').attributes('data-fill')).toBe(hex)
-    expect(vitals.find('[data-testid="vital-colour"] .text-3xl').attributes('style')).toContain(rgb)
     expect(params.find('span.rounded-full').attributes('style')).toContain(rgb)
+  })
+
+  it('keeps the colour figure in the text colour, for contrast, at any colour', () => {
+    // A pale beer's light yellow as text on a light card fails contrast; only
+    // the dot and the glass show the beer colour.
+    for (const est_color of [2, 9, 40, undefined]) {
+      const vitals = mount(RecipeDetailVitalsCard, {
+        props: { recipe: { ...RECIPE, est_color } as Recipe },
+        global: { stubs },
+      })
+      const figure = vitals.find('[data-testid="vital-colour-figure"]')
+      expect(figure.exists()).toBe(true)
+      expect(figure.attributes('style')).toBeUndefined()
+      expect(figure.html()).not.toMatch(/style=/)
+    }
   })
 })

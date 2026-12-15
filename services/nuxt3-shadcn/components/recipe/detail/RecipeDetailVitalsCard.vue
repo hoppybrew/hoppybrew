@@ -6,9 +6,10 @@
  * OG, FG and ABV are the recipe's own figures when it has them and the
  * estimates otherwise (`recipeVitals`), marked "est." -- since 2.1.0 the
  * server works those out from the ingredients. The colour is in the brewer's
- * EBC/SRM setting (`useColourUnit`, `storedColourIn`). The figure, the glass
- * and Brew Parameters' dot share one colour (`recipeDetailSrmColor`), grey
- * until the recipe has a colour; an ABV it does not have is "--", not "--%".
+ * EBC/SRM setting (`useColourUnit`, `storedColourIn`). The glass and Brew
+ * Parameters' dot share one colour (`recipeDetailSrmColor`), grey until the
+ * recipe has a colour; the colour figure stays in the text colour, for
+ * contrast. An ABV it does not have is "--", not "--%".
  */
 import { computed } from 'vue'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
@@ -64,7 +65,9 @@ const storedColour = computed(() => props.recipe.est_color ?? props.recipe.color
           <div class="text-sm text-muted-foreground mt-1">IBU</div>
         </div>
         <div class="text-center p-4 bg-muted/30 rounded-lg" data-testid="vital-colour">
-          <div class="text-3xl font-bold" :style="{ color: recipeDetailSrmColor(storedColour) }">
+          <!-- The figure keeps the text colour: a pale beer's light yellow on a
+               light card fails contrast. The glass shows the beer colour. -->
+          <div class="text-3xl font-bold" data-testid="vital-colour-figure">
             {{ numberOrDash(storedColourIn(storedColour, colourUnit), 0) }}
           </div>
           <div class="text-sm text-muted-foreground mt-1">{{ colourUnitLabel(colourUnit) }}</div>
