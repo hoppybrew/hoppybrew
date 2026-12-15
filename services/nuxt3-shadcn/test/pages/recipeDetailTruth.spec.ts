@@ -488,7 +488,8 @@ describe('#422: a stored 0 reads as 0 on both cards, and NULL as a dash', () => 
     expect(brewParameter(page, 'Boil Time')).toBe('BoilTime--min')
     expect(brewParameter(page, 'Efficiency')).toBe('Efficiency--%')
     expect(brewParameter(page, 'Color')).toBe('Color--EBC')
-    expect(vital(page, 'ABV')).toBe('--%ABV')
+    // No "%" after a dash: "--%" read as a figure (fresh-install test).
+    expect(vital(page, 'ABV')).toBe('--ABV')
     expect(vital(page, 'IBU')).toBe('--IBU')
     expect(vital(page, 'EBC')).toBe('--EBC')
   })
