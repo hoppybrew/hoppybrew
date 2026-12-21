@@ -2,7 +2,7 @@ import os
 from contextlib import asynccontextmanager
 import jwt
 from fastapi import FastAPI, Request, status
-from fastapi.responses import JSONResponse
+from fastapi.responses import HTMLResponse, JSONResponse
 from pydantic import BaseModel, ConfigDict
 from slowapi.errors import RateLimitExceeded
 from slowapi import _rate_limit_exceeded_handler
@@ -124,19 +124,20 @@ logger = get_logger("main")
 API_PREFIX = "/api"
 
 
-def _docs_config(production: bool) -> dict:
+def _docs_config(production: bool, docs: str = "signed-in") -> dict:
     """FastAPI docs endpoints config (issue #217).
 
-    The interactive docs and the OpenAPI schema leak the full API surface, so
-    they are disabled entirely in production; outside production they stay on at
-    their conventional paths.
+    The interactive docs and the OpenAPI schema describe the whole API, so
+    they are disabled entirely in production or with ``API_DOCS=off``. Otherwise
+    they stay at their conventional paths; who may read them is the allowlist's
+    business (``_build_public_auth_paths``): a signed-in browser by default.
     """
-    if production:
+    if production or docs == "off":
         return {"docs_url": None, "redoc_url": None, "openapi_url": None}
     return {"docs_url": "/docs", "redoc_url": "/redoc", "openapi_url": "/openapi.json"}
 
 
-def _build_public_auth_paths(production: bool) -> set:
+def _build_public_auth_paths(production: bool, docs: str = "signed-in") -> set:
     """Explicit allowlist of paths that never require authentication (issue #217).
 
     Keep this SMALL. Everything not listed here requires a valid token (the
@@ -176,11 +177,15 @@ def _build_public_auth_paths(production: bool) -> set:
         # api/endpoints/csp_report.py.
         f"{API_PREFIX}{csp_report.CSP_REPORT_PATH}",
     }
-    # API docs/OpenAPI are public ONLY outside production. In production they are
-    # also disabled at the app level (see _docs_config), so this is defence in
-    # depth for any residual route. They are app-level routes, so they have no
-    # /api spelling.
-    if not production:
+    # API docs/OpenAPI are public only with API_DOCS=public, and never in
+    # production. By default (API_DOCS=signed-in) they need the session cookie
+    # or a token like any API path: the browser that signed in to the app
+    # sends its cookie (path "/") when it opens /docs. Until 2.1.0 they were
+    # public whenever PRODUCTION was false, which the example setup is. In
+    # production they are also disabled at the app level (see _docs_config),
+    # so this is defence in depth for any residual route. They are app-level
+    # routes, so they have no /api spelling.
+    if not production and docs == "public":
         paths |= {"/docs", "/redoc", "/openapi.json"}
     return paths
 
@@ -344,14 +349,14 @@ app = FastAPI(
     },
     lifespan=lifespan,
     # Disable interactive docs / OpenAPI schema in production (issue #217).
-    **_docs_config(settings.PRODUCTION),
+    **_docs_config(settings.PRODUCTION, settings.API_DOCS),
 )
 # The API lives under /api and nowhere else (#378). It used to be mounted at
 # the root as well, so every endpoint answered at two URLs and /recipes,
 # /batches, /settings, /suppliers and /references collided
 # with the SPA's own page routes. What stays at the root is defined on the app
 # itself, below: "/" and "/health" (the container healthcheck and the
-# post-deploy check), plus the docs paths outside production.
+# post-deploy check), plus the docs paths unless PRODUCTION or API_DOCS=off.
 app.include_router(router, prefix=API_PREFIX)
 # CSP violation reports (#574): public, so on the app rather than in
 # api/router.py's guarded routers.
@@ -360,8 +365,41 @@ app.include_router(csp_report.router, prefix=API_PREFIX)
 
 # Explicit, documented allowlist of paths that never require authentication
 # (issue #217). Built from settings so /docs & /openapi.json are only public
-# outside production. See _build_public_auth_paths for the rationale.
-_PUBLIC_AUTH_PATHS = _build_public_auth_paths(settings.PRODUCTION)
+# with API_DOCS=public outside production. See _build_public_auth_paths.
+_PUBLIC_AUTH_PATHS = _build_public_auth_paths(settings.PRODUCTION, settings.API_DOCS)
+
+
+# The interactive docs a browser opens by hand (2.1.1). Signed out, a browser
+# asking for /docs used to get the API's bare JSON, {"detail":"Not
+# authenticated"}. A request that asks for HTML gets this page instead, with
+# the same 401; /openapi.json and every API client still get the JSON. Only
+# while the docs are served at all (not in production, not API_DOCS=off).
+DOCS_SIGN_IN_HTML = """<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sign in to HoppyBrew first</title>
+</head>
+<body>
+<main>
+<h1>Sign in to HoppyBrew first</h1>
+<p>The API documentation is for signed-in users.
+<a href="/">Open HoppyBrew</a>, sign in, then come back to this page.</p>
+</main>
+</body>
+</html>
+"""
+
+
+def _not_signed_in(request: Request, detail: str):
+    """The 401 for a request without a usable token: a short HTML page for a
+    browser opening the docs, the usual JSON for everything else."""
+    accept = request.headers.get("accept", "")
+    docs_pages = {app.docs_url, app.redoc_url} - {None}
+    if request.url.path in docs_pages and "text/html" in accept.lower():
+        return HTMLResponse(status_code=401, content=DOCS_SIGN_IN_HTML)
+    return JSONResponse(status_code=401, content={"detail": detail})
 
 
 # Auth enforcement middleware. Added BEFORE CORS so CORS (added after, hence
@@ -378,15 +416,13 @@ async def enforce_authentication(request: Request, call_next):
     # authenticated by the cookie must also carry the CSRF header.
     token, from_cookie = request_token(request)
     if not token:
-        return JSONResponse(status_code=401, content={"detail": "Not authenticated"})
+        return _not_signed_in(request, "Not authenticated")
     if not csrf_satisfied(request, from_cookie):
         return JSONResponse(status_code=403, content={"detail": CSRF_DETAIL})
     try:
         jwt.decode(token, settings.SECRET_KEY, algorithms=[settings.ALGORITHM])
     except Exception:
-        return JSONResponse(
-            status_code=401, content={"detail": "Invalid or expired token"}
-        )
+        return _not_signed_in(request, "Invalid or expired token")
     return await call_next(request)
 
 
