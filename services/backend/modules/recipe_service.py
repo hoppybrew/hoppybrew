@@ -34,6 +34,7 @@ from Database.Models.stock_ledger import StockItem
 from modules.brewing_calculations import calculate_abv, recipe_ibu
 from modules.colour import (
     COLOUR_SOURCE_BEERXML,
+    COLOUR_SOURCE_COMPUTED,
     COLOUR_SOURCE_ENTERED,
     beerxml_fermentable_colour_unit,
     colour_source_after_edit,
@@ -43,6 +44,7 @@ from modules.colour import (
     srm_to_ebc,
     to_stored_malt_colour,
 )
+from modules.recipe_estimates import ESTIMATE_COLUMNS, estimate_recipe, ibu_gravity
 from modules.recipe_ownership import detach_library_rows
 
 logger = get_logger(__name__)
@@ -150,7 +152,9 @@ def calculate_recipe_metrics(
     when the inputs needed to compute them are missing or invalid.
 
     The IBU is ``brewing_calculations.recipe_ibu``: every addition over the
-    batch volume at the OG, per hop use, the way Brewfather computes it (#454).
+    batch volume at the OG (the recipe's ``og``, else its ``est_og``:
+    ``recipe_estimates.ibu_gravity``), per hop use, the way Brewfather
+    computes it (#454).
     ``boil_volume`` no longer enters it -- dividing by the pre-boil volume put
     every boil-only recipe 20-44 % below Brewfather's figure -- and is kept so
     callers need not change.
@@ -163,10 +167,11 @@ def calculate_recipe_metrics(
         except ValueError:
             pass
 
-    if recipe.og is not None and target_batch_size:
+    gravity = ibu_gravity(recipe)
+    if gravity is not None and target_batch_size:
         metrics.ibu = recipe_ibu(
             recipe.hops,
-            recipe.og,
+            gravity,
             target_batch_size,
             boil_time_min=getattr(recipe, "boil_time", None),
         )
@@ -451,10 +456,169 @@ def touch_recipe(db: Session, recipe_id: int) -> None:
     )
 
 
+# The columns of an ingredient row that the recipe's stored figures are
+# computed from: a hop's for the IBU, a malt's for the colour and the
+# estimated OG (``modules.recipe_estimates``), a yeast's for the estimated FG.
+# The hop and colour sets are the ones ``batch_service`` reads when a brewed
+# snapshot follows its batch (#604).
+METRIC_INPUTS = {
+    "hops": frozenset({"amount", "alpha", "use", "time", "form"}),
+    "fermentables": frozenset(
+        {"amount", "color", "potential", "yield_", "type", "add_after_boil"}
+    ),
+    "yeasts": frozenset({"attenuation"}),
+}
+
+# The recipe columns the estimates are worked out from: a change to any of them
+# through ``PUT``/``PATCH /recipes/{id}`` recomputes them, as an ingredient
+# change does. ``og`` and ``fg`` are inputs, never outputs: the estimated FG
+# and ABV follow the OG and FG the recipe is shown with.
+ESTIMATE_INPUT_COLUMNS = frozenset({"batch_size", "efficiency", "equipment_id", "og", "fg"})
+
+
+def _batch_size(recipe) -> float:
+    try:
+        return float(recipe.batch_size or 0)
+    except (TypeError, ValueError):
+        return 0.0
+
+
+def refresh_estimates(recipe: "models.Recipes") -> None:
+    """Write the estimated OG, FG and ABV (``modules.recipe_estimates``).
+
+    All three are replaced together; a figure that can no longer be worked out
+    is cleared rather than kept, because it described inputs the recipe no
+    longer has. No marker column says they were computed (that would take a
+    migration): the ``est_*`` columns are the estimates. ``og``, ``fg`` and
+    ``abv`` -- the brewer's own or the import's figures -- are never written
+    here.
+    """
+    estimates = estimate_recipe(recipe)
+    recipe.est_og = estimates.og
+    recipe.est_fg = estimates.fg
+    recipe.est_abv = estimates.abv
+
+
+def _refresh_ibu(recipe: "models.Recipes", batch_size: float) -> None:
+    """Recompute the stored IBU at the recipe's OG, else its estimated OG.
+
+    With no gravity at all the IBU is cleared: a figure worked out at an
+    estimate that is gone described a grain bill the recipe no longer has.
+    """
+    if ibu_gravity(recipe) is None:
+        recipe.ibu = None
+        return
+    recipe.ibu = calculate_recipe_metrics(recipe, batch_size, recipe.boil_size).ibu
+
+
+def refresh_ingredient_metrics(
+    db: Session, recipe: "models.Recipes", segment: str
+) -> None:
+    """Recompute the figures a hop, malt or yeast change has made stale.
+
+    Called by the single-ingredient routes, which are how the recipe page adds,
+    edits and removes ingredients. The figures come from
+    :func:`calculate_recipe_metrics` (the code the scaling preview and the
+    brewed snapshot use) and ``modules.recipe_estimates``, so there is one
+    definition of each.
+
+    - **Fermentables and yeasts** set ``est_og``, ``est_fg`` and ``est_abv``
+      when the recipe has a batch size: :func:`refresh_estimates`.
+    - **Fermentables** also set ``est_color`` (SRM, marked ``computed``).
+    - **Hops** set ``ibu``, at the recipe's ``og`` or, without one, at the
+      estimated OG -- so hops get an IBU as soon as there are malts. A malt or
+      yeast change recomputes the IBU too when it moved the gravity the IBU is
+      worked out at (a recipe without an ``og``).
+
+    When the change leaves nothing to compute from -- the last bittering hop or
+    the last malt removed -- the figure is cleared rather than kept: it
+    described ingredients the recipe no longer has.
+
+    Misc changes enter no figure. ``og``, ``fg`` and ``abv`` are the brewer's
+    own figures and are never touched here.
+
+    Flushes, so the change is in the collection it reads; does not commit.
+    """
+    if segment not in METRIC_INPUTS:
+        return
+    db.flush()
+    db.expire(recipe, [segment])
+    batch_size = _batch_size(recipe)
+    if batch_size <= 0:
+        return
+
+    gravity_before = ibu_gravity(recipe)
+    if segment in ("fermentables", "yeasts"):
+        refresh_estimates(recipe)
+    if segment == "hops":
+        if ibu_gravity(recipe) is not None:
+            _refresh_ibu(recipe, batch_size)
+    elif ibu_gravity(recipe) != gravity_before and recipe.hops:
+        _refresh_ibu(recipe, batch_size)
+
+    if segment == "fermentables":
+        metrics = calculate_recipe_metrics(recipe, batch_size, recipe.boil_size)
+        recipe.est_color = metrics.srm
+        recipe.est_color_source = (
+            COLOUR_SOURCE_COMPUTED if metrics.srm is not None else None
+        )
+
+
+def refresh_after_column_change(
+    db: Session, db_recipe: "models.Recipes", before: dict, changes: dict
+) -> None:
+    """Recompute what a ``PUT``/``PATCH`` of the recipe's own columns made stale.
+
+    ``before`` holds :data:`ESTIMATE_INPUT_COLUMNS` as they were. A change to
+    the batch size, efficiency or equipment re-estimates OG, FG and ABV; a new
+    ``og`` or ``fg`` re-works the FG and ABV that follow them. The IBU follows
+    when the volume or the gravity it is worked out at moved, and the colour
+    when the volume did. A request that writes ``est_og``, ``est_fg`` or
+    ``est_abv`` itself is taken at its word: nothing is re-estimated over it.
+    Only real changes count, so a form that sends a value back unchanged
+    leaves an imported recipe's figures alone.
+    """
+    changed = {
+        column
+        for column in ESTIMATE_INPUT_COLUMNS
+        if column in changes and before.get(column) != getattr(db_recipe, column)
+    }
+    if not changed:
+        return
+    batch_size = _batch_size(db_recipe)
+    if batch_size <= 0:
+        return
+    if "equipment_id" in changed:
+        # The relationship still holds the old pot until it is re-read.
+        db.flush()
+        db.expire(db_recipe, ["equipment"])
+    gravity_before = before.get("_ibu_gravity")
+    if not any(column in changes for column in ESTIMATE_COLUMNS):
+        refresh_estimates(db_recipe)
+    if db_recipe.hops and (
+        "batch_size" in changed or ibu_gravity(db_recipe) != gravity_before
+    ):
+        _refresh_ibu(db_recipe, batch_size)
+    if "batch_size" in changed and db_recipe.fermentables:
+        metrics = calculate_recipe_metrics(db_recipe, batch_size, db_recipe.boil_size)
+        db_recipe.est_color = metrics.srm
+        db_recipe.est_color_source = (
+            COLOUR_SOURCE_COMPUTED if metrics.srm is not None else None
+        )
+
+
+def _estimate_inputs(db_recipe: "models.Recipes") -> dict:
+    """The recipe's estimate inputs before a write, for :func:`refresh_after_column_change`."""
+    values = {column: getattr(db_recipe, column) for column in ESTIMATE_INPUT_COLUMNS}
+    values["_ibu_gravity"] = ibu_gravity(db_recipe)
+    return values
+
+
 def add_ingredient(db: Session, segment: str, recipe_id: int, ingredient):
     """Add one ingredient row of type ``segment`` (``hops``, ...); commit."""
     model_cls, _schema, _label = RECIPE_INGREDIENTS[segment]
-    ensure_not_brewed(get_recipe_row(db, recipe_id))
+    recipe = get_recipe_row(db, recipe_id)
+    ensure_not_brewed(recipe)
 
     values = ingredient.model_dump()
     if segment == "fermentables":
@@ -463,6 +627,7 @@ def add_ingredient(db: Session, segment: str, recipe_id: int, ingredient):
         )
     db_row = model_cls(**values, recipe_id=recipe_id)
     db.add(db_row)
+    refresh_ingredient_metrics(db, recipe, segment)
     touch_recipe(db, recipe_id)
     db.commit()
     db.refresh(db_row)
@@ -489,16 +654,23 @@ def update_ingredient(
 ):
     """Overwrite one ingredient row with the payload; commit."""
     db_row = _get_ingredient_row(db, segment, recipe_id, ingredient_id)
-    ensure_not_brewed(get_recipe_row(db, recipe_id))
+    recipe = get_recipe_row(db, recipe_id)
+    ensure_not_brewed(recipe)
 
     values = ingredient.model_dump()
     if segment == "fermentables" and "color" in values:
         values["color_source"] = colour_source_after_edit(
             db_row.color, db_row.color_source, values["color"]
         )
+    inputs = METRIC_INPUTS.get(segment, frozenset())
+    before = {column: getattr(db_row, column) for column in inputs}
     for key, value in values.items():
         setattr(db_row, key, value)
 
+    # A renamed hop, or a note added to a malt, is no reason to replace the
+    # stored IBU or colour -- an imported recipe would lose its figure.
+    if any(before[column] != getattr(db_row, column) for column in inputs):
+        refresh_ingredient_metrics(db, recipe, segment)
     touch_recipe(db, recipe_id)
     db.commit()
     db.refresh(db_row)
@@ -510,9 +682,11 @@ def delete_ingredient(
 ) -> None:
     """Delete one ingredient row; commit."""
     db_row = _get_ingredient_row(db, segment, recipe_id, ingredient_id)
-    ensure_not_brewed(get_recipe_row(db, recipe_id))
+    recipe = get_recipe_row(db, recipe_id)
+    ensure_not_brewed(recipe)
 
     db.delete(db_row)
+    refresh_ingredient_metrics(db, recipe, segment)
     touch_recipe(db, recipe_id)
     db.commit()
 
@@ -638,10 +812,14 @@ def update_recipe(db: Session, recipe_id: int, recipe: "schemas.RecipeBase"):
         exclude={"hops", "fermentables", "yeasts", "miscs", "style"}
     )
     _mark_est_color(db_recipe, changes)
+    before = _estimate_inputs(db_recipe)
     for key, value in changes.items():
         setattr(db_recipe, key, value)
     # Replace the child ingredient rows via the shared helper (#234).
     replace_recipe_ingredients(db, recipe_id, recipe, delete_existing=True)
+    db.flush()
+    db.expire(db_recipe, ["hops", "fermentables", "yeasts"])
+    refresh_after_column_change(db, db_recipe, before, changes)
     # A PUT replaces the ingredient rows even when no recipe column changed.
     touch_recipe(db, recipe_id)
     db.commit()
@@ -663,8 +841,10 @@ def patch_recipe(db: Session, recipe_id: int, recipe_update: "schemas.RecipePatc
 
     # Update only the fields the caller actually sent.
     _mark_est_color(db_recipe, changes)
+    before = _estimate_inputs(db_recipe)
     for key, value in changes.items():
         setattr(db_recipe, key, value)
+    refresh_after_column_change(db, db_recipe, before, changes)
 
     db.commit()
     return fetch_recipe(db, recipe_id)

@@ -70,6 +70,9 @@
       </CardContent>
     </Card>
 
+    <!-- Carbonating in the keg: regulator pressure and keg temperature ---- -->
+    <BatchCarbonationGuide v-if="showCarbonationGuide" :batch="batch" />
+
     <!-- The dated actions this phase already had ------------------------- -->
     <!--
       Cold crash and dry hop are read from `batch_tasks`, the table that
@@ -149,6 +152,16 @@
       </CardContent>
     </Card>
 
+    <!-- The trend for the whole batch, with where conditioning began, and
+         the keg readings (temperature, regulator pressure) under it. -->
+    <FermentationTracker
+      :batch-id="batch.id"
+      phase="conditioning"
+      :conditioning-start="batch.conditioning_start_date ?? null"
+      :packaged-on="batch.packaging_date ?? null"
+      :as-brewed="batch.as_brewed ?? null"
+    />
+
     <BatchConditioningSheet
       v-model:open="showConditioningSheet"
       :batch="batch"
@@ -186,7 +199,14 @@
  *  - **Move the batch.** "Package Beer" opens the T7b2 sheet, and the batch
  *    reaches `packaging` only as the result of a successful
  *    `POST /batches/{id}/package`.
+ *
+ * Below the record: the carbonation guide (regulator pressure and keg
+ * temperature, `BatchCarbonationGuide`) while the beer may still be
+ * force-carbonated, and the trend for the whole batch with where
+ * conditioning began (`FermentationTracker` with `phase="conditioning"`),
+ * where keg readings are added by hand.
  */
+import { formatDate } from '@/lib/dates'
 import { computed, ref } from 'vue'
 import {
   Card,
@@ -199,6 +219,9 @@ import { Button } from '@/components/ui/button'
 import { Icon } from '#components'
 import BatchConditioningSheet from '@/components/batch/BatchConditioningSheet.vue'
 import BatchPackagingSheet from '@/components/batch/BatchPackagingSheet.vue'
+import BatchCarbonationGuide from '@/components/batch/BatchCarbonationGuide.vue'
+import FermentationTracker from '@/components/batch/FermentationTracker.vue'
+import { showsCarbonationGuide } from '@/lib/carbonationGuide'
 import type { Batch, BatchTask } from '@/composables/useBatches'
 
 const props = withDefaults(
@@ -222,6 +245,8 @@ const showConditioningSheet = ref(false)
 const showPackagingSheet = ref(false)
 
 const canPackage = computed(() => props.batch?.status === 'conditioning')
+
+const showCarbonationGuide = computed(() => showsCarbonationGuide(props.batch))
 
 /** The two milestone types this phase is about, in the order they happen. */
 const CONDITIONING_MILESTONES = ['dry_hop', 'cold_crash']
@@ -258,13 +283,7 @@ const conditioningTasks = computed(() =>
 /** A date column as a brewer reads it, or null when the column is empty. */
 function fmtDate(value: unknown): string | null {
   if (!value) return null
-  const d = new Date(`${String(value).slice(0, 10)}T00:00:00`)
-  if (Number.isNaN(d.getTime())) return null
-  return d.toLocaleDateString('en-GB', {
-    day: '2-digit',
-    month: 'short',
-    year: 'numeric',
-  })
+  return formatDate(String(value).slice(0, 10), { empty: '' }) || null
 }
 
 /**

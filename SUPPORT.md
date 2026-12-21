@@ -1,14 +1,17 @@
 # Getting help with HoppyBrew
 
-HoppyBrew is a self-hosted hobby project maintained in spare time. There is no
-paid support and no guaranteed response time, but questions and reports are
-welcome.
+HoppyBrew is a self-hosted hobby project. There is no paid support and no
+guaranteed response time, but questions and reports are welcome.
+
+HoppyBrew is maintained in spare time; issues are usually looked at about once
+a week, often at the weekend. Bugs with clear steps to reproduce come first.
 
 ## Before you ask
 
-- **Setting it up**: the [Quick Start](README.md#quick-start) runs the app from
-  source; [`docker-compose.example.yml`](docker-compose.example.yml) runs a
-  released image with nothing to build. Configuration is documented in
+- **Setting it up**: the [Quick Start](README.md#quick-start) runs a released
+  image with [`docker-compose.example.yml`](docker-compose.example.yml), with
+  nothing to build. To run the app from source instead, follow
+  [DEVELOPMENT_GUIDE.md](DEVELOPMENT_GUIDE.md). Configuration is documented in
   [`.env.example`](.env.example).
 - **Development**: [DEVELOPMENT_GUIDE.md](DEVELOPMENT_GUIDE.md), including its
   Troubleshooting section.
@@ -17,6 +20,10 @@ welcome.
   first; your question may already have an answer.
 
 ## Asking a question or reporting a bug
+
+Questions, ideas and "how do I…" go to
+[GitHub Discussions](https://github.com/hoppybrew/hoppybrew/discussions). What
+is planned is in the [roadmap](ROADMAP.md).
 
 Open an [issue](https://github.com/hoppybrew/hoppybrew/issues/new/choose) and pick
 the template that fits. For a bug, say which version you run (shown on the

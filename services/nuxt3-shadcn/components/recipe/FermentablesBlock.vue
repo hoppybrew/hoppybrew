@@ -12,19 +12,34 @@
           </span>
         </div>
       </div>
-      <div v-if="showLinkingControls" class="flex items-center gap-2">
-        <Badge v-if="linkedCount > 0" variant="outline" class="text-green-600 border-green-300">
-          <Icon name="lucide:link" class="w-3 h-3 mr-1" />
-          {{ linkedCount }} linked
-        </Badge>
-        <Badge v-if="unlinkedCount > 0" variant="outline" class="text-amber-600 border-amber-300">
-          <Icon name="lucide:unlink" class="w-3 h-3 mr-1" />
-          {{ unlinkedCount }} unlinked
-        </Badge>
+      <div class="flex items-center gap-2 flex-wrap justify-end">
+        <div v-if="showLinkingControls" class="flex items-center gap-2">
+          <Badge v-if="linkedCount > 0" variant="outline" class="text-green-600 border-green-300">
+            <Icon name="lucide:link" class="w-3 h-3 mr-1" />
+            {{ linkedCount }} linked
+          </Badge>
+          <!-- "Unlinked" only when there is stock to link to: on an install
+               without stock items it pointed at nothing. -->
+          <Badge
+            v-if="hasStock && unlinkedCount > 0" variant="outline" class="text-amber-600 border-amber-300"
+            title="Not linked to an inventory item" data-testid="unlinked-badge-fermentables">
+            <Icon name="lucide:unlink" class="w-3 h-3 mr-1" />
+            {{ unlinkedCount }} unlinked
+          </Badge>
+        </div>
+        <Button
+          v-if="editable" variant="outline" size="sm" class="min-h-10"
+          data-testid="ingredient-add-fermentable" @click="emit('add')">
+          <Icon name="lucide:plus" class="w-4 h-4 mr-1" />
+          Add fermentable
+        </Button>
       </div>
     </div>
 
     <div class="space-y-2">
+      <p v-if="!fermentables.length" class="text-sm text-muted-foreground py-2">
+        No fermentables yet.
+      </p>
       <div
         v-for="(fermentable, index) in fermentables" :key="fermentable.id || index"
         class="group relative flex items-stretch rounded-lg border transition-colors" :class="[
@@ -75,7 +90,7 @@
               </span>
               <span v-if="fermentable.color" class="flex items-center gap-1">
                 <Icon name="lucide:palette" class="w-3 h-3" />
-                {{ Math.round(maltEbc(fermentable.color) ?? 0) }} EBC
+                {{ Math.round(storedColourIn(fermentable.color, colourUnit) ?? 0) }} {{ colourUnitLabel(colourUnit) }}
               </span>
             </div>
           </div>
@@ -93,11 +108,14 @@
           <!-- Link button -->
           <Button
             v-if="showLinkingControls" variant="ghost" size="icon"
-            class="flex-shrink-0 opacity-0 group-hover:opacity-100 transition-opacity"
+            class="flex-shrink-0 opacity-0 group-hover:opacity-100 pointer-coarse:opacity-100 transition-opacity"
             :class="getLinkedItem(fermentable) ? 'text-green-600' : 'text-muted-foreground'"
             @click="openLinkDialog(fermentable)">
             <Icon :name="getLinkedItem(fermentable) ? 'lucide:link' : 'lucide:link-2'" class="w-4 h-4" />
           </Button>
+          <RecipeIngredientRowActions
+            v-if="editable" :name="fermentable.name" :test-id="`fermentable-${fermentable.id}`"
+            @edit="emit('edit', fermentable)" @remove="emit('remove', fermentable)" />
         </div>
       </div>
     </div>
@@ -121,24 +139,37 @@
 <script setup lang="ts">
 import type { RecipeFermentable as Fermentable } from '~/types/recipe'
 import type { LinkedStockItem } from '~/types/inventory'
-// `color` is stored in SRM; it is shown, and swatched, in EBC (#427).
-import { storedColourToEbc as maltEbc } from '@/lib/colour'
+// `color` is stored in SRM; it is swatched in EBC (#427) and shown in the
+// brewer's EBC/SRM setting.
+import { storedColourIn, storedColourToEbc as maltEbc } from '@/lib/colour'
+import { colourUnitLabel, useColourUnit } from '@/composables/useColourUnit'
 
 interface Props {
   fermentables: Fermentable[]
   showLinkingControls?: boolean
   linkedItems?: Map<number, LinkedStockItem>
+  /** Is there any stock item to link to? Without one, no "unlinked" count. */
+  hasStock?: boolean
+  /** Add, edit and remove controls: a writer editing the recipe. */
+  editable?: boolean
 }
 
 const props = withDefaults(defineProps<Props>(), {
   showLinkingControls: false,
+  editable: false,
+  hasStock: true,
   linkedItems: () => new Map()
 })
+
+const colourUnit = useColourUnit()
 
 const emit = defineEmits<{
   (e: 'link', fermentableId: number, stockItemId: number): void
   (e: 'unlink', fermentableId: number): void
   (e: 'create-new', fermentable: Fermentable): void
+  (e: 'add'): void
+  (e: 'edit', row: Fermentable): void
+  (e: 'remove', row: Fermentable): void
 }>()
 
 // Link dialog state
