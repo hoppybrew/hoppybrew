@@ -11,6 +11,7 @@ import {
   brewedSnapshotBatchLabel,
   emptyRecipeEditForm,
   formatRecipeGravity,
+  RECIPE_NO_COLOUR_HEX,
   recipeDetailSrmColor,
   recipeDetailStyleId,
   recipeDetailStyleName,
@@ -21,6 +22,7 @@ import {
   recipeStartBatchPrefill,
   recipeStockLinkPairs,
 } from '@/composables/recipeDetail'
+import { getBeerHexFromColor } from '@/lib/beerColor'
 import type { BeerStyle } from '@/types/beer-style'
 import type { Recipe } from '@/types/recipe'
 
@@ -37,18 +39,23 @@ const RECIPE = {
 } as Recipe
 
 describe('recipeDetailSrmColor', () => {
-  it('is grey when there is no colour', () => {
-    expect(recipeDetailSrmColor(null)).toBe('#888888')
-    expect(recipeDetailSrmColor(undefined)).toBe('#888888')
+  it('is a neutral grey when there is no colour', () => {
+    expect(recipeDetailSrmColor(null)).toBe(RECIPE_NO_COLOUR_HEX)
+    expect(recipeDetailSrmColor(undefined)).toBe(RECIPE_NO_COLOUR_HEX)
+    expect(recipeDetailSrmColor(Number.NaN)).toBe(RECIPE_NO_COLOUR_HEX)
+  })
+
+  it('is the beer glass colour, so the dot and the glass are one shade', () => {
+    for (const srm of [1, 4.4, 9.6, 17, 40]) {
+      expect(recipeDetailSrmColor(srm)).toBe(getBeerHexFromColor(srm))
+    }
   })
 
   it('rounds to the nearest step and clamps to 1..40', () => {
-    expect(recipeDetailSrmColor(1)).toBe('#FFE699')
-    expect(recipeDetailSrmColor(9.6)).toBe('#DE7C00')
-    expect(recipeDetailSrmColor(0)).toBe('#FFE699')
-    expect(recipeDetailSrmColor(-3)).toBe('#FFE699')
-    expect(recipeDetailSrmColor(40)).toBe('#36080A')
-    expect(recipeDetailSrmColor(250)).toBe('#36080A')
+    expect(recipeDetailSrmColor(9.6)).toBe(getBeerHexFromColor(10))
+    expect(recipeDetailSrmColor(0)).toBe(getBeerHexFromColor(1))
+    expect(recipeDetailSrmColor(-3)).toBe(getBeerHexFromColor(1))
+    expect(recipeDetailSrmColor(250)).toBe(getBeerHexFromColor(40))
   })
 })
 
@@ -118,6 +125,8 @@ describe('the edit form', () => {
       batchSizeUnit: 'liters',
       boilTime: '',
       efficiency: '',
+      og: '',
+      fg: '',
       notes: '',
     })
     expect(emptyRecipeEditForm()).not.toBe(emptyRecipeEditForm())
@@ -131,6 +140,8 @@ describe('the edit form', () => {
       batchSizeUnit: 'liters',
       boilTime: '60',
       efficiency: '72',
+      og: '',
+      fg: '',
       notes: 'Dry hop on day 5',
     })
   })
@@ -144,6 +155,8 @@ describe('the edit form', () => {
       batchSizeUnit: 'liters',
       boilTime: '',
       efficiency: '',
+      og: '',
+      fg: '',
       notes: '',
     })
   })
@@ -159,21 +172,38 @@ describe('recipeEditPatch', () => {
       batch_size: 21.5,
       boil_time: 60,
       efficiency: 72,
+      og: null,
+      fg: null,
       notes: 'Dry hop on day 5',
     })
-    // The order is the order the request has always been sent in.
+    // The order is the order the request has always been sent in, with the
+    // OG and FG boxes (2.1.0) before the notes.
     expect(Object.keys(body)).toEqual([
-      'name', 'type', 'style_id', 'batch_size', 'boil_time', 'efficiency', 'notes',
+      'name', 'type', 'style_id', 'batch_size', 'boil_time', 'efficiency', 'og', 'fg', 'notes',
     ])
   })
 
-  it('clears the style with null and leaves an empty number out of the JSON', () => {
+  it('sends the OG and FG as numbers, and an empty box as null, which unsets it', () => {
+    const typed = recipeEditFormFrom({ ...RECIPE, og: 1.052, fg: 1.011 } as Recipe)
+    expect([typed.og, typed.fg]).toEqual(['1.052', '1.011'])
+    const body = recipeEditPatch(typed, '')
+    expect([body.og, body.fg]).toEqual([1.052, 1.011])
+    // A decimal comma is read; never 0 for empty (Gravity refuses 0 with a 422).
+    expect(recipeEditPatch({ ...typed, og: ' 1,048 ', fg: '' }, '')).toMatchObject({ og: 1.048, fg: null })
+    // Text that is not a number goes as typed, so the 422 names the box
+    // instead of a NaN becoming null and silently unsetting the OG.
+    expect(recipeEditPatch({ ...typed, og: 'high' }, '').og).toBe('high')
+  })
+
+  it('clears the style with null and leaves an empty number out of the JSON, the gravities null', () => {
     const body = recipeEditPatch({ ...emptyRecipeEditForm(), name: 'X' }, '')
     expect(body.style_id).toBeNull()
     expect(JSON.parse(JSON.stringify(body))).toEqual({
       name: 'X',
       type: 'All Grain',
       style_id: null,
+      og: null,
+      fg: null,
       notes: '',
     })
   })
