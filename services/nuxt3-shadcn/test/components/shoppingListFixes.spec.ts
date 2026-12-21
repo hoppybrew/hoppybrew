@@ -28,7 +28,7 @@ const item = (over: Partial<WantedItem>): WantedItem => ({
 })
 
 const SUPPLIERS = [
-  { id: 1, name: 'Maroma', website_url: '', country_code: 'SK', currency: 'EUR', is_active: true },
+  { id: 1, name: 'Example Homebrew Shop', website_url: '', country_code: 'SK', currency: 'EUR', is_active: true },
   { id: 2, name: 'Hopfen', website_url: '', country_code: 'DE', currency: 'EUR', is_active: true },
 ]
 
@@ -37,15 +37,21 @@ afterEach(() => {
 })
 
 describe('ShoppingListOrderRow', () => {
-  const row = (total: number) =>
+  const row = (total: number, gross = total * 1.2) =>
     mount(ShoppingListOrderRow, {
-      props: { orderRef: 'ORD-1', info: { total, count: 2, supplier_name: 'Maroma' }, collapsed: false },
+      props: { orderRef: 'ORD-1', info: { total, gross, count: 2, supplier_name: 'Example Homebrew Shop' }, collapsed: false },
       global,
       attachTo: document.createElement('tbody'),
     })
 
   it('shows the total with VAT for an order with a cost', () => {
     expect(row(15).text()).toMatch(/18,00\s€ incl. VAT/)
+  })
+
+  it('says no "incl. VAT" for an order at no VAT (2.1.1)', () => {
+    const text = row(15, 15).text()
+    expect(text).toMatch(/15,00\s€/)
+    expect(text).not.toContain('incl. VAT')
   })
 
   it('shows no "– incl. VAT" for an order with no cost (a bulk order sends none)', () => {
@@ -58,7 +64,7 @@ describe('ShoppingListOrderRow', () => {
 
 describe('a viewer’s shopping list', () => {
   const ITEMS = [
-    item({ id: 1, custom_name: 'Cascade', status: 'wanted', supplier_name: 'Maroma', ordered_from_supplier_id: 1 }),
+    item({ id: 1, custom_name: 'Cascade', status: 'wanted', supplier_name: 'Example Homebrew Shop', ordered_from_supplier_id: 1 }),
     item({ id: 2, custom_name: 'US-05', status: 'ordered' }),
     item({ id: 3, custom_name: 'Gypsum', status: 'shipped' }),
   ]
@@ -85,7 +91,7 @@ describe('a viewer’s shopping list', () => {
     expect(viewer.findAll('input[type="checkbox"]')).toHaveLength(0)
     expect(viewer.findAll('tbody button')).toHaveLength(0)
     expect(viewer.find('tbody a').exists()).toBe(false)
-    expect(viewer.text()).toContain('Maroma')
+    expect(viewer.text()).toContain('Example Homebrew Shop')
 
     const brewer = table(false)
     expect(brewer.findAll('input[type="checkbox"]').length).toBe(4)
@@ -161,7 +167,7 @@ describe('the order dialogs’ supplier box', () => {
       attachTo: document.body,
     })
     await flushPromises()
-    expect(trigger().textContent?.trim()).toBe('Maroma')
+    expect(trigger().textContent?.trim()).toBe('Example Homebrew Shop')
     const failures = document.body.querySelector('[data-testid="bulk-order-failures"]')
     expect(failures?.textContent).toContain('1 item was not ordered')
     expect(failures?.textContent).toContain('Star San: Supplier not found')
