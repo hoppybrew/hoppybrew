@@ -5,16 +5,165 @@ All notable changes to HoppyBrew will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-Numbers in parentheses, such as (#771), refer to issues and pull requests in
-HoppyBrew's earlier private development history. They are kept as a record
-and do not link to issues in this repository.
+From 2.1.0 on, numbers in parentheses refer to pull requests in this
+repository. In the 2.0.0 section and earlier, such as (#771), they refer to
+HoppyBrew's earlier private development history; they are kept as a record
+and do not link to issues here.
 
 ## [Unreleased]
 
+## [2.2.1] - 2026-12-21
+
+No database migration: pull the new image and restart.
+
+### Fixed
+
+- **Seed Defaults** on the Brew Schedule card no longer adds a Dry Hop day to
+  every batch: it is added only when the batch has a dry-hop addition, and
+  dated so the hops come out at the default cold crash. Existing tasks are not
+  changed. (#32)
+
+## [2.2.0] - 2026-12-21
+
+Keg conditioning: the Conditioning page now says what temperature and
+regulator pressure to use, shows the batch's trend, and takes readings by
+hand. No database migration: pull the new image and restart.
+
+### Added
+
+- **Carbonation guide** on the Conditioning page (and the Packaged page while
+  it carbonates): the regulator pressure, in psi and bar, and the keg
+  temperature for your target CO2 volumes. The target defaults from the batch,
+  else from the recipe's style family, and can be saved onto the batch. (#30)
+- **Trend on the Conditioning and Packaged pages**: the whole batch's chart,
+  with the conditioning part shaded and the packaging date marked. **Add
+  reading** takes keg readings by hand (temperature from your controller,
+  pressure from the regulator; gravity is optional), listed under the chart.
+  (#30)
+- **Suggested keg pressure** in the packaging sheet's forced carbonation, with
+  a **Use** button that never overwrites what you typed. (#30)
+
 ### Changed
 
+- **Packaging a batch unassigns its hydrometers** (e.g. an iSpindel) and
+  closes their assignment history, so they stop adding readings to a batch
+  that has left the fermenter. The Conditioning page notes when one is still
+  assigned. (#30)
+- API: `PUT /batches/{id}` accepts `target_co2_volumes` and `carb_temp_c`;
+  `POST /batches/{id}/package` returns `unassigned_devices`. (#30)
+
+## [2.1.1] - 2026-12-15
+
+Polish from the first fresh-install tests: clearer recipe pages, a VAT rate
+you choose yourself, more currencies, one date format, and documentation that
+matches the app. No database migration: pull the new image and restart.
+
+### Added
+
+- **VAT rate setting** under Settings > User Preferences, blank by default.
+  The shopping list no longer assumes a fixed 20 %. Each order keeps the rate
+  it was placed at, and an install with older orders keeps its numbers: it
+  reads as 20 % until you change it. (#27)
+- **USD and CHF** as currencies. (#27)
+
+### Changed
+
+- **Recipe pages**: a visible Edit button; the create form asks for the recipe
+  type and a target OG and FG, shows units, and no longer asks for ABV, IBU and
+  colour (they are worked out from the ingredients); the "Unlinked" badge only
+  appears once you have stock items; an empty recipe shows a neutral glass and
+  "--" instead of zeros. (#25)
+- **Dates and times** use one format everywhere, in your browser's locale, with
+  the month written as a word. (#27)
+- **Beer Styles**: missing ABV, IBU and colour values are hidden, long names
+  wrap, and the refresh status is a plain sentence. (#27)
+- Opening `/docs` or `/redoc` in a browser while signed out shows a "Sign in to
+  HoppyBrew first" page instead of raw JSON. (#27)
+- **Quieter logs**: database migration steps are only listed with
+  `LOG_LEVEL=DEBUG`; warnings and errors still show. (#26)
+
+### Fixed
+
+- Dashboard batch tiles no longer repeat the batch number ("#1 #1"). (#27)
+- Viewers no longer get a 403 in the browser console on the Beer Styles page.
+  (#27)
+- The server's fallback exchange rates (used when the ECB cannot be reached)
+  now include CHF, DKK, SEK and NOK instead of converting them 1:1. (#27)
+
+### Removed
+
+- The `/debug-api` page, which was a 404 in every release build. (#26)
+
+### Documentation
+
+- The API docs, authentication guide and wiki describe sign-in as it works:
+  every API route except sign-in, sign-out, the health checks and device
+  ingest needs a token; the roles are viewer, brewer and admin; `/docs` needs
+  a sign-in unless `API_DOCS=public`. The Home Assistant guide explains how to
+  turn its endpoints on and send a token. (#28)
+- The wiki's install, operations, troubleshooting and onboarding pages follow
+  the README quick start. (#28)
+- ROADMAP.md is now a short public roadmap; ideas are welcome in GitHub
+  Discussions. (#28)
+- Examples throughout use generic shop names and addresses. (#26)
+
+## [2.1.0] - 2026-12-15
+
+Makes a brand-new install usable on its own: you can now build a recipe from
+scratch in the app, and a new database starts with an ingredient library.
+Upgrading from 2.0.0 is in place: pull the new image and restart.
+
+### Added
+
+- **Recipe ingredients in the app**: on a recipe's page, brewers choose Edit to
+  add, change and remove fermentables, hops, yeasts and other ingredients, with
+  suggestions from the ingredient library. IBU and colour update as hops and
+  malts change. (#20)
+- **Estimated OG, FG and ABV**: worked out from the malts (at the recipe's or
+  the equipment's brewhouse efficiency, with the same maths as brew-day
+  planning) and the yeast's attenuation, so a recipe built in the app has an
+  IBU as soon as it has malts. Estimates are marked "(est.)"; figures you type
+  or import are never overwritten. The recipe edit form now takes an OG and
+  FG. (#22)
+- **Starter ingredient library** on a brand-new database: 24 fermentables,
+  20 classic hop varieties, 10 generic yeast types and 6 common additions, all
+  with generic names and free to reuse. Existing installs can add it with
+  `python -m seeds starter_library`. (#21)
+- **Getting started** card on the dashboard of a new install, for brewers and
+  admins: change the password, add equipment, create or import a recipe, start
+  a batch, plus links to the beer styles and the demo data. (#18)
+- The empty **Beer Styles** page explains where styles come from and has a
+  **Load styles** button (it downloads the current list and needs internet
+  access). (#21)
+
+### Changed
+
+- **The interactive API docs** (`/docs`, `/redoc`, `/openapi.json`) now need a
+  sign-in. The new `API_DOCS` setting makes them `public` again or turns them
+  `off`; `PRODUCTION=true` still turns them off. (#18)
 - The app image is published as `ghcr.io/hoppybrew/hoppybrew`, and
   `docker-compose.example.yml` and the guides now name it.
+- Saving a new recipe opens the recipe instead of the dashboard. (#20)
+- Colour on the recipe page and in the recipe list follows the EBC/SRM
+  setting. (#22)
+- Quick start: the download commands use `curl -fsSL`, so a failed download
+  stops with an error instead of saving an error page as a file. Step 5 says
+  where `http://localhost:3010/` works and how to reach HoppyBrew from other
+  devices. SUPPORT.md says how often issues are looked at. (#18)
+
+### Fixed
+
+- Demo data (`HOPPYBREW_DEMO_DATA=true`) is seeded at most once per database:
+  after `python -m seeds demo --remove`, a restart no longer brings it back or
+  re-creates the demo accounts. (#18)
+- Yeast amounts that aren't weights show as packs ("1 pkg") instead of "1.00 g",
+  hops and other ingredients without a time no longer show "null min", and the
+  stock-link button is visible on touch screens. (#20)
+
+### Removed
+
+- The unused per-service Dockerfiles; the app ships as one image built from
+  the root `Dockerfile`. (#19)
 
 ## [2.0.0] - 2026-12-14
 

@@ -29,17 +29,22 @@
                   :class="INPUT_CLASS"
                 />
               </div>
+              <!--
+                Type: the same four values as the edit card and the list
+                filter (RECIPE_DETAIL_TYPES). It was a free-text box, so a
+                typed "all-grain" never matched the list's filter.
+              -->
               <div>
                 <label for="type" :class="LABEL_CLASS">Recipe Type</label>
-                <input
+                <select
                   id="type"
                   v-model="recipe.type"
-                  type="text"
                   required
-                  placeholder="Recipe Type"
                   aria-label="Recipe Type"
                   :class="INPUT_CLASS"
-                />
+                >
+                  <option v-for="t in RECIPE_DETAIL_TYPES" :key="t" :value="t">{{ t }}</option>
+                </select>
               </div>
               <!--
                 Style: a picker over the real styles, writing `style_id`
@@ -62,110 +67,57 @@
             </div>
 
             <div class="border-2 p-4 space-y-3">
-              <div>
-                <label for="batch_size" :class="LABEL_CLASS">Batch Size</label>
-                <input
-                  id="batch_size"
-                  v-model="recipe.batch_size"
-                  type="number"
-                  required
-                  placeholder="Batch Size"
-                  aria-label="Batch Size"
-                  :class="INPUT_CLASS"
-                />
-              </div>
-              <div>
-                <label for="boil_size" :class="LABEL_CLASS">Boil Size</label>
-                <input
-                  id="boil_size"
-                  v-model="recipe.boil_size"
-                  type="number"
-                  placeholder="Optional"
-                  aria-label="Boil Size"
-                  :class="INPUT_CLASS"
-                />
-              </div>
-              <div>
-                <label for="boil_time" :class="LABEL_CLASS">Boil Time</label>
-                <input
-                  id="boil_time"
-                  v-model="recipe.boil_time"
-                  type="number"
-                  required
-                  placeholder="Boil Time"
-                  aria-label="Boil Time"
-                  :class="INPUT_CLASS"
-                />
-              </div>
-              <div>
-                <label for="efficiency" :class="LABEL_CLASS">Efficiency</label>
-                <input
-                  id="efficiency"
-                  v-model="recipe.efficiency"
-                  type="number"
-                  placeholder="Optional"
-                  aria-label="Efficiency"
-                  :class="INPUT_CLASS"
-                />
+              <!-- Each number box shows its unit inside it. -->
+              <div v-for="box in SIZE_BOXES" :key="box.id">
+                <label :for="box.id" :class="LABEL_CLASS">{{ box.label }}</label>
+                <div class="relative">
+                  <input
+                    :id="box.id"
+                    v-model="recipe[box.id]"
+                    type="number"
+                    :step="box.step"
+                    min="0"
+                    :required="box.required"
+                    :placeholder="box.required ? box.label : 'Optional'"
+                    :aria-label="`${box.label} in ${box.unitName}`"
+                    :class="[INPUT_CLASS, 'pr-14']"
+                  />
+                  <span
+                    class="pointer-events-none absolute inset-y-0 right-3 flex items-center text-sm text-muted-foreground"
+                    aria-hidden="true"
+                    :data-testid="`unit-${box.id}`"
+                  >{{ box.unit }}</span>
+                </div>
               </div>
             </div>
 
+            <!--
+              OG and FG are estimated from the ingredients (est_og, est_fg,
+              est_abv) since 2.1.0, and so are the IBU and the colour, so the
+              ABV, IBU and EBC boxes are gone: a figure typed here before
+              there was a single malt was stored as the recipe's own and
+              outranked every estimate after it. A typed OG or FG still takes
+              precedence over the estimate, as on the edit card, so the two
+              stay as optional targets; left blank, the estimate is shown.
+            -->
             <div class="border-2 p-4 space-y-3">
-              <div>
-                <label for="abv" :class="LABEL_CLASS">ABV</label>
+              <div v-for="box in GRAVITY_BOXES" :key="box.id">
+                <label :for="box.id" :class="LABEL_CLASS">{{ box.label }}</label>
                 <input
-                  id="abv"
-                  v-model="recipe.abv"
+                  :id="box.id"
+                  v-model="recipe[box.id]"
                   type="number"
+                  step="0.001"
+                  inputmode="decimal"
                   placeholder="Optional"
-                  aria-label="ABV"
+                  :aria-label="box.label"
+                  aria-describedby="gravity-hint"
                   :class="INPUT_CLASS"
                 />
               </div>
-              <div>
-                <label for="og" :class="LABEL_CLASS">OG</label>
-                <input
-                  id="og"
-                  v-model="recipe.og"
-                  type="number"
-                  placeholder="Optional"
-                  aria-label="OG"
-                  :class="INPUT_CLASS"
-                />
-              </div>
-              <div>
-                <label for="fg" :class="LABEL_CLASS">FG</label>
-                <input
-                  id="fg"
-                  v-model="recipe.fg"
-                  type="number"
-                  placeholder="Optional"
-                  aria-label="FG"
-                  :class="INPUT_CLASS"
-                />
-              </div>
-              <div>
-                <label for="ibu" :class="LABEL_CLASS">IBU</label>
-                <input
-                  id="ibu"
-                  v-model="recipe.ibu"
-                  type="number"
-                  placeholder="Optional"
-                  aria-label="IBU"
-                  :class="INPUT_CLASS"
-                />
-              </div>
-              <div>
-                <label for="est_color" :class="LABEL_CLASS">EBC</label>
-                <input
-                  id="est_color"
-                  v-model="recipe.est_color"
-                  type="number"
-                  placeholder="Optional"
-                  aria-label="EBC"
-                  :class="INPUT_CLASS"
-                />
-              </div>
+              <p id="gravity-hint" class="text-sm text-muted-foreground">
+                Leave blank to estimate from the ingredients.
+              </p>
             </div>
           </div>
 
@@ -188,66 +140,18 @@
             away is worse than no box, so they are removed until there is
             something real behind them.
           -->
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-4">
-            <div class="border-2 p-4">
-              <div>
-                <label for="fermentables" :class="LABEL_CLASS">Fermentables</label>
-                <div
-                  v-for="(fermentable, index) in recipe.fermentables"
-                  :key="index"
-                >
-                  <input
-                    v-model="fermentable.name"
-                    type="text"
-                    placeholder="Optional"
-                    :class="INPUT_CLASS"
-                  />
-                </div>
-              </div>
-            </div>
-
-            <div class="border-2 p-4">
-              <div>
-                <label for="hops" :class="LABEL_CLASS">Hops</label>
-                <div v-for="(hop, index) in recipe.hops" :key="index">
-                  <input
-                    v-model="hop.name"
-                    type="text"
-                    placeholder="Optional"
-                    :class="INPUT_CLASS"
-                  />
-                </div>
-              </div>
-            </div>
-
-            <div class="border-2 p-4">
-              <div>
-                <label for="miscs" :class="LABEL_CLASS">Miscs</label>
-                <div v-for="(misc, index) in recipe.miscs" :key="index">
-                  <input
-                    v-model="misc.name"
-                    type="text"
-                    placeholder="Optional"
-                    :class="INPUT_CLASS"
-                  />
-                </div>
-              </div>
-            </div>
-
-            <div class="border-2 p-4">
-              <div>
-                <label for="yeasts" :class="LABEL_CLASS">Yeasts</label>
-                <div v-for="(yeast, index) in recipe.yeasts" :key="index">
-                  <input
-                    v-model="yeast.name"
-                    type="text"
-                    placeholder="Optional"
-                    :class="INPUT_CLASS"
-                  />
-                </div>
-              </div>
-            </div>
-          </div>
+          <!--
+            Ingredients are added on the recipe page, which this form opens
+            once the recipe is saved. Four boxes used to sit here, one per
+            ingredient kind, bound to arrays that started empty: a `v-for` over
+            nothing, so they rendered as empty frames that looked like fields
+            and took no input (found in a fresh-install test). The recipe page
+            has the real editor, with amounts, units and the library.
+          -->
+          <p class="mt-4 text-sm text-muted-foreground" data-testid="new-recipe-ingredients-note">
+            You add the fermentables, hops, yeast and other ingredients on the
+            recipe's page after saving it.
+          </p>
 
           <div class="grid grid-cols-1 gap-4 mt-4">
             <div class="border-2 p-4">
@@ -296,7 +200,7 @@ import { ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { useApi } from '@/composables/useApi'
 import RecipeStylePicker from '@/components/recipe/StylePicker.vue'
-import { ebcToSrm } from '@/lib/colour'
+import { RECIPE_DETAIL_TYPES } from '@/composables/recipeDetail'
 
 // useApi goes through fetch, which plugins/auth.client.ts wraps to attach the
 // bearer token. This page used axios (XHR) and so saved nothing while signed
@@ -324,20 +228,35 @@ interface NewRecipeForm {
   boil_size: NumberBox
   boil_time: NumberBox
   efficiency: NumberBox
-  abv: NumberBox
   og: NumberBox
   fg: NumberBox
-  ibu: NumberBox
-  est_color: NumberBox
   notes: string
-  hops: { name?: string }[]
-  fermentables: { name?: string }[]
-  miscs: { name?: string }[]
-  yeasts: { name?: string }[]
 }
 
-// Only the fields this form really collects, plus the ingredient arrays the
-// ingredient boxes below bind into. It used to declare all 40-odd keys of
+type NumberBoxKey = 'batch_size' | 'boil_size' | 'boil_time' | 'efficiency' | 'og' | 'fg'
+
+// The size and time boxes, each with the unit it is in (shown in the box).
+const SIZE_BOXES: Array<{
+  id: NumberBoxKey
+  label: string
+  unit: string
+  unitName: string
+  step: string
+  required: boolean
+}> = [
+  { id: 'batch_size', label: 'Batch Size', unit: 'L', unitName: 'litres', step: '0.1', required: true },
+  { id: 'boil_size', label: 'Boil Size', unit: 'L', unitName: 'litres', step: '0.1', required: false },
+  { id: 'boil_time', label: 'Boil Time', unit: 'min', unitName: 'minutes', step: '1', required: true },
+  { id: 'efficiency', label: 'Efficiency', unit: '%', unitName: 'percent', step: '1', required: false },
+]
+
+// The optional target gravities; blank means "estimate it".
+const GRAVITY_BOXES: Array<{ id: NumberBoxKey; label: string }> = [
+  { id: 'og', label: 'Target OG' },
+  { id: 'fg', label: 'Target FG' },
+]
+
+// Only the fields this form really collects. It used to declare all 40-odd keys of
 // `RecipeBase` with 0 or '' in each -- and the template bound four more
 // (`style`, `mash`, `fermentation`, `water`) that the backend has never
 // accepted, which is GitHub #371.
@@ -359,23 +278,19 @@ interface NewRecipeForm {
 //
 // Empty strings rather than `0`, so the boxes are also blank on screen -- a
 // `0` sitting in the Batch Size box made typing one select-and-replace first.
+//
+// The type is the one exception: it is a select of four values now, and
+// starts on the first, as the edit card does.
 const recipe = ref<NewRecipeForm>({
   name: '',
-  type: '',
+  type: 'All Grain',
   batch_size: '',
   boil_size: '',
   boil_time: '',
   efficiency: '',
-  abv: '',
   og: '',
   fg: '',
-  ibu: '',
-  est_color: '',
   notes: '',
-  hops: [],
-  fermentables: [],
-  miscs: [],
-  yeasts: [],
 })
 
 // Which keys are numbers on `RecipeBase`, so a filled box is sent as one
@@ -386,11 +301,8 @@ const NUMERIC_FIELDS = [
   'boil_size',
   'boil_time',
   'efficiency',
-  'abv',
   'og',
   'fg',
-  'ibu',
-  'est_color',
 ] as const
 const INTEGER_FIELDS = ['boil_time'] as const
 
@@ -412,12 +324,6 @@ function enteredFields(): Record<string, unknown> {
   const payload: Record<string, unknown> = {}
 
   for (const [key, value] of Object.entries(recipe.value)) {
-    if (Array.isArray(value)) {
-      // Omitted when empty: `RecipeBase` defaults these to an empty list, so
-      // `[]` and "absent" mean the same thing to the server.
-      if (value.length) payload[key] = value
-      continue
-    }
     if (typeof value === 'string' && value.trim() === '') continue
 
     if ((NUMERIC_FIELDS as readonly string[]).includes(key)) {
@@ -425,9 +331,6 @@ function enteredFields(): Record<string, unknown> {
         ? Number.parseInt(String(value), 10)
         : Number.parseFloat(String(value))
       payload[key] = Number.isNaN(parsed) ? value : parsed
-      // The colour box is labelled EBC; `est_color` is stored in SRM, like
-      // every imported recipe's (#427).
-      if (key === 'est_color' && !Number.isNaN(parsed)) payload[key] = ebcToSrm(parsed)
       continue
     }
     payload[key] = value
@@ -480,15 +383,21 @@ async function saveRecipe() {
   // useApi's toast. On an expired session the auth wrapper redirects to /login
   // straight away, which unmounts this page -- the toast is the only thing that
   // survives to tell the user why they are suddenly looking at a login form.
-  const { error } = await api.post('/recipes', payload)
+  const { data, error } = await api.post<{ id?: number }>('/recipes', payload)
   isLoading.value = false
 
   if (error.value) {
     validationError.value = `Could not save this recipe: ${error.value}`
     return
   }
-  // Redirect to the previous page or perform any other action after saving
-  router.back()
+  // On to the new recipe, where its ingredients are added. It used to be
+  // `router.back()`, which went wherever the form had been opened from -- the
+  // Dashboard, in a fresh-install test -- and left the brewer to find the
+  // recipe again before it could have a single ingredient. `replace`, so Back
+  // from the recipe goes where the form was opened from, not to an empty
+  // form. A 2xx without an id (no such answer today) falls back to the list.
+  const id = data.value?.id
+  await router.replace(id ? `/recipes/${id}` : '/recipes')
 }
 
 function cancel() {

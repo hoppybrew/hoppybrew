@@ -32,7 +32,7 @@ describe('emptySupplierForm', () => {
 
   it('hands out a new object each time', () => {
     const a = emptySupplierForm()
-    a.name = 'Maroma'
+    a.name = 'Example Homebrew Shop'
     expect(emptySupplierForm().name).toBe('')
   })
 })
@@ -91,7 +91,7 @@ describe('formatters', () => {
     expect(formatSupplierDate(undefined)).toBe('Never')
     expect(formatSupplierDate('')).toBe('Never')
     const at = '2026-12-01T09:30:00Z'
-    expect(formatSupplierDate(at)).toBe(new Date(at).toLocaleString())
+    expect(formatSupplierDate(at)).toBe('1 Dec 2026, 09:30')
   })
 
   it('colours a scrape log by status, unknown as running', () => {
