@@ -10,6 +10,7 @@ import { styleSourceAbbr, styleSourceColor, type StyleSourceLike } from '@/compo
 import type { BeerStyle } from '~/types/beer-style'
 import { parseCsv, toCsv } from '@/lib/csv'
 import { plural } from '~/lib/plural'
+import { formatShortDate, formatShortDateTime } from '~/lib/dates'
 
 export type BeerStyleSortKey = 'name' | 'abv' | 'ibu' | 'color'
 export type BeerStyleSortOrder = 'asc' | 'desc'
@@ -136,6 +137,12 @@ export const displayStyleCode = (
 }
 
 /** "4.5-6%", "20+", "0-40" or "N/A". */
+/** Whether a style has a value for a range: a card leaves out one it has not (2.1.1). */
+export const hasStyleRange = (
+  min: number | null | undefined,
+  max: number | null | undefined
+): boolean => (min !== null && min !== undefined) || (max !== null && max !== undefined)
+
 export const formatStyleRange = (
   min: number | null | undefined,
   max: number | null | undefined,
@@ -420,10 +427,51 @@ export function beerStyleRefreshSummary(run: BeerStyleRefreshRun | null): string
   return parts.join(' · ')
 }
 
-/** "10 Dec, 09:05" for a refresh run's times; '' when missing. */
+/**
+ * A failed run's error reads like the network library wrote it
+ * ("HTTPSConnectionPool(host=...): Max retries exceeded ... NameResolutionError"):
+ * the server could not reach the style pages at all.
+ */
+const OFFLINE_ERROR =
+  /HTTPS?ConnectionPool|Max retries exceeded|NameResolution|Failed to resolve|Temporary failure in name resolution|Name or service not known|Network is unreachable|Connection refused|ConnectionError|timed out|getaddrinfo/i
+
+/** The message for an offline server, in words a brewer can act on. */
+export const BEER_STYLE_OFFLINE_MESSAGE =
+  'HoppyBrew could not download the style list. The server needs internet access to reach worldbeercup.org; check its connection and try again.'
+
+/**
+ * What to tell the brewer when loading the styles failed, or null when the
+ * last run did not fail. An offline server gets the friendly explanation; any
+ * other failure keeps its own message after a plain first sentence.
+ */
+export function beerStyleLoadError(run: BeerStyleRefreshRun | null): string | null {
+  if (!run || run.status !== 'failed') return null
+  const detail = (run.error_message || '').trim()
+  if (!detail) return 'Loading the styles failed. Try again.'
+  if (OFFLINE_ERROR.test(detail)) return BEER_STYLE_OFFLINE_MESSAGE
+  return `Loading the styles failed: ${detail}`
+}
+
+/** "10 Dec, 09:05" (en-GB) for a refresh run's times; '' when missing. */
 export function formatBeerStyleRefreshTime(ts?: string | null): string {
-  if (!ts) return ''
-  return new Date(ts).toLocaleString('en-GB', {
-    day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit',
-  })
+  return formatShortDateTime(ts, { empty: '' })
+}
+
+/**
+ * The refresh status as one sentence (2.1.1): "Styles updated 15 Dec,
+ * 168 styles". The line used to start with a bare lowercase "success" pill.
+ */
+export function beerStyleRefreshSentence(run: BeerStyleRefreshRun | null): string {
+  if (!run) return ''
+  if (run.status === 'success') {
+    const when = formatShortDate(run.finished_at, { empty: '' })
+    const total = run.total_count != null ? `, ${plural(run.total_count, 'style')}` : ''
+    return `Styles updated${when ? ` ${when}` : ''}${total}`
+  }
+  if (run.status === 'failed') {
+    const when = formatBeerStyleRefreshTime(run.finished_at)
+    return `${beerStyleLoadError(run)}${when ? ` (${when})` : ''}`
+  }
+  const started = formatBeerStyleRefreshTime(run.started_at)
+  return `Updating the styles${started ? `, started ${started}` : ''}…`
 }
