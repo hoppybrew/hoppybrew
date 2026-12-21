@@ -10,7 +10,7 @@ name: PR Validation
 #     labels in HB_RUNNER_PINNED, falling back to HB_RUNNER;
 #   - and a pull request from a fork ALWAYS on `ubuntu-latest`, whatever the
 #     variables say: code from outside the repository never runs on a runner
-#     the owner hosts. (A fork can edit this file in its own pull request, so
+#     the maintainers host. (A fork can edit this file in its own pull request, so
 #     the real guarantee is that a public repository has no self-hosted runner
 #     registered at all; this is the second line.)
 # A repository that sets neither variable -- a fork, or the public repo --
@@ -91,7 +91,7 @@ jobs:
 
       - name: Set up Python
         id: setup-python
-        uses: actions/setup-python@v6
+        uses: actions/setup-python@v7
         with:
           python-version: ${{ env.PYTHON_VERSION }}
 
@@ -131,7 +131,7 @@ jobs:
 
       - name: Set up Python
         id: setup-python
-        uses: actions/setup-python@v6
+        uses: actions/setup-python@v7
         with:
           python-version: ${{ env.PYTHON_VERSION }}
 
@@ -173,7 +173,7 @@ jobs:
 
       - name: Upload pytest cache (failure artefact)
         if: failure()
-        uses: actions/upload-artifact@v6
+        uses: actions/upload-artifact@v7
         with:
           name: backend-pytest-artifacts
           path: |
@@ -309,7 +309,7 @@ jobs:
 
       - name: Set up Python
         id: setup-python
-        uses: actions/setup-python@v6
+        uses: actions/setup-python@v7
         with:
           python-version: ${{ env.PYTHON_VERSION }}
 
@@ -363,7 +363,7 @@ jobs:
 
       - name: Upload failure artefacts
         if: failure()
-        uses: actions/upload-artifact@v6
+        uses: actions/upload-artifact@v7
         with:
           name: frontend-e2e-artifacts
           path: |
@@ -424,7 +424,7 @@ jobs:
         uses: actions/checkout@v7
 
       - name: Set up Python
-        uses: actions/setup-python@v6
+        uses: actions/setup-python@v7
         with:
           python-version: ${{ env.PYTHON_VERSION }}
 
@@ -505,7 +505,7 @@ jobs:
 
       - name: Set up Python
         if: steps.scope.outputs.backend == 'true'
-        uses: actions/setup-python@v6
+        uses: actions/setup-python@v7
         with:
           python-version: ${{ env.PYTHON_VERSION }}
 

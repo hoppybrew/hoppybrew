@@ -25,7 +25,7 @@ Get a development environment running in under 10 minutes:
 ```bash
 # 1. Clone repository
 git clone https://github.com/hoppybrew/hoppybrew.git
-cd HoppyBrew
+cd hoppybrew
 
 # 2. Create .env (at least SECRET_KEY and DATABASE_PASSWORD; see .env.example)
 
@@ -41,7 +41,8 @@ yarn dev
 Access the application:
 - Whole app, API included: http://localhost:3010/
 - Health check: http://localhost:3010/health
-- API docs (non-production only): http://localhost:3010/docs
+- API docs: http://localhost:3010/docs (sign in to the app in the same browser
+  first; `API_DOCS` in `.env.example` makes them public or turns them off)
 - Frontend dev server, when running: http://localhost:3000
 
 ---
@@ -230,7 +231,7 @@ docker-compose up -d
 docker-compose logs -f
 
 # Restart a service
-docker-compose restart backend
+docker compose restart app
 
 # Stop all services
 docker-compose down
@@ -868,10 +869,10 @@ import pdb; pdb.set_trace()
 **View Logs:**
 ```bash
 # Backend logs
-docker-compose logs -f backend
+docker compose logs -f app
 
 # Filter logs
-docker-compose logs backend | grep ERROR
+docker compose logs app | grep ERROR
 ```
 
 ### Frontend Debugging
@@ -1034,7 +1035,7 @@ sudo chown -R $USER:$USER services/backend
 
 - 📚 [Wiki](wiki/Home.md) - Comprehensive documentation
 - 🏗️ [Architecture](wiki/Architecture.md) - System design
-- 📖 [API Docs](API_DOCUMENTATION.md) - API reference
+- 📖 [API Docs](documents/API_DOCUMENTATION.md) - API reference
 - 🐛 [Issue Tracker](https://github.com/hoppybrew/hoppybrew/issues)
 - 💬 [Discussions](https://github.com/hoppybrew/hoppybrew/discussions)
 

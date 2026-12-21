@@ -5,7 +5,7 @@
  * Vital Statistics. What each shows from its props, and which events it sends.
  */
 import { mount, type VueWrapper } from '@vue/test-utils'
-import { describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it } from 'vitest'
 import { reactive } from 'vue'
 
 import RecipeDetailActionBar from '@/components/recipe/detail/RecipeDetailActionBar.vue'
@@ -15,14 +15,18 @@ import RecipeDetailImage from '@/components/recipe/detail/RecipeDetailImage.vue'
 import RecipeDetailParametersCard from '@/components/recipe/detail/RecipeDetailParametersCard.vue'
 import RecipeDetailSnapshotBanner from '@/components/recipe/detail/RecipeDetailSnapshotBanner.vue'
 import RecipeDetailVitalsCard from '@/components/recipe/detail/RecipeDetailVitalsCard.vue'
-import { recipeEditFormFrom } from '@/composables/recipeDetail'
+import { RECIPE_NO_COLOUR_HEX, recipeDetailSrmColor, recipeEditFormFrom } from '@/composables/recipeDetail'
+import { useUserPreferences } from '@/composables/useUserPreferences'
 import type { Recipe } from '@/types/recipe'
 
 const slot = { template: '<div><slot /></div>' }
 const stubs = {
   Icon: { props: ['name'], template: '<i :data-icon="name" />' },
   NuxtLink: { props: ['to'], template: '<a :href="to"><slot /></a>' },
-  BeerGlass: { props: ['srm', 'size'], template: '<i class="glass" :data-srm="srm" :data-size="size" />' },
+  BeerGlass: {
+    props: ['srm', 'size', 'fillColor'],
+    template: '<i class="glass" :data-srm="srm" :data-fill="fillColor" :data-size="size" />',
+  },
   OwnerBadge: { props: ['owner'], template: '<span class="owner-badge">{{ owner?.full_name ?? "Unassigned" }}</span>' },
   OwnerReassign: {
     props: ['kind', 'ownerId', 'onAssign'],
@@ -85,14 +89,38 @@ describe('RecipeDetailActionBar', () => {
   it('offers every action for an ordinary recipe and sends each one', async () => {
     const wrapper = mountBar({ isEditMode: false, isSnapshot: false })
     expect(texts(wrapper, '.menu-item')).toEqual([
-      'Start Batch', 'Edit', 'Clone', 'Scale to another batch size', 'Delete',
+      'Start Batch', 'Clone', 'Scale to another batch size', 'Delete',
     ])
     expect(wrapper.find('a').attributes('href')).toBe('/recipes')
     for (const item of wrapper.findAll('.menu-item')) await item.trigger('click')
+    await wrapper.find('[data-testid="edit-recipe-action"]').trigger('click')
     expect(Object.keys(wrapper.emitted())).toEqual(
       expect.arrayContaining(['start-batch', 'toggle-mode', 'clone', 'scale', 'delete'])
     )
     expect(wrapper.emitted('save')).toBeUndefined()
+  })
+
+  it('shows Edit as a button of its own, outside the menu, for a writer', async () => {
+    const wrapper = mountBar({ isEditMode: false, isSnapshot: false })
+    const edit = wrapper.find('[data-testid="edit-recipe-action"]')
+    expect(edit.exists()).toBe(true)
+    expect(edit.classes()).not.toContain('menu-item')
+    expect(edit.text()).toBe('Edit')
+    await edit.trigger('click')
+    expect(wrapper.emitted('toggle-mode')).toHaveLength(1)
+  })
+
+  it('names the three-dot menu for a screen reader', () => {
+    const wrapper = mountBar({ isEditMode: false, isSnapshot: false })
+    const menu = wrapper.find('[data-testid="recipe-actions-menu"]')
+    expect(menu.attributes('aria-label')).toBe('Recipe actions')
+  })
+
+  it('has no Edit button on a brewed snapshot, nor for a viewer', () => {
+    expect(mountBar({ isEditMode: false, isSnapshot: true })
+      .find('[data-testid="edit-recipe-action"]').exists()).toBe(false)
+    expect(mountBar({ isEditMode: false, isSnapshot: false, canWrite: false })
+      .find('[data-testid="edit-recipe-action"]').exists()).toBe(false)
   })
 
   it('keeps the ids the tests and the smoke sweep look for', () => {
@@ -113,6 +141,7 @@ describe('RecipeDetailActionBar', () => {
       const wrapper = mountBar({ isEditMode: false, isSnapshot, canWrite: false })
       expect(wrapper.findAll('.menu-item')).toHaveLength(0)
       expect(wrapper.find('[data-testid="recipe-actions-menu"]').exists()).toBe(false)
+      expect(wrapper.find('[data-testid="edit-recipe-action"]').exists()).toBe(false)
       // Back to the list stays.
       expect(wrapper.find('a').attributes('href')).toBe('/recipes')
     }
@@ -121,6 +150,7 @@ describe('RecipeDetailActionBar', () => {
   it('shows Cancel and Save instead of the menu while editing', async () => {
     const wrapper = mountBar({ isEditMode: true, isSnapshot: false })
     expect(wrapper.findAll('.menu-item')).toHaveLength(0)
+    expect(wrapper.find('[data-testid="edit-recipe-action"]').exists()).toBe(false)
     await buttonWith(wrapper, 'Cancel').trigger('click')
     await buttonWith(wrapper, 'Save').trigger('click')
     expect(wrapper.emitted('toggle-mode')).toHaveLength(1)
@@ -198,7 +228,7 @@ describe('RecipeDetailImage', () => {
   it('shows the colour glass and "Add Image" when the recipe has no picture', () => {
     const wrapper = mountImage()
     expect(wrapper.find('img').exists()).toBe(false)
-    expect(wrapper.find('.glass').attributes('data-srm')).toBe('9')
+    expect(wrapper.find('.glass').attributes('data-fill')).toBe(recipeDetailSrmColor(9))
     expect(wrapper.find('[data-testid="recipe-image-action"]').text()).toBe('Add Image')
     expect(buttonWith(wrapper, 'Remove Image')).toBeUndefined()
   })
@@ -256,11 +286,11 @@ describe('RecipeDetailImage', () => {
     expect(wrapper.find('img').attributes('src')).toBe('/uploads/recipes/42/a.jpg')
   })
 
-  it('falls back to the stored colour, then to 10, for the glass', () => {
+  it('falls back to the stored colour, then to a neutral glass rather than amber', () => {
     const noEst = mountImage({ recipe: { ...RECIPE, est_color: undefined, color: 14 } })
-    expect(noEst.find('.glass').attributes('data-srm')).toBe('14')
+    expect(noEst.find('.glass').attributes('data-fill')).toBe(recipeDetailSrmColor(14))
     const none = mountImage({ recipe: { ...RECIPE, est_color: undefined, color: undefined } })
-    expect(none.find('.glass').attributes('data-srm')).toBe('10')
+    expect(none.find('.glass').attributes('data-fill')).toBe(RECIPE_NO_COLOUR_HEX)
   })
 })
 
@@ -340,10 +370,12 @@ describe('RecipeDetailParametersCard', () => {
     expect(text).toContain('Boil Time60 min')
     expect(text).toContain('Efficiency72 %')
     expect(text).toContain('OG1.062')
-    // No stated FG, so the estimate.
-    expect(text).toContain('FG1.012')
+    // No stated FG, so the estimate, marked as one; the stated OG is not.
+    expect(text).toContain('FG (est.)1.012')
+    expect(text).not.toContain('OG (est.)')
     expect(text).toContain('Color 18 EBC')
-    expect(wrapper.find('span.rounded-full').attributes('style')).toContain('background-color: rgb(229, 133, 0)')
+    // The glass's shade at SRM 9 (#eaaf0f), not a second table's.
+    expect(wrapper.find('span.rounded-full').attributes('style')).toContain('background-color: rgb(234, 175, 15)')
   })
 
   it('prints a dash for what is not recorded, and a grey swatch', () => {
@@ -355,30 +387,78 @@ describe('RecipeDetailParametersCard', () => {
     const text = wrapper.text().replace(/\s+/g, ' ')
     expect(text).toContain('OG--')
     expect(text).toContain('FG--')
+    // An empty value is a plain "--", with no unit after it.
+    for (const unit of ['L', 'min', '%', 'EBC']) expect(text).not.toContain(`-- ${unit}`)
     expect(text).not.toContain('NaN')
     expect(text).not.toContain('undefined')
-    expect(wrapper.find('span.rounded-full').attributes('style')).toContain('background-color: rgb(136, 136, 136)')
+    expect(wrapper.find('span.rounded-full').attributes('style')).toContain('background-color: rgb(163, 163, 163)')
   })
 
-  it('edits size, time, efficiency and notes straight into the page\'s form', async () => {
+  it('edits size, time, efficiency, OG, FG and notes straight into the page\'s form', async () => {
     const form = reactive(recipeEditFormFrom(RECIPE))
     const wrapper = mount(RecipeDetailParametersCard, {
       props: { recipe: RECIPE, isEditMode: true, form },
       global: { stubs },
     })
-    expect(wrapper.findAll('input').map((i) => i.attributes('placeholder'))).toEqual(['25', '60', '75'])
+    // The FG box shows the estimate it would leave in place when empty.
+    expect(wrapper.findAll('input').map((i) => i.attributes('placeholder'))).toEqual([
+      '25', '60', '75', '1.050', '1.012 (est.)',
+    ])
+    expect((wrapper.find('#recipe-og').element as HTMLInputElement).value).toBe('1.062')
+    expect((wrapper.find('#recipe-fg').element as HTMLInputElement).value).toBe('')
+    await wrapper.find('#recipe-og').setValue('1.058')
+    await wrapper.find('#recipe-fg').setValue('1.011')
     await wrapper.find('input[placeholder="25"]').setValue('30')
     await wrapper.find('input[placeholder="60"]').setValue('90')
     await wrapper.find('input[placeholder="75"]').setValue('68')
     const notes = wrapper.find('#recipe-notes')
     expect(notes.attributes('placeholder')).toBe('Brew notes...')
     await notes.setValue('New notes')
-    expect(form).toMatchObject({ batchSize: 30, boilTime: 90, efficiency: 68, notes: 'New notes' })
-    expect(wrapper.text()).not.toContain('OG')
+    expect(form).toMatchObject({
+      batchSize: 30, boilTime: 90, efficiency: 68, og: '1.058', fg: '1.011', notes: 'New notes',
+    })
+  })
+})
+
+describe('colour follows the EBC/SRM setting', () => {
+  afterEach(() => {
+    useUserPreferences().preferences.value.colorUnit = 'ebc'
+  })
+
+  it('shows the stored SRM figure as SRM on both cards', () => {
+    useUserPreferences().preferences.value.colorUnit = 'srm'
+    const vitals = mount(RecipeDetailVitalsCard, { props: { recipe: RECIPE }, global: { stubs } })
+    expect(vitals.find('[data-testid="vital-colour"]').text().replace(/\s+/g, '')).toBe('9SRM')
+    const params = mount(RecipeDetailParametersCard, {
+      props: { recipe: RECIPE, isEditMode: false, form: recipeEditFormFrom(RECIPE) },
+      global: { stubs },
+    })
+    expect(params.find('[data-testid="parameters-colour"]').text().replace(/\s+/g, ' ')).toBe('9 SRM')
   })
 })
 
 describe('RecipeDetailVitalsCard', () => {
+  it('shows the estimated OG, FG and ABV of a recipe built in the app, marked as estimates', () => {
+    const built = {
+      id: '7', name: 'From scratch', type: 'All Grain',
+      est_og: 1.0579, est_fg: 1.0146, est_abv: 5.7, ibu: 34.2, est_color: 2.6,
+    } as unknown as Recipe
+    const wrapper = mount(RecipeDetailVitalsCard, { props: { recipe: built }, global: { stubs } })
+    const tile = (id: string) => wrapper.find(`[data-testid="vital-${id}"]`).text().replace(/\s+/g, ' ')
+    expect(tile('og')).toBe('1.058OG (est.)')
+    expect(tile('fg')).toBe('1.015FG (est.)')
+    expect(tile('abv')).toBe('5.7%ABV (est.)')
+    expect(tile('ibu')).toBe('34IBU')
+  })
+
+  it('shows an imported recipe\'s own figures unmarked, as before', () => {
+    const imported = { ...RECIPE, fg: 1.011, est_og: 1.06 } as unknown as Recipe
+    const wrapper = mount(RecipeDetailVitalsCard, { props: { recipe: imported }, global: { stubs } })
+    expect(wrapper.text()).not.toContain('(est.)')
+    expect(wrapper.find('[data-testid="vital-og"]').text()).toContain('1.062')
+    expect(wrapper.find('[data-testid="vital-abv"]').text()).toContain('6.6')
+  })
+
   it('prints the stated ABV, the IBU, the colour in EBC and the glass', () => {
     const wrapper = mount(RecipeDetailVitalsCard, { props: { recipe: RECIPE }, global: { stubs } })
     const text = wrapper.text().replace(/\s+/g, ' ')
@@ -386,7 +466,9 @@ describe('RecipeDetailVitalsCard', () => {
     expect(text).toContain('6.6%ABV')
     expect(text).toContain('58IBU')
     expect(text).toContain('18EBC')
-    expect(wrapper.find('.glass').attributes()).toMatchObject({ 'data-srm': '9', 'data-size': '48' })
+    expect(wrapper.find('.glass').attributes()).toMatchObject({
+      'data-fill': recipeDetailSrmColor(9), 'data-size': '48',
+    })
   })
 
   it('falls back to the estimated ABV, and to dashes when nothing is recorded', () => {
@@ -400,6 +482,42 @@ describe('RecipeDetailVitalsCard', () => {
       global: { stubs },
     })
     expect(bare.text()).not.toContain('NaN')
-    expect(bare.find('.glass').attributes('data-srm')).toBe('10')
+    expect(bare.find('.glass').attributes('data-fill')).toBe(RECIPE_NO_COLOUR_HEX)
+  })
+
+  it('shows an empty recipe as "--" with no "%", and a neutral glass', () => {
+    const bare = mount(RecipeDetailVitalsCard, {
+      props: { recipe: { id: '1', name: 'Bare', type: 'All Grain' } as Recipe },
+      global: { stubs },
+    })
+    expect(bare.find('[data-testid="vital-abv"]').text().replace(/\s+/g, '')).toBe('--ABV')
+    expect(bare.find('[data-testid="vital-glass"]').attributes('data-fill')).toBe(RECIPE_NO_COLOUR_HEX)
+  })
+
+  it('gives the glass and the parameters dot one colour', () => {
+    const vitals = mount(RecipeDetailVitalsCard, { props: { recipe: RECIPE }, global: { stubs } })
+    const params = mount(RecipeDetailParametersCard, {
+      props: { recipe: RECIPE, isEditMode: false, form: recipeEditFormFrom(RECIPE) },
+      global: { stubs },
+    })
+    const hex = recipeDetailSrmColor(9)
+    const rgb = `rgb(${[1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)).join(', ')})`
+    expect(vitals.find('[data-testid="vital-glass"]').attributes('data-fill')).toBe(hex)
+    expect(params.find('span.rounded-full').attributes('style')).toContain(rgb)
+  })
+
+  it('keeps the colour figure in the text colour, for contrast, at any colour', () => {
+    // A pale beer's light yellow as text on a light card fails contrast; only
+    // the dot and the glass show the beer colour.
+    for (const est_color of [2, 9, 40, undefined]) {
+      const vitals = mount(RecipeDetailVitalsCard, {
+        props: { recipe: { ...RECIPE, est_color } as Recipe },
+        global: { stubs },
+      })
+      const figure = vitals.find('[data-testid="vital-colour-figure"]')
+      expect(figure.exists()).toBe(true)
+      expect(figure.attributes('style')).toBeUndefined()
+      expect(figure.html()).not.toMatch(/style=/)
+    }
   })
 })
