@@ -13,7 +13,7 @@ redis==8.2.1  # optional shared cache + durable rate-limit storage (#140; opt-in
 
 # ORM & Database
 SQLAlchemy==2.0.30
-sqlalchemy-utils==0.42.1
+sqlalchemy-utils==0.43.0
 psycopg==3.3.2
 alembic==1.20.1
 
