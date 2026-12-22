@@ -12,6 +12,24 @@ and do not link to issues here.
 
 ## [Unreleased]
 
+### Added
+
+- **Chart view on the Styles page**: every style as a row, grouped by family,
+  with the guideline's alcohol and bitterness ranges as bars in the beer's own
+  colour. Your recipes and the shared recipes are marked on the bars. It shows
+  one guideline at a time; pick another under Source.
+- **Find by taste** on the Styles page: choose a taste (hoppy, roasty, tart,
+  apple and pear, ...), then a finer one, and see which styles have it and
+  which of your own and the shared recipes are in that style.
+- Shared Recipes can be opened on one style with `?style=` in the address.
+
+### Changed
+
+- Your server now also asks for the list of shared recipes when somebody opens
+  the chart or Find by taste, not only on the Shared Recipes page. It still
+  sends nothing about your install, and an empty
+  `HOPPYBREW_SHARED_RECIPES_URL` still switches it off.
+
 ## [2.9.1] - 2026-12-22
 
 A fix for the dashboard's warnings. No database migration: pull the new image
