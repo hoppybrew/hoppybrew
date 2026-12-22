@@ -263,13 +263,16 @@ const test = () =>
   run('test', async () => {
     await persist()
     const result = await testSettings()
-    if (result.ok) message.value = `${result.message} (${result.seconds} s)`
+    if (result.ok) message.value = `${result.message} (${result.seconds < 1 ? 'under 1' : result.seconds} s)`
     else error.value = result.detail ? `${result.message} It said: ${result.detail}` : result.message
   })
 
 onMounted(async () => {
   try {
-    apply(await getSettings())
+    const settings = await getSettings()
+    // A server that is older than this page, say.
+    if (!Array.isArray(settings?.providers)) throw new Error('The AI settings could not be read.')
+    apply(settings)
   } catch (e) {
     error.value = errorMessage(e, 'The AI settings could not be loaded.')
   } finally {

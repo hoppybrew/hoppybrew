@@ -137,7 +137,7 @@ def test_switching_off_closes_it_again_and_keeps_the_chats(on, fake):
     events_of(ask(on))
     status = on.get("/ai/status").json()
     assert status == {
-        "enabled": True, "provider": "Local or other (OpenAI-compatible)", "model": "fake-1",
+        "enabled": True, "provider": "127.0.0.1", "model": "fake-1",
         "daily_limit": 50, "used_today": 1,
     }
     on.put("/ai/admin/settings", json={"enabled": False})
@@ -277,11 +277,19 @@ def test_look_ups_before_anything_is_chosen(client):
 
 
 @pytest.mark.parametrize("address", [
-    "http://169.254.169.254/latest", "http://[fe80::1]:80", "http://100.100.100.200",
+    "http://169.254.169.254/latest", "http://[fe80::1]:80", "http://100.100.100.200", "http://8.8.8.8/v1",
 ])
-def test_a_metadata_address_is_never_asked(client, address):
-    client.put("/ai/admin/settings", json={
-        "provider": "compatible", "base_url": address, "model": "m", "enabled": True})
+def test_a_metadata_address_is_not_saved(client, address):
+    answer = client.put("/ai/admin/settings", json={"provider": "compatible", "base_url": address})
+    assert answer.status_code == 422 and "not allowed" in answer.text
+    assert client.get("/ai/admin/settings").json()["base_url"] is None
+
+
+def test_a_metadata_address_under_another_name_is_never_asked(client):
+    """2852039166 is 169.254.169.254; a name is only known when it is looked up."""
+    assert client.put("/ai/admin/settings", json={
+        "provider": "compatible", "base_url": "http://2852039166", "model": "m", "enabled": True,
+    }).status_code == 200
     assert client.get("/ai/admin/models").status_code == 502
     result = client.post("/ai/admin/test").json()
     assert result["ok"] is False and "does not connect to this address" in result["message"]

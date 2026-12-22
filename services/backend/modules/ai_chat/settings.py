@@ -15,6 +15,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from typing import Any, Dict, Optional
+from urllib.parse import urlsplit
 
 from sqlalchemy.orm import Session
 
@@ -82,6 +83,13 @@ def _connection(row: AISettings) -> Optional[Connection]:
     if not key and row.provider != COMPATIBLE:
         return None
     return Connection(row.provider, base_url, row.model, key)
+
+
+def recipient(connection: Connection) -> str:
+    """Who the questions go to, for the people who ask them."""
+    if connection.provider == COMPATIBLE:
+        return urlsplit(connection.base_url).hostname or LABELS[COMPATIBLE]
+    return LABELS[connection.provider]
 
 
 def resolve(db: Session) -> Resolved:

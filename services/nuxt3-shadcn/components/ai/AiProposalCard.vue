@@ -61,13 +61,13 @@
       </ul>
     </details>
 
-    <p v-if="error" class="text-destructive" role="alert" data-testid="ai-proposal-error">{{ error }}</p>
+    <p v-if="error && !proposal.stale" class="text-destructive" role="alert" data-testid="ai-proposal-error">{{ error }}</p>
 
     <template v-if="proposal.status === 'open'">
       <p v-if="readOnly" class="text-xs text-muted-foreground" data-testid="ai-proposal-viewer">
         You are signed in as a viewer. Only a brewer or an administrator can save a recipe.
       </p>
-      <p v-else-if="proposal.stale" class="text-amber-700 dark:text-amber-400" data-testid="ai-proposal-stale">
+      <p v-else-if="proposal.stale" class="text-amber-700 dark:text-amber-400" :role="error ? 'alert' : undefined" data-testid="ai-proposal-stale">
         The recipe has changed since this proposal was made, so it cannot be updated with it. Save it
         as a new recipe, or ask again.
       </p>

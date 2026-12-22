@@ -20,7 +20,6 @@ from auth import owner_id_of, require_active_user, require_writer
 from Database.Schemas.strict_input import WriteModel
 from database import get_db, get_session_local
 from modules.ai_chat import chats, prompt, proposals, settings, turn
-from modules.ai_chat.providers import LABELS
 from modules.recipe_service import RecipeError
 
 logger = logging.getLogger(__name__)
@@ -132,7 +131,7 @@ def get_status(db: Session = Depends(get_db), user=Depends(require_active_user))
         return {"enabled": False}
     return {
         "enabled": True,
-        "provider": LABELS[resolved.connection.provider],
+        "provider": settings.recipient(resolved.connection),
         "model": resolved.connection.model,
         "daily_limit": resolved.daily_limit,
         "used_today": chats.used_today(db, owner_id_of(user)),

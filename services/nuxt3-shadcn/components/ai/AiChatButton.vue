@@ -1,5 +1,4 @@
 <template>
-  <!-- Nothing at all while the chat is off: no button, no gap. -->
   <button
     v-if="enabled"
     type="button"
@@ -24,7 +23,10 @@
 </template>
 
 <script setup lang="ts">
-/** Opens the AI chat: in the phone's bar (`bar`) and in the desktop sidebar. */
+/**
+ * Opens the AI chat: in the phone's bar (`bar`) and in the desktop sidebar.
+ * While the chat is off it is nothing at all: no button and no gap.
+ */
 import { computed, inject, type Ref } from 'vue'
 import { useAiChat } from '@/composables/useAiChat'
 

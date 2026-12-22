@@ -140,6 +140,14 @@ class PinnedTransport(httpx.AsyncBaseTransport):
         await self._inner.aclose()
 
 
+def _is_ip(host: str) -> bool:
+    try:
+        ipaddress.ip_address(host.split("%", 1)[0])
+    except ValueError:
+        return False
+    return True
+
+
 def clean_base_url(value: str) -> str:
     """The admin's address, tidied, or ``ValueError`` with a sentence.
 
@@ -164,6 +172,11 @@ def clean_base_url(value: str) -> str:
     if parts.query or parts.fragment:
         raise ValueError("The address cannot have a ? or a #.")
     host = parts.hostname
+    if _is_ip(host) and not address_allowed(host, private_ok=True, https=parts.scheme == "https"):
+        # A name is checked when it is looked up, which is at every connection.
+        raise ValueError(
+            "That address is not allowed: a cloud or link-local address, or one on the internet without https."
+        )
     host = f"[{host}]" if ":" in host else host
     default = {"http": 80, "https": 443}[parts.scheme]
     netloc = host if port in (None, default) else f"{host}:{port}"

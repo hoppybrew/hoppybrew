@@ -144,7 +144,7 @@ const suggestions = computed(() => aiSuggestions(page.value))
 const spoken = computed(() => {
   if (busy.value) return activity.value || 'Writing the answer'
   const last = messages.value[messages.value.length - 1]
-  return last?.role === 'assistant' ? 'The answer is complete' : ''
+  return last?.role === 'assistant' && last.status === 'complete' ? 'The answer is complete' : ''
 })
 
 // -- opening and closing ----------------------------------------------------

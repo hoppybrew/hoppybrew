@@ -43,7 +43,7 @@ class ChatFull(Exception):
 class DailyLimitReached(Exception):
     def __init__(self, limit: int):
         super().__init__(
-            f"You have asked {limit} questions today, which is the limit on this server. "
+            f"You have used up today's questions. The limit on this server is {limit} a day. "
             "It starts again at midnight UTC."
         )
 
