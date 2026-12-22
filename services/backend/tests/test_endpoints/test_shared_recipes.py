@@ -462,8 +462,13 @@ def test_a_changed_copy_keeps_the_first_author(client, site):
         f"/recipes/{recipe['id']}/ingredients/hops/{hop['id']}",
         json={**{k: hop[k] for k in ("name", "alpha", "form", "use", "time")}, "amount": 99},
     )
+    # The collection takes a name once, so the version needs its own.
+    preview = share(client, recipe["id"], author="Me", description="With more hops.")
+    assert preview["ready"] is False and "a name of its own" in preview["problems"][0]
+    client.patch(f"/recipes/{recipe['id']}", json={"name": "Backyard Hop Ale"})
     preview = share(client, recipe["id"], author="Me", description="With more hops.")
     assert preview["written_by"] is None and preview["ready"] is True
+    assert preview["document"]["slug"] == "backyard-hop-ale"
     assert preview["document"]["author"] == "Me"
     assert preview["document"]["based_on"] == preview["based_on"] == {
         "name": "Backyard Pale Ale", "author": "HoppyBrew", "licence": "CC-BY-4.0",

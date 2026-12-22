@@ -810,6 +810,11 @@ def share_recipe(
         problems.append("Fill in the name to credit.")
     if not description.strip():
         problems.append("Write a short description.")
+    if based_on and _fold(recipe.name or "") == _fold(based_on["name"]):
+        # The collection takes a name once, and refuses it after the form.
+        problems.append(
+            "Give your version a name of its own: close this, choose Edit and change the name."
+        )
     document = None
     try:
         document = document_from_recipe(

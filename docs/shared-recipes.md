@@ -87,7 +87,8 @@ the text on screen.
 - **A copy that was not changed** is refused, because it is in the collection
   already. A changed copy is shared as the sharer's own version, with the
   original's name, author, licence and address in `based_on`. That is what CC BY
-  asks of an adaptation, and it cannot be edited away in the dialog.
+  asks of an adaptation, and it cannot be edited away in the dialog. It needs a
+  name of its own first, because the collection takes a name once.
 - **A long recipe** does not fit in a web address. The dialog then offers the
   text to copy or save, and says where to paste it.
 - A tertiary fermentation stage and the equipment profile have no place in the
