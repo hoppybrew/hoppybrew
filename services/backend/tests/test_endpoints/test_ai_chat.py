@@ -445,6 +445,29 @@ def test_every_tool_answers_and_none_of_them_leaks(client, db_session, on, fake,
         "original_gravity": 1.05, "final_gravity": 1.01})["abv"] == pytest.approx(5.25, abs=0.2)
 
 
+def test_the_ai_knows_what_the_brewer_tasted(client, db_session, on, fake):
+    """Through the look-up and with the open page, however odd the stored value."""
+    batch = create_batch(client, db_session, name="Tasted")
+    row = db_session.get(models.Batches, batch["id"])
+    context = ai_tools.Context(user_id=None, chat_id=1)
+
+    def seen():
+        db_session.commit()
+        text, failed = ai_tools.run(db_session, context, "get_batch", {"batch_id": batch["id"]})
+        assert not failed
+        return json.loads(text)
+
+    assert "taste_flavours" not in seen()
+    row.taste_rating, row.taste_notes, row.taste_flavours = 3, "A bit like soap", ["soapy", "biscuit"]
+    tasted = seen()
+    assert (tasted["taste_rating"], tasted["taste_notes"]) == (3, "A bit like soap")
+    assert tasted["taste_flavours"] == ["soapy", "biscuit"]
+    events_of(ask(on, "What went wrong?", context={"kind": "batch", "id": batch["id"]}))
+    assert '"soapy"' in fake.posts[-1]["messages"][-1]["content"]
+    row.taste_flavours = {"not": "a list"}
+    assert "taste_flavours" not in seen()
+
+
 def test_a_tool_that_fails_tells_the_model_and_nobody_else(on, fake, monkeypatch, caplog):
     def broken(*_args):
         raise RuntimeError("secret inner words")

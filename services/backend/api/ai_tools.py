@@ -32,6 +32,7 @@ from sqlalchemy.orm import Session
 import Database.Models as models
 from api.endpoints import calculators as calc
 from api.endpoints import carbonation_estimate, fermentation_plan, fermentation_readings
+from Database.flavours import TASTE_FLAVOURS_MAX, readable_flavours
 from Database.Models.fermentation_readings import utcnow
 from modules import (
     batch_service,
@@ -321,6 +322,7 @@ def batch_detail(db: Session, batch: Any, user_id: Optional[int]) -> Dict[str, A
         "notes": _cut(batch.notes),
         "conditioning_notes": _cut(batch.conditioning_notes, 1000),
         "taste_notes": _cut(batch.taste_notes, 1000),
+        "taste_flavours": readable_flavours(batch.taste_flavours)[:TASTE_FLAVOURS_MAX],
     })
 
 
