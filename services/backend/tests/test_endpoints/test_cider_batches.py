@@ -252,6 +252,33 @@ def test_a_cider_on_a_pot_does_not_move_the_pot_s_measured_efficiency(client, db
     assert measured["fermenter_loss_l"] == {"mean": 1.5, "brews": 1}
 
 
+# --- the stock check of the new-batch form ------------------------------------
+
+
+def test_the_stock_check_leaves_juice_out_and_keeps_what_is_weighed(client):
+    recipe = cider_recipe(client)
+
+    rows = ok(client.get(f"/batches/check-inventory-availability/{recipe['id']}"))
+
+    by_name = {row["name"]: row for row in rows}
+    # Juice is litres and is not kept in stock: nothing to be out of.
+    assert "Apple juice" not in by_name
+    assert by_name["Table sugar"]["inventory_item_type"] == "fermentable"
+    assert by_name["Table sugar"]["required_quantity"] == 1
+    assert by_name["Table sugar"]["unit"] == "kg"
+    assert set(by_name) == {"Table sugar", "Campden tablets", "Cider yeast"}
+
+
+def test_the_stock_check_of_a_beer_recipe_lists_its_malt_as_before(client):
+    recipe = make_recipe(client, BEER, fermentables=[MALT])
+
+    rows = ok(client.get(f"/batches/check-inventory-availability/{recipe['id']}"))
+
+    assert [(row["name"], row["required_quantity"], row["unit"]) for row in rows] == [
+        ("Pale malt", 5, "kg"),
+    ]
+
+
 # --- a beer, on the same routes ----------------------------------------------
 
 
