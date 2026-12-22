@@ -99,14 +99,14 @@ describe('useAiChat', () => {
   it('gives a refused question back, with the reason', async () => {
     serve({
       'GET /ai/status': () => reply(ON),
-      'POST /ai/chat': () => reply({ detail: 'You have asked 50 questions today.' }, 429),
+      'POST /ai/chat': () => reply({ detail: 'You have used up today\'s questions.' }, 429),
     })
     const chat = useAiChat()
     await chat.loadStatus()
     await chat.send('One more')
     expect(chat.messages.value).toEqual([])
     expect(chat.draft.value).toBe('One more')
-    expect(chat.error.value).toBe('You have asked 50 questions today.')
+    expect(chat.error.value).toBe('You have used up today\'s questions.')
     expect(chat.busy.value).toBe(false)
   })
 

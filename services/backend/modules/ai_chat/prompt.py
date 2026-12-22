@@ -1,8 +1,9 @@
 """What the model is told before every question.
 
-The text, in ``system_prompt.txt``, is the same for every user and every question, so a provider can keep
-it in its cache; anything that changes (the date, the open page, what became of
-earlier proposals) goes in front of the question, in :func:`question`.
+The text, in ``system_prompt.txt``, is the same for every user and every
+question, so a provider can keep it in its cache. Anything that changes (the
+date, the open page, what became of earlier proposals) goes in front of the
+question, in :func:`question`.
 
 These are instructions, not a safeguard. A model can be talked out of them, by
 its user or by a note in a recipe, so nothing here is what keeps data safe:

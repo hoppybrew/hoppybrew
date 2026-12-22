@@ -144,7 +144,9 @@ const suggestions = computed(() => aiSuggestions(page.value))
 const spoken = computed(() => {
   if (busy.value) return activity.value || 'Writing the answer'
   const last = messages.value[messages.value.length - 1]
-  return last?.role === 'assistant' && last.status === 'complete' ? 'The answer is complete' : ''
+  if (last?.role !== 'assistant') return ''
+  // An error is announced where it is shown.
+  return { complete: 'The answer is complete', stopped: 'The answer was stopped', error: '' }[last.status]
 })
 
 // -- opening and closing ----------------------------------------------------

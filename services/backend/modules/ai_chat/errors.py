@@ -26,6 +26,7 @@ MESSAGES = {
     "timeout": "The AI provider took too long to answer.",
     "interrupted": "The connection to the AI provider was cut off before the answer was complete.",
     "bad_answer": "The AI provider sent something that could not be read.",
+    "empty": "The AI gave no answer. Ask again, or an administrator can pick another model in Settings.",
     "too_large": "The answer was larger than HoppyBrew accepts, so it was cut off.",
     "refused": "The AI declined to answer this.",
     "cut_off": "The answer reached the longest length the model may write, so it stops here.",

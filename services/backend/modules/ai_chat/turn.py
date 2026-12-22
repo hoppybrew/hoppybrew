@@ -235,7 +235,7 @@ class Turn:
                     return
                 if conversation.ended != "tools":
                     if not self._text.strip() and not self._context.proposals:
-                        raise AIError("bad_answer", "The answer is empty.")
+                        raise AIError("empty")
                     return
                 if number > MAX_ROUNDS:
                     raise AIError("too_many_steps")

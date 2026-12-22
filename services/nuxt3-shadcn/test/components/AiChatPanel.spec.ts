@@ -116,7 +116,7 @@ describe('the panel', () => {
     await flushPromises()
     expect($('ai-answer')!.textContent).toContain('Stopped.')
     expect($('ai-usage')!.textContent).toContain('1,200 tokens read, 34 written')
-    expect($('ai-status')!.textContent).toBe('The answer is complete')
+    expect($('ai-status')!.textContent).toBe('The answer was stopped')
   })
 
   it('shows what went wrong in the answer', async () => {
