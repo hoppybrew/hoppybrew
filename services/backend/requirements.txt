@@ -21,7 +21,7 @@ alembic==1.20.1
 pydantic==2.12.5
 pydantic-settings==2.11.0
 pydantic-extra-types==2.10.6
-email-validator==2.3.0
+email-validator==2.4.0
 
 # Authentication
 # NOTE: Using PyJWT instead of python-jose to avoid ecdsa CVE-2024-23342
