@@ -12,19 +12,56 @@ and do not link to issues here.
 
 ## [Unreleased]
 
+This has two small database migrations (0103 and 0104), which run by themselves
+at startup.
+
 ### Added
 
+- **AI chat**, optional and off until an administrator connects a provider in
+  Settings: Anthropic, OpenAI, or an OpenAI-compatible server such as Ollama on
+  your own computer. Ask about your recipes, batches and stock in a panel beside
+  the page. It can suggest a beer or cider recipe, or a change to one, with the
+  figures worked out by HoppyBrew. Nothing is saved until you accept it. The
+  provider bills the owner of the key. What is sent, the costs and the limits
+  are in [docs/ai-chat.md](docs/ai-chat.md). (#71)
+- **Flavour Wheel** in the Library menu, for learning to name what you taste
+  in beer and cider. 86 flavours in everyday words, from fresh bread to soap
+  and wet cardboard, as a wheel to zoom into, as a list, through a search that
+  knows words like "butter" or "nail polish", or through a few questions when
+  you cannot name it. Each flavour says where it comes from and where it
+  belongs. For one that should not be there, it says why it happens, whether
+  it is safe, whether it goes away, and what to do now and next time.
+- **Pick flavours** for a batch, next to the tasting notes and the rating.
+  They show on the batch, and tapping one opens its card.
+- A tasting can be written while the beer is still conditioning, from
+  **Setup** on the conditioning page.
+- **Chart view on the Styles page**: every style as a row, grouped by family,
+  with the guideline's alcohol and bitterness ranges as bars in the beer's own
+  colour. Your recipes and the shared recipes are marked on the bars. It shows
+  one guideline at a time; pick another under Source.
+- **Find by taste** on the Styles page: choose a taste (hoppy, roasty, tart,
+  apple and pear, ...), then a finer one, and see which styles have it and
+  which of your own and the shared recipes are in that style.
+- Shared Recipes can be opened on one style with `?style=` in the address.
 - A message when a new version of HoppyBrew is ready, with a Reload button. An
   open or installed app used to stay on the old version, without a word, until
   every HoppyBrew window was closed. (#58)
 
 ### Changed
 
-- Updated dependencies: starlette 1.11, redis client 8, passlib 1.9 (existing
-  passwords keep working), the PWA module 2, jsdom 31 and the Node base image.
-  Removed two frontend packages that nothing used (`uuid`,
-  `@tanstack/vue-table`) and turned off a developer-only Tailwind viewer that
-  relied on a package with an open advisory. (#57)
+- An open connection can no longer hold up a restart: the container stops
+  within a few seconds. (#71)
+- **Edit tasting** is no longer shown to viewers, who could not save it.
+- Your server now also asks for the list of shared recipes when somebody opens
+  the chart or Find by taste, not only on the Shared Recipes page. It still
+  sends nothing about your install, and an empty
+  `HOPPYBREW_SHARED_RECIPES_URL` still switches it off.
+- Updated dependencies: starlette 1.11, pydantic 2.14, httpx 0.29, redis client
+  8, passlib 1.9 (existing passwords keep working), Vue 3.5.48, vue-router 5.7,
+  the PWA module 2, jsdom 31 and the Node base image. Removed two frontend
+  packages that nothing used (`uuid`, `@tanstack/vue-table`) and turned off a
+  developer-only Tailwind viewer that relied on a package with an open
+  advisory. (#57, #72)
 
 ## [2.9.1] - 2026-12-22
 
