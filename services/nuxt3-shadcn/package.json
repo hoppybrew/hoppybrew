@@ -46,12 +46,12 @@
     "xml2js": "^0.6.2"
   },
   "devDependencies": {
-    "@iconify-json/lucide": "^1.2.147",
+    "@iconify-json/lucide": "^1.2.168",
     "@iconify-json/mdi": "^1.2.3",
     "@nuxt/icon": "^2.6.5",
     "@nuxtjs/eslint-config-typescript": "^12.1.0",
     "@nuxtjs/tailwindcss": "^6.14.0",
-    "@playwright/test": "^1.49.0",
+    "@playwright/test": "^1.66.1",
     "@types/node": "^22",
     "@typescript-eslint/eslint-plugin": "^7.16.1",
     "@typescript-eslint/parser": "^7.16.1",
