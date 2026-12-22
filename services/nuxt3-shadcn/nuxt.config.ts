@@ -20,6 +20,12 @@ export default defineNuxtConfig({
     '@nuxt/icon',
     '@vite-pwa/nuxt',
   ],
+  // The module's Tailwind config viewer is a dev-server extra nobody here uses,
+  // and the only thing that would run koa, which has an unfixed Host header
+  // advisory (GHSA-hmmp-q352-cg4j). It was never part of the built app.
+  tailwindcss: {
+    viewer: false,
+  },
   // Icons are bundled, never fetched (#374).
   //
   // The old `nuxt-icon@0.6` ended its Icon.vue with a top-level
@@ -98,7 +104,7 @@ export default defineNuxtConfig({
     },
   },
   pwa: {
-    registerType: 'prompt', // a reload toast on new deploy — never auto-reload mid-brew
+    registerType: 'prompt', // components/AppUpdateNotice.vue asks — never auto-reload mid-brew
     manifest: {
       name: 'HoppyBrew',
       short_name: 'HoppyBrew',
