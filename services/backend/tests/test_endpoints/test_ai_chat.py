@@ -363,7 +363,7 @@ def test_the_daily_limit(on, fake):
     events_of(ask(on))
     events_of(ask(on))
     refused = ask(on)
-    assert refused.status_code == 429 and "2 questions" in refused.json()["detail"]
+    assert refused.status_code == 429 and "limit on this server is 2 a day" in refused.json()["detail"]
     assert len(fake.posts) == 2
     assert len(on.get("/ai/chats").json()) == 2
 
