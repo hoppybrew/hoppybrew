@@ -52,7 +52,7 @@
     "@nuxtjs/eslint-config-typescript": "^12.1.0",
     "@nuxtjs/tailwindcss": "^6.14.0",
     "@playwright/test": "^1.49.0",
-    "@types/node": "^22",
+    "@types/node": "^26",
     "@typescript-eslint/eslint-plugin": "^7.16.1",
     "@typescript-eslint/parser": "^7.16.1",
     "@vite-pwa/nuxt": "^2.0.5",
