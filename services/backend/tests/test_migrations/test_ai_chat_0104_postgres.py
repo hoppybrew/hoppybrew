@@ -1,4 +1,4 @@
-"""What ``0103_ai_chat`` does to a PostgreSQL schema, and what the schema does.
+"""What ``0104_ai_chat`` does to a PostgreSQL schema, and what the schema does.
 
 Five new tables. Proved on a real server: they are the only change and they are
 empty, a second run is harmless, the downgrade takes them away and nothing
@@ -37,16 +37,16 @@ BACKEND = Path(__file__).resolve().parents[2]
 
 needs_postgres = pytest.mark.skipif(
     not POSTGRES_URL,
-    reason="set TEST_POSTGRES_URL to a PostgreSQL server to run the 0103 tests",
+    reason="set TEST_POSTGRES_URL to a PostgreSQL server to run the 0104 tests",
 )
 
-REVISION = "0103_ai_chat"
+REVISION = "0104_ai_chat"
 TABLES = {"ai_settings", "ai_chats", "ai_messages", "ai_proposals", "ai_usage"}
 
 
 def _migration():
     path = BACKEND / "migrations" / "versions" / ("%s.py" % REVISION)
-    spec = importlib.util.spec_from_file_location("migration_0103", path)
+    spec = importlib.util.spec_from_file_location("migration_0104", path)
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     return module
@@ -58,7 +58,7 @@ PREVIOUS = _migration().down_revision
 @pytest.fixture
 def pg_engine():
     admin_url = make_url(POSTGRES_URL)
-    name = "hb_0103_%s" % uuid.uuid4().hex[:10]
+    name = "hb_0104_%s" % uuid.uuid4().hex[:10]
     admin = create_engine(admin_url, isolation_level="AUTOCOMMIT")
     with admin.connect() as conn:
         conn.execute(text('CREATE DATABASE "%s"' % name))

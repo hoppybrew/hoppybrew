@@ -1,4 +1,4 @@
-"""The AI chat's tables (migration ``0103_ai_chat``, docs/ai-chat.md).
+"""The AI chat's tables (migration ``0104_ai_chat``, docs/ai-chat.md).
 
 ``ai_settings`` holds a secret: ``api_key`` is write-only and is in no response
 schema (``modules/ai_chat/settings.py`` is the only code that reads it). The

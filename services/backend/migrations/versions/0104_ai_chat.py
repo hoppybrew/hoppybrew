@@ -19,12 +19,12 @@ about it, without their link.
 Safe to re-run: a table that is there already is left alone. The downgrade
 drops all five, and logs first how many conversations go with them.
 
-If another revision is merged on top of ``0102_recipe_shared_source`` before
+If another revision is merged on top of ``0103_batch_taste_flavours`` before
 this one, only ``down_revision`` below changes: point it at that revision. The
 test for this revision reads its parent from here.
 
-Revision ID: 0103_ai_chat
-Revises: 0102_recipe_shared_source
+Revision ID: 0104_ai_chat
+Revises: 0103_batch_taste_flavours
 Create Date: 2026-12-22
 """
 
@@ -35,8 +35,8 @@ from alembic import op
 
 
 # revision identifiers, used by Alembic.
-revision = "0103_ai_chat"
-down_revision = "0102_recipe_shared_source"
+revision = "0104_ai_chat"
+down_revision = "0103_batch_taste_flavours"
 branch_labels = None
 depends_on = None
 
@@ -189,7 +189,7 @@ def downgrade() -> None:
     if insp.has_table("ai_chats"):
         chats = bind.execute(sa.text("SELECT count(*) FROM ai_chats")).scalar()
         if chats:
-            log.warning("0103 downgrade: %d AI conversation(s) are deleted", chats)
+            log.warning("0104 downgrade: %d AI conversation(s) are deleted", chats)
     for table in reversed(TABLES):
         if insp.has_table(table):
             op.drop_table(table)
