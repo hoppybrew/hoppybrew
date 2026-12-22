@@ -1180,9 +1180,10 @@ def update_wanted_item(db: Session, item_id: int, item_update) -> WantedItem:
         raise WantedItemNotFound()
 
     update_data = item_update.model_dump(exclude_unset=True)
-    # An explicit null status is no change, not a row with no status.
-    if update_data.get("status", "") is None:
-        del update_data["status"]
+    # An explicit null status or priority is no change, not a row without one.
+    for field in ("status", "priority"):
+        if update_data.get(field, "") is None:
+            del update_data[field]
 
     # The status first (#624.1): a refused one leaves every field as it was.
     _ensure_status_correction(item, update_data.get("status"))
