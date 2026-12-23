@@ -8,7 +8,7 @@ import { specGlobals } from '../utils/specGlobals'
 
 const journal = {
   entries: shallowRef<JournalEntry[]>([]), loaded: ref(true), owner: ref<number | null>(7), kept: ref(true), unsaved: shallowRef<any[]>([]),
-  waiting: ref(0), lastEnd: ref<string | null>('done'), load: vi.fn(async () => {}), prepare: vi.fn(), addPhotos: vi.fn(),
+  waiting: ref(0), lastEnd: ref<string | null>('done'), load: vi.fn(async () => {}), sync: vi.fn(), prepare: vi.fn(), addPhotos: vi.fn(),
 }
 vi.mock('@/composables/useJournal', () => ({ useJournal: () => journal }))
 const loadStyles = vi.hoisted(() => vi.fn())
@@ -171,6 +171,23 @@ describe('the Tasting Journal page', () => {
       select.vm.$emit('update:modelValue', 'all')
       await flushPromises()
     }
+  })
+
+  it('asks the server again when the connection is back and nothing waits', async () => {
+    await open()
+    window.dispatchEvent(new Event('online'))
+    expect(journal.sync).not.toHaveBeenCalled()
+    journal.lastEnd.value = 'offline'
+    window.dispatchEvent(new Event('online'))
+    expect(journal.sync).toHaveBeenCalledOnce()
+    // With something to send, the plugin does it.
+    journal.waiting.value = 1
+    window.dispatchEvent(new Event('online'))
+    expect(journal.sync).toHaveBeenCalledOnce()
+    journal.waiting.value = 0
+    wrapper.unmount()
+    window.dispatchEvent(new Event('online'))
+    expect(journal.sync).toHaveBeenCalledOnce()
   })
 
   it('warns before the page closes only while something is in its memory alone', async () => {

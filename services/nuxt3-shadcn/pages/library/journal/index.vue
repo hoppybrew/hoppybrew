@@ -34,7 +34,7 @@ import { plural } from '@/lib/plural'
 definePageMeta({ layout: 'default' })
 useHead({ title: 'Tasting Journal' })
 
-const { entries, loaded, owner, kept, unsaved, waiting, lastEnd, load, prepare, addPhotos } = useJournal()
+const { entries, loaded, owner, kept, unsaved, waiting, lastEnd, load, sync, prepare, addPhotos } = useJournal()
 const { styles, loadStyles } = useJournalStyles(entries)
 const { buildUrl } = useApiConfig()
 const toast = useToast()
@@ -49,6 +49,19 @@ onMounted(async () => {
   await load()
   // After the journal: signed out, any other request would leave this page.
   if (lastEnd.value === 'done') loadStyles()
+})
+
+/** The connection is back. What waits is sent by the plugin; this is for a list with nothing to send. */
+function lookAgain() {
+  if (loaded.value && lastEnd.value !== 'done' && !waiting.value && document.visibilityState === 'visible') sync()
+}
+onMounted(() => {
+  window.addEventListener('online', lookAgain)
+  document.addEventListener('visibilitychange', lookAgain)
+})
+onBeforeUnmount(() => {
+  window.removeEventListener('online', lookAgain)
+  document.removeEventListener('visibilitychange', lookAgain)
 })
 
 // -- the list ---------------------------------------------------------------------
