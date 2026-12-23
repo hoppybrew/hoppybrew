@@ -23,7 +23,7 @@ and do not link to issues here.
   a recipe. It knows about 140 hops and the common malts, yeasts, spices, fruit
   and cider ingredients, says which of yours it does not know, and works
   offline and without AI. How it is worked out is in
-  [docs/expected-flavours.md](docs/expected-flavours.md).
+  [docs/expected-flavours.md](docs/expected-flavours.md). (#82)
 
 ### Changed
 
