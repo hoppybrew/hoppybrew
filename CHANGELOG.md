@@ -50,13 +50,13 @@ themselves at startup.
   a short summary, and you can download it all as a zip. Only you can see your
   journal, and the place where a photo was taken never leaves your phone. Open
   HoppyBrew once with a connection before a trip. Limits and details are in
-  [docs/tasting-journal.md](docs/tasting-journal.md). (#PRNUM)
+  [docs/tasting-journal.md](docs/tasting-journal.md). (#85)
 
 ### Changed
 
 - On a connection that does not answer, a page opens after four seconds instead
-  of staying blank. (#PRNUM)
-- Deleting an account also deletes its Tasting Journal. (#PRNUM)
+  of staying blank. (#85)
+- Deleting an account also deletes its Tasting Journal. (#85)
 - The tasting a batch already had is now the first one in its list. Its date
   was never stored, so it says "Date unknown" until you fill it in. (#83)
 - The AI chat is told all dated tastings of a batch, up to the latest eight,
