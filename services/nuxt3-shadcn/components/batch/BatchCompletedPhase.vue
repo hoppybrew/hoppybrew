@@ -47,6 +47,11 @@
       </CardContent>
     </Card>
 
+    <!-- What it should have tasted of, folded: the results come first. -->
+    <ExpectedFlavoursFold hint="From the recipe, next to your latest tasting.">
+      <BatchFlavourView :batch="batch" />
+    </ExpectedFlavoursFold>
+
     <!-- Archiving --------------------------------------------------------- -->
     <!--
       Only on a batch that is actually complete. Viewing a phase is not being
@@ -181,7 +186,7 @@
  *  - **Archive on one tap.** It is terminal, and it had never been used.
  */
 import { formatDate } from '@/lib/dates'
-import { computed, ref } from 'vue'
+import { computed, defineAsyncComponent, ref } from 'vue'
 import {
   AlertDialog,
   AlertDialogContent,
@@ -201,11 +206,15 @@ import { Icon } from '#components'
 import BatchAsBrewed from '@/components/batch/BatchAsBrewed.vue'
 import BatchMeasuredResults from '@/components/batch/BatchMeasuredResults.vue'
 import BatchTastings from '@/components/batch/BatchTastings.vue'
+import ExpectedFlavoursFold from '@/components/flavour/ExpectedFlavoursFold.vue'
 import { useCurrentUser } from '@/composables/useCurrentUser'
 import { batchIdentity } from '@/composables/useBatchLabel'
 import { phaseStartDate } from '@/composables/useBatchPhase'
 import type { Batch, WorkflowHistoryEntry } from '@/composables/useBatches'
 import { useBeverageNoun } from '@/composables/useBeverageNoun'
+
+// Fetched when the fold is opened.
+const BatchFlavourView = defineAsyncComponent(() => import('@/components/batch/BatchFlavourView.vue'))
 
 // What the batch on screen makes, for the sentences below: "beer", "cider".
 const { noun } = useBeverageNoun()

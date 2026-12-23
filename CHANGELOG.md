@@ -22,6 +22,16 @@ startup.
   batch, and under **Setup** while it conditions. The latest is on top. When
   you pick a flavour you can also say how strong it was: a hint, clear or
   strong. (#83)
+- **Expected flavours** for a batch and a recipe: the flavour wheel with the
+  flavours the ingredients should give, each a hint, clear or strong, and the
+  reason, such as which hop and when it went in. Tap one for its card. After a
+  tasting, the same wheel shows what you expected and found, expected and did
+  not find, and found without expecting it. It is the new **Flavour** view
+  while a batch conditions, and folded on Planning, on a completed batch and on
+  a recipe. It knows about 140 hops and the common malts, yeasts, spices, fruit
+  and cider ingredients, says which of yours it does not know, and works
+  offline and without AI. How it is worked out is in
+  [docs/expected-flavours.md](docs/expected-flavours.md). (#82)
 
 ### Changed
 

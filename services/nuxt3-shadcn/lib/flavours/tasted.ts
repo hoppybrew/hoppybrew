@@ -32,13 +32,14 @@ export function tastedText({ key, strength }: TastedFlavour): string {
 
 /**
  * The flavours of a stored tasting, as far as they can be read: each key once,
- * in their order. Anything else in the list is left out, never an error.
+ * in their order. A bare key, as in the batch's own `taste_flavours`, has no
+ * strength. Anything else in the list is left out, never an error.
  */
-export function tastedFlavours(value: unknown): TastedFlavour[] {
+export function readTastedFlavours(value: unknown): TastedFlavour[] {
   if (!Array.isArray(value)) return []
   const found = new Map<string, TastedFlavour>()
   for (const item of value) {
-    const { key, strength } = (item ?? {}) as Partial<TastedFlavour>
+    const { key, strength } = (typeof item === 'string' ? { key: item } : item ?? {}) as Partial<TastedFlavour>
     if (typeof key !== 'string' || !key || found.has(key)) continue
     const known = FLAVOUR_STRENGTHS.some(({ value: one }) => one === strength)
     found.set(key, { key, strength: known ? strength! : null })

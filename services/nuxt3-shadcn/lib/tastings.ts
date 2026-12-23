@@ -4,7 +4,7 @@
  */
 import { calendarDay } from '@/composables/calendarDay'
 import { formatDate } from '@/lib/dates'
-import { tastedFlavours, type TastedFlavour } from '@/lib/flavours/tasted'
+import { readTastedFlavours, type TastedFlavour } from '@/lib/flavours/tasted'
 
 export interface Tasting {
   id: number
@@ -32,7 +32,7 @@ export function readTastings(body: unknown): Tasting[] {
     tasted_at: row.tasted_at ?? null,
     rating: row.rating ?? null,
     notes: row.notes || null,
-    flavours: tastedFlavours(row.flavours),
+    flavours: readTastedFlavours(row.flavours),
   }))
 }
 
