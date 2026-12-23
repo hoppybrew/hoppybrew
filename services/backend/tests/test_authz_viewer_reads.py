@@ -80,6 +80,8 @@ READABLE_BY_A_VIEWER = {
     "batch_annotations",
     # The process steps a batch has recorded (0100): read with the batch.
     "batch_steps",
+    # A batch's dated tastings (0105): read with the batch.
+    "batch_tastings",
     "dashboard",
     "yeast_management",
     "ingredient_library",
@@ -131,6 +133,8 @@ ANY_ACTIVE_USER = {
     # The AI chat: a viewer asks and reads their own chats. Its one route that
     # changes a recipe, accepting a proposal, asks for a writer itself.
     "ai_chat",
+    # The Tasting Journal: only the caller's own entries and photos.
+    "journal",
 }
 
 # An admin for every method: the application log, which any signed-in user
@@ -336,6 +340,7 @@ def test_a_viewer_gets_past_the_guard_on_every_read(world):
         "/batches/{batch_id}/conditioning/carbonation",
         "/batches/{batch_id}/annotations",
         "/batches/{batch_id}/steps",
+        "/batches/{batch_id}/tastings",
         "/batches/{batch_id}/tasks",
         "/inventory/hops",
         "/inventory/fermentables",

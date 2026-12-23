@@ -128,6 +128,16 @@ Database/Models, Database/Schemas, other modules
   The pre-check is a `name_check=` argument the router fills from its own
   `_assert_name_available`, so a test can switch it off there and reach the
   database's net.
+- `modules/tasting_service.py` — the dated tastings of a batch, and the copy of
+  the latest in the batch's own `taste_*` columns. Every write of either goes
+  through it, also a `PUT /batches/{id}` that sends `taste_*` and a Brewfather
+  import.
+- `modules/journal_service.py` — the Tasting Journal (`docs/tasting-journal.md`):
+  entries, which are `tastings` without a batch, their photos, the limits and
+  the export. Every query starts from `_own()`, which is by user. Its refusals
+  carry their sentence and the router maps them to 404/409/422.
+- `modules/journal_photos.py` — those photos as files: checked, turned upright,
+  shrunk, and without metadata; served only through the API.
 - `modules/shared_recipes.py` — the public recipe collection
   (`docs/shared-recipes.md`): the one place that contacts it, its cache, the
   list with search and filters, one recipe, the copy to a user's own recipes
@@ -151,6 +161,10 @@ Database/Models, Database/Schemas, other modules
   - `proposals.py` checks a suggested recipe against the recipe schemas, works
     out its figures and changes, and saves it through `recipe_service` when a
     person accepts it. `chats.py` stores the chats and counts the daily limit.
+  - `photo_reading.py` reads a photo of the Tasting Journal: one question without
+    tools, whose answer is checked field by field and returned as suggestions. It
+    is a `turn.Work`, as an answer of the chat is. `photo_consent.py` knows who
+    agreed to which provider.
 - `api/ai_tools.py` — what the AI may look up. It sits in `api/` because it
   calls the endpoint handlers and services as the asking user, and builds every
   result key by key, so a new column is not sent by default.

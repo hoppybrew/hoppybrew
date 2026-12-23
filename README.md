@@ -54,9 +54,13 @@ The screenshots show the built-in demo data (see [Try it with demo data](#try-it
 - **Flavour wheel**: learn to name what you taste, find out where it comes
   from, and what to do if it should not be there. See
   [Flavour wheel](#flavour-wheel).
+- **Tasting Journal**: photos and notes of the beers and ciders you try
+  somewhere else, also without a connection. Only you can see yours. See
+  [Tasting Journal](#tasting-journal).
 - **Batches**: follow each batch from planning through brew day and
   fermentation. Keg or bottle it to move it into conditioning, where the page
-  follows the kegs or the bottles, then finish it with tasting notes.
+  follows the kegs or the bottles. Taste it as often as you like and see how it
+  develops.
 - **Cider**: recipes made from juice in place of a grain bill, and batches
   that go through a Must day in place of a brew day, with optional steps to
   stabilise and back-sweeten. See [Cider](#cider).
@@ -135,13 +139,44 @@ flavour has a card: what it is like, where it comes from, the styles it belongs
 in and, if it is a fault, why it happens, whether it is safe, and what to do now
 and next time.
 
-When you write down how a batch tasted, **Pick flavours** adds them to your
-notes. You can do that on a finished batch, and while it conditions under
-**Setup**.
+When you write down how a batch tasted, **Pick flavours** adds them, and you can
+say how strong each one was. A batch can have many tastings, each with its own
+date, so you can see how it develops: add them on a finished batch, and while it
+conditions under **Setup**.
 
 The advice is general. If a drink may have cleaner in it, has mould on it, or
 makes you doubt, do not drink it. How the content is made, and its sources, is
 in [docs/flavour-wheel.md](docs/flavour-wheel.md).
+
+A batch and a recipe also show **Expected flavours**: the wheel with what the
+ingredients should give, how strong, and why. While a batch conditions, that is
+the **Flavour** view. After a tasting it shows what you found, what you did
+not, and what you did not expect. Once a batch is packaged, a slider shows how
+the flavours change until six months later: what fades, what grows, what may go
+wrong, and when it is at its best. Each tasting is compared with its own day.
+It is an estimate from the recipe, and
+[docs/expected-flavours.md](docs/expected-flavours.md) says how it is made.
+
+## Tasting Journal
+
+**Library > Tasting Journal** is for what you drink somewhere else, such as on a
+brewery trip. Take a photo of the bottle, the label or the tap list, and that is
+an entry. Add the name, a comment, a rating, flavours, and if you would drink it
+again, now or later. Photos you took before with the phone's own camera work
+too, and bring their date.
+
+It works without a connection: entries and photos wait on the phone and upload
+when there is one again. Before a trip, open HoppyBrew once on the phone with a
+connection. Entries can be grouped by trip, with a short summary, and you can
+download everything as a zip.
+
+Only you can see your journal. The place where a photo was taken is removed
+before it leaves the phone. [docs/tasting-journal.md](docs/tasting-journal.md)
+has the limits and the details.
+
+With the [AI chat](#ai-chat) set up, the AI can read the label or the tap list on
+a photo and suggest the name, brewery, style and ABV. It asks you before the
+first photo leaves your server, and you decide what is filled in.
 
 ## Shared recipes
 
@@ -188,12 +223,14 @@ OpenAI-compatible API, such as Ollama or LM Studio at home. Until then there is
 no button and nothing is sent to anyone.
 
 The chat opens beside the page and knows the recipe or batch you are looking at.
-It can look things up in your recipes, batches and stock, and it can suggest a
+It can look things up in your recipes, batches, stock and your own Tasting
+Journal, and it can suggest a
 new recipe or a change to one, for beer and cider. HoppyBrew works out the
 figures, and **nothing is saved until you accept it.**
 
 **What your server sends:** your question, the open recipe or batch, and what
-the AI looks up go from your server to the provider you chose. Names, email
+the AI looks up go from your server to the provider you chose. A photo of your
+Tasting Journal goes only when you ask to have it read. Names, email
 addresses, prices, suppliers and orders do not. The provider bills the owner of
 the key. The set-up of each provider, the costs, the limits and how to switch it
 off are in [docs/ai-chat.md](docs/ai-chat.md).
@@ -320,6 +357,7 @@ description and its default. Most people only need these:
 | `HOPPYBREW_DEMO_DATA` | `true` adds the demo brewery to an empty database, once. |
 | `HOPPYBREW_SHARED_RECIPES_URL` | Where [Shared Recipes](#shared-recipes) come from. Set it to nothing to switch them off. |
 | `HOPPYBREW_AI_KEY`, `HOPPYBREW_AI_KEY_FOR` | The [AI chat](#ai-chat)'s key and the provider or address it is for, instead of saving it in the app. |
+| `MAX_JOURNAL_STORAGE_PER_USER` | Room for each person's [Tasting Journal](#tasting-journal) photos, in bytes. 1 GB by default. |
 | `LOG_LEVEL` | `INFO` by default; `DEBUG` when you are chasing a problem. |
 
 Uploaded pictures and attachments are kept in the `uploads` volume, and the

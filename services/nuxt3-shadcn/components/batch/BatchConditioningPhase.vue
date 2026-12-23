@@ -1,7 +1,7 @@
 <template>
   <div class="space-y-4">
     <!-- The page: one compact header, a view switch and the chosen view
-         (Trend, Readings, Notes, Setup). The tracker draws all of it. -->
+         (Trend, Readings, Notes, Flavour, Setup). The tracker draws all of it. -->
     <FermentationTracker
       :batch-id="batch.id"
       phase="conditioning"
@@ -10,7 +10,7 @@
       @finish="$emit('complete-batch')"
       @open-packaging="openPackaging"
       @open-conditioning="showConditioningSheet = true"
-      @open-tasting="showTasteSheet = true"
+      @taste-saved="$emit('taste-saved')"
     >
       <!-- A fermentable sweetener went in and the cider was not stabilised:
            the yeast can start again in the keg, and nothing here measures
@@ -43,12 +43,6 @@
       @saved="$emit('conditioning-saved')"
     />
 
-    <BatchTasteSheet
-      v-model:open="showTasteSheet"
-      :batch="batch"
-      @saved="$emit('taste-saved')"
-    />
-
     <BatchPackagingSheet
       v-model:open="showPackagingSheet"
       :batch="batch"
@@ -75,13 +69,15 @@
  *  - **Trend**: temperature, pressure and the estimated carbonation curve
  *    from the day it was packaged.
  *  - **Readings** and **Notes**: those since conditioning started.
+ *  - **Flavour**: what the beer should taste of, on the flavour wheel, next
+ *    to what was tasted.
  *  - **Setup**: the packaging record (or the prompt for one), the
- *    carbonation guide, where the estimate starts, the dates and the notes.
+ *    carbonation guide, where the estimate starts, the dates, the notes and
+ *    the tastings.
  *
- * This component owns the three sheets the page opens -- the conditioning
- * sheet, the tasting sheet of the complete phase (a beer is tasted while it
- * carbonates too) and the packaging sheet in its record-only mode -- and passes the
- * page's events on: a saved record makes the parent refetch the batch, and
+ * This component owns two sheets the page opens -- the conditioning sheet and
+ * the packaging sheet in its record-only mode -- and passes the page's events
+ * on: a saved record makes the parent refetch the batch, and
  * Finish asks it to move the batch to complete. No status leaves here
  * otherwise.
  *
@@ -99,7 +95,6 @@ import { computed, ref } from 'vue'
 import { Icon } from '#components'
 import BatchConditioningSheet from '@/components/batch/BatchConditioningSheet.vue'
 import BatchPackagingSheet from '@/components/batch/BatchPackagingSheet.vue'
-import BatchTasteSheet from '@/components/batch/BatchTasteSheet.vue'
 import FermentationTracker from '@/components/batch/FermentationTracker.vue'
 import AfterFermentation from '@/components/batch/finishing/AfterFermentation.vue'
 import type { PackagingPreset } from '@/composables/packagingSheet'
@@ -140,7 +135,6 @@ function onStepsChanged() {
 }
 
 const showConditioningSheet = ref(false)
-const showTasteSheet = ref(false)
 const showPackagingSheet = ref(false)
 const packagingPreset = ref<PackagingPreset | null>(null)
 

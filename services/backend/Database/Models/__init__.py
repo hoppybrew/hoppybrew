@@ -55,6 +55,7 @@ from .device_assignments import DeviceAssignment
 from .fermentation_readings import FermentationReadings
 from .batch_annotations import BatchAnnotation
 from .batch_steps import BatchStep
+from .tastings import Tasting, TastingPhoto
 from .batch_kegs import BatchKeg
 from .recipe_versions import RecipeVersion
 from .recipe_attachments import RecipeAttachment
@@ -66,7 +67,7 @@ from .batch_schedule import BatchSchedule
 from .batch_ingredients import BatchIngredient, InventoryTransaction
 from .users import Users
 from .notifications import NotificationSettings, NotificationLog
-from .ai_chat import AIChat, AIMessage, AIProposal, AISettings, AIUsage
+from .ai_chat import AIChat, AIMessage, AIPhotoConsent, AIProposal, AISettings, AIUsage
 from .video_library import (
     VideoLibraryConfig,
     VideoChannel,
@@ -142,6 +143,8 @@ __all__ = [
     "FermentationReadings",
     "BatchAnnotation",
     "BatchStep",
+    "Tasting",
+    "TastingPhoto",
     "BatchKeg",
     "RecipeVersion",
     "RecipeAttachment",
@@ -170,6 +173,7 @@ __all__ = [
     "AIMessage",
     "AIProposal",
     "AIUsage",
+    "AIPhotoConsent",
     # Inventory Ledger (Transaction-based inventory)
     "StockItem",
     "StockTransaction",
