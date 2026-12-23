@@ -13,14 +13,18 @@ import AgeSlider, { type AgeMark } from '@/components/flavour/AgeSlider.vue'
 import { useUserPreferences } from '@/composables/useUserPreferences'
 import { formatKegTemp } from '@/lib/carbonationGuide'
 import { flavourName } from '@/lib/flavours'
-import { LAST_DAY, type AgeForecast, type AgedFlavours, type BatchAge } from '@/lib/flavours/expected'
-import { bestText, byReason, firstWeeksText, momentText } from '@/lib/flavours/expected/ageWords'
+import { LAST_DAY, type AgeForecast, type AgedFlavours, type BatchAge, type ComparedTasting } from '@/lib/flavours/expected'
+import { bestText, byReason, firstWeeksText, momentText, tastingPlace, tastingText } from '@/lib/flavours/expected/ageWords'
 
 const props = defineProps<{
   age: BatchAge
   forecast: AgeForecast
   /** The beer at the chosen day. */
   moment: AgedFlavours
+  /** The latest first. */
+  tastings: readonly ComparedTasting[]
+  /** The one that is compared at the chosen day. */
+  shown: ComparedTasting | null
 }>()
 defineEmits<{ open: [key: string] }>()
 const day = defineModel<number>('day', { required: true })
@@ -31,6 +35,10 @@ const { preferences } = useUserPreferences()
 const today = computed(() => (props.age.today <= LAST_DAY ? props.age.today : null))
 const marks = computed<AgeMark[]>(() => (today.value === null ? [] : [{ day: today.value, label: 'Today' }]))
 const when = computed(() => momentText(day.value, today.value))
+
+/** Only days that are known and on the slider get a dot. */
+const dots = computed(() => [...new Set(props.tastings.flatMap(({ day: at }) => (at !== null && at >= 0 && at <= LAST_DAY ? [at] : [])))])
+const latest = computed(() => props.tastings[0] ?? null)
 
 const MOST_NAMES = 4
 const nameOf = (key: string) => flavourName(key).toLowerCase()
@@ -61,8 +69,20 @@ const keptAt = computed(() => {
   <section class="space-y-3" aria-label="Over time" data-testid="flavour-age">
     <div class="max-w-2xl">
       <p class="text-sm font-semibold" aria-live="polite" data-testid="age-moment">{{ when }}</p>
-      <AgeSlider v-model:day="day" :marks="marks" :best="forecast.best" :value-text="when" />
+      <AgeSlider v-model:day="day" :marks="marks" :dots="dots" :best="forecast.best" :value-text="shown ? `${when}. You tasted it` : when" />
     </div>
+
+    <p v-if="latest" class="text-sm" data-testid="age-tasting">
+      <span class="mr-1.5 inline-block h-2.5 w-2.5 rounded-full bg-foreground" aria-hidden="true" />
+      <template v-if="shown">{{ tastingText(shown) }}</template>
+      <button
+        v-else
+        type="button"
+        class="rounded-sm underline underline-offset-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        data-testid="age-show-tasting"
+        @click="day = tastingPlace(latest)"
+      >Compare with your latest tasting</button>
+    </p>
 
     <p class="text-sm" data-testid="age-best">
       <span class="mr-1.5 inline-block h-1.5 w-4 rounded-full bg-emerald-600 align-middle dark:bg-emerald-500" aria-hidden="true" />{{ bestText(forecast.kind, forecast.best) }} {{ firstWeeksText(forecast.kind, day) }}

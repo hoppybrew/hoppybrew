@@ -1,11 +1,10 @@
 <script setup lang="ts">
 /**
  * The age of a beer, from the day it was packaged to six months: a slider
- * with named stops, and marks above it. `today` is one mark; a dated tasting
- * can be another.
+ * with named stops. Today is marked by name, the days it was tasted by a dot.
  *
  * Dragging stops at a stop or a mark when it comes near. The arrow keys go
- * from one to the next, and a stop or a mark can be tapped.
+ * from one to the next, and any of them can be tapped.
  */
 import { computed } from 'vue'
 import type { BestWindow } from '@/lib/flavours/expected/ageing'
@@ -18,13 +17,15 @@ export interface AgeMark {
 
 const props = defineProps<{
   marks: readonly AgeMark[]
+  /** The days it was tasted. */
+  dots?: readonly number[]
   best: BestWindow
   /** The chosen moment in words, for a screen reader. */
   valueText: string
 }>()
 const day = defineModel<number>('day', { required: true })
 
-const places = computed(() => [...new Set([...AGE_STOPS, ...props.marks].map((place) => place.day))].sort((a, b) => a - b))
+const places = computed(() => [...new Set([...AGE_STOPS.map((stop) => stop.day), ...props.marks.map((mark) => mark.day), ...(props.dots ?? [])])].sort((a, b) => a - b))
 
 /** The thumb's middle does not reach the ends of the track; neither does anything drawn along it. */
 const THUMB = 20
@@ -34,8 +35,9 @@ const NEAR = 2.5
 function drag(event: Event) {
   const input = event.target as HTMLInputElement
   const position = Number(input.value)
-  const near = places.value.find((place) => Math.abs(dayToPosition(place) - position) <= NEAR)
-  day.value = near ?? positionToDay(position)
+  const away = (place: number) => Math.abs(dayToPosition(place) - position)
+  const near = places.value.reduce((a, b) => (away(b) < away(a) ? b : a))
+  day.value = away(near) <= NEAR ? near : positionToDay(position)
   // The same day again changes nothing, so put the thumb back ourselves.
   input.value = String(dayToPosition(day.value))
 }
@@ -87,6 +89,14 @@ const shift = (at: number) => (dayToPosition(at) < 6 ? '-10px' : dayToPosition(a
         :key="`tick ${mark.day} ${mark.label}`"
         class="absolute top-0 h-full w-0.5 -translate-x-1/2 bg-foreground"
         :style="{ left: along(mark.day) }"
+        aria-hidden="true"
+      />
+      <span
+        v-for="dot in dots"
+        :key="`dot ${dot}`"
+        class="absolute top-1/2 h-2.5 w-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-foreground ring-2 ring-background"
+        :style="{ left: along(dot) }"
+        :data-testid="`age-dot-${dot}`"
         aria-hidden="true"
       />
       <!-- Dark mode gives every input a background, which would hide the track. -->

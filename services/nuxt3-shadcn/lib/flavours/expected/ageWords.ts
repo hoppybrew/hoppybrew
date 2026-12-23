@@ -2,6 +2,8 @@
  * The forecast in words, and the days on its slider. No Vue, no figures but
  * days: "about 6 weeks after packaging".
  */
+import { formatDate } from '@/lib/dates'
+import type { ComparedTasting } from './tasted'
 import { LAST_DAY, YOUNG_DAYS, type BeerKind, type BestWindow, type FlavourNote } from './ageing'
 
 export interface AgeStop {
@@ -84,6 +86,18 @@ export function firstWeeksText(kind: BeerKind, day: number): string | null {
   // Not every cider has bubbles.
   if (kind === 'cider') return 'In the first weeks the cider gets clearer and rounder.'
   return 'In the first weeks the bubbles build up and the beer gets clearer.'
+}
+
+/** Where a tasting stands on the slider: without a date, or before packaging, at its start. */
+export const tastingPlace = ({ day }: ComparedTasting): number => Math.min(LAST_DAY, Math.max(0, day ?? 0))
+
+/** Which tasting this is, and what it is held against. */
+export function tastingText({ tasted_at, day }: ComparedTasting): string {
+  if (!tasted_at || day === null) return 'Tasted on an unknown day, compared with the day it was packaged.'
+  const tasted = `Tasted ${formatDate(tasted_at)}`
+  if (day < 0) return `${tasted}, before it was packaged. Compared with the day it was packaged.`
+  if (day > LAST_DAY) return `${tasted}. Compared with 6 months, as far as this forecast goes.`
+  return `${tasted}, compared with what was expected then.`
 }
 
 /** Notes with the same reason, together: one sentence for all the hops. */

@@ -107,20 +107,26 @@ export function batchFlavourInput(batch: object, temperature: number | null = nu
 /** A keg is normally in a fridge, a bottle in a room. */
 const ASSUMED_CELSIUS = { keg: 4, bottles: 20 }
 
+/** Days from packaging to `at`; null before the batch is packaged. */
+export function daysPackaged(batch: object, at: string | Date): number | null {
+  const from = batch as Row
+  const packaged = localDate(text(from.packaging_date) ?? text(from.conditioning_start_date))
+  const until = localDate(at)
+  return packaged && until ? Math.round((until.getTime() - packaged.getTime()) / 86400000) : null
+}
+
 /**
  * Where a batch is since it was packaged, or null when it is not packaged yet
  * and there is nothing to count from. `reading` is the temperature the page
  * goes by when somebody read one, before the one in the batch's record.
  */
 export function batchAge(batch: object, reading: number | null = null, now: Date = new Date()): BatchAge | null {
-  const from = batch as Row & Parameters<typeof isBottleConditioned>[0]
-  const packaged = localDate(text(from.packaging_date) ?? text((from as Row).conditioning_start_date))
-  const today = localDate(now)
-  if (!packaged || !today) return null
-  const bottles = isBottleConditioned(from)
-  const recorded = num((from as Row).conditioning_temp_c)
+  const today = daysPackaged(batch, now)
+  if (today === null) return null
+  const bottles = isBottleConditioned(batch as Parameters<typeof isBottleConditioned>[0])
+  const recorded = num((batch as Row).conditioning_temp_c)
   return {
-    today: Math.max(0, Math.round((today.getTime() - packaged.getTime()) / 86400000)),
+    today: Math.max(0, today),
     celsius: reading ?? recorded ?? (bottles ? ASSUMED_CELSIUS.bottles : ASSUMED_CELSIUS.keg),
     source: reading !== null ? 'reading' : recorded !== null ? 'batch' : 'assumed',
     bottles,

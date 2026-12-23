@@ -7,7 +7,8 @@
  *
  * With `age`, for a packaged batch, there is a slider over it from the day it
  * was packaged to six months: the wheel and the list are of the chosen day.
- * What was tasted is compared with today, so the three groups are only there.
+ * A tasting is compared with the day it was tasted, so the three groups are
+ * there on such a day, and the slider marks it.
  *
  * The rules are in `lib/flavours/expected` (docs/expected-flavours.md) and
  * come with this component, so load it only where it is shown. It takes a
@@ -19,18 +20,20 @@ import FlavourCardDialog from '@/components/flavour/FlavourCardDialog.vue'
 import FlavourStrengthBars from '@/components/flavour/FlavourStrengthBars.vue'
 import FlavourWheel from '@/components/flavour/FlavourWheel.vue'
 import { flavourByKey, flavourName } from '@/lib/flavours'
-import { LAST_DAY, ageForecast, compareTasting, expectedFlavours, type BatchAge, type ExpectedFlavour, type FlavourInput, type FlavourStrength, type TastedFlavour } from '@/lib/flavours/expected'
+import { LAST_DAY, ageForecast, compareTasting, expectedFlavours, type BatchAge, type ComparedTasting, type ExpectedFlavour, type FlavourInput, type FlavourStrength } from '@/lib/flavours/expected'
+import { tastingPlace } from '@/lib/flavours/expected/ageWords'
+import { STRENGTH_LABEL } from '@/lib/flavours/expected/strength'
 import { beverageNoun } from '@/lib/beverageTypes'
 
 const props = withDefaults(
   defineProps<{
     input: FlavourInput
-    /** What was tasted, from `tastedFlavours`. */
-    tasted?: readonly TastedFlavour[]
+    /** What was tasted, from `batchTastings`: the latest first. */
+    tastings?: readonly ComparedTasting[]
     /** Since when it is packaged and how it is kept; null before that. */
     age?: BatchAge | null
   }>(),
-  { tasted: () => [], age: null }
+  { tastings: () => [], age: null }
 )
 
 const noun = computed(() => beverageNoun(props.input.beverageType))
@@ -47,21 +50,29 @@ const moment = computed(() => forecast.value?.at(day.value) ?? null)
 const expected = computed<ExpectedFlavour[]>(() => moment.value?.expected ?? result.value.expected)
 
 const lit = computed(() => Object.fromEntries(expected.value.map(({ key, strength }) => [key, strength])))
-const tastedKeys = computed(() => props.tasted.map(({ key }) => key))
+/** The tasting of the chosen day; without a slider, the latest. */
+const tasting = computed(() => (forecast.value ? props.tastings.find((one) => tastingPlace(one) === day.value) : props.tastings[0]) ?? null)
+const tasted = computed(() => tasting.value?.flavours ?? [])
+const tastedKeys = computed(() => tasted.value.map(({ key }) => key))
 
 interface Row {
   key: string
   strength: FlavourStrength | null
   reason: string
+  /** How strong it was found, next to how strong it should be. */
+  said?: string
 }
 const rowsOf = (list: readonly { key: string; strength?: FlavourStrength | null; reasons?: string[] }[]): Row[] =>
   list.map(({ key, strength, reasons }) => ({ key, strength: strength ?? null, reason: reasons?.[0] ?? '' }))
 
 const groups = computed(() => {
-  if (!props.tasted.length || day.value !== start.value) return [{ key: 'expected', title: '', rows: rowsOf(expected.value) }]
-  const { found, missed, surprises } = compareTasting(expected.value, props.tasted, result.value.expected)
-  // One that has faded since says so, and has no strength today.
-  const foundRows = rowsOf(found).map((row) => (expectedHere(row.key) ? row : { ...row, strength: null, reason: 'Expected when it was fresh' }))
+  if (!tasted.value.length) return [{ key: 'expected', title: '', rows: rowsOf(expected.value) }]
+  const { found, missed, surprises } = compareTasting(expected.value, tasted.value)
+  const word = (strength: FlavourStrength) => STRENGTH_LABEL[strength].toLowerCase()
+  const foundRows = rowsOf(found).map((row) => {
+    const said = tasted.value.find(({ key }) => key === row.key)?.strength
+    return said && row.strength ? { ...row, said: `Expected ${word(row.strength)}, you said ${word(said)}` } : row
+  })
   return [
     { key: 'found', title: 'Expected and found', rows: foundRows },
     { key: 'missed', title: 'Expected, not found', rows: rowsOf(missed) },
@@ -97,7 +108,7 @@ function ofAge(key: string): string | null {
       An estimate from the recipe{{ forecast ? ' and the age' : '' }}. Your {{ noun }} can taste different.
     </p>
 
-    <FlavourAge v-if="age && forecast && moment" v-model:day="day" :age="age" :forecast="forecast" :moment="moment" @open="opened = $event" />
+    <FlavourAge v-if="age && forecast && moment" v-model:day="day" :age="age" :forecast="forecast" :moment="moment" :tastings="tastings" :shown="tasting" @open="opened = $event" />
 
     <div v-if="!result.expected.length && !tasted.length" class="space-y-2 rounded-lg border border-dashed p-6 text-center text-sm text-muted-foreground" data-testid="expected-empty">
       <p>There is not enough in the recipe to say what to expect. Add the ingredients, and the flavours show here.</p>
@@ -124,6 +135,7 @@ function ofAge(key: string): string | null {
                   <FlavourStrengthBars v-if="row.strength" :strength="row.strength" />
                 </span>
                 <span v-if="row.reason" class="block text-xs text-muted-foreground">{{ row.reason }}</span>
+                <span v-if="row.said" class="block text-xs" data-testid="taste-said">{{ row.said }}</span>
               </component>
             </li>
           </ul>

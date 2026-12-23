@@ -6,9 +6,10 @@
 import { describe, expect, it } from 'vitest'
 import { BEERS, BITTER, DRY_CIDER, DRY_STOUT, HAZY_IPA, HEFEWEIZEN, KETTLE_SOUR, MILK_STOUT, PALE_ALE, PILSNER, SWEET_CIDER, TRIPEL } from '../fixtures/expectedFlavourBeers'
 import { flavourByKey } from '@/lib/flavours'
-import { LAST_DAY, ageForecast, batchAge, compareTasting, expectedFlavours, strengthLevel, type FlavourInput } from '@/lib/flavours/expected'
-import { AGE_STOPS, ageText, bestText, byReason, dayToPosition, firstWeeksText, momentText, positionToDay } from '@/lib/flavours/expected/ageWords'
+import { LAST_DAY, ageForecast, batchAge, batchTastings, compareTasting, expectedFlavours, strengthLevel, type FlavourInput } from '@/lib/flavours/expected'
+import { AGE_STOPS, ageText, bestText, byReason, dayToPosition, firstWeeksText, momentText, positionToDay, tastingPlace, tastingText } from '@/lib/flavours/expected/ageWords'
 import { contributionsOf, rehome } from '@/lib/flavours/expected/contributions'
+import type { Tasting } from '@/lib/tastings'
 
 const FRIDGE = { celsius: 4 }
 const ROOM = { celsius: 20 }
@@ -243,12 +244,34 @@ describe('an ingredient in the wrong list', () => {
   })
 })
 
-describe('a tasting without a date', () => {
-  it('found a flavour that has faded since', () => {
+describe('a tasting on its own day', () => {
+  const batch = { packaging_date: '2026-10-01', taste_flavours: ['tropical'] }
+  const tasting = (id: number, tasted_at: string | null, flavours: Tasting['flavours'] = [{ key: 'tropical', strength: 3 }]): Tasting => ({ id, tasted_at, rating: null, notes: null, flavours })
+
+  it('counts its days from packaging, and leaves out one that names no flavour', () => {
+    const list = batchTastings(batch, [tasting(5, '2027-06-01T00:00:00Z'), tasting(4, '2026-10-31T19:30:00'), tasting(3, '2026-10-20T00:00:00Z', []), tasting(2, '2026-09-28T00:00:00Z'), tasting(1, null)])
+    expect(list.map(({ id, day }) => [id, day])).toEqual([[5, 243], [4, 30], [2, -3], [1, null]])
+    expect(list.map(tastingPlace)).toEqual([LAST_DAY, 30, 0, 0])
+    expect(list[1].flavours).toEqual([{ key: 'tropical', strength: 'strong' }])
+    const [late, normal, early, undated] = list.map(tastingText)
+    expect(late).toMatch(/2027\. Compared with 6 months, as far as this forecast goes\.$/)
+    expect(normal).toMatch(/^Tasted .*2026, compared with what was expected then\.$/)
+    expect(early).toMatch(/2026, before it was packaged\. Compared with the day it was packaged\.$/)
+    expect(undated).toBe('Tasted on an unknown day, compared with the day it was packaged.')
+  })
+
+  it('is the copy in the batch, without a day, when the tastings are not known', () => {
+    expect(batchTastings(batch)).toEqual([{ id: null, tasted_at: null, day: null, flavours: [{ key: 'tropical', strength: null }] }])
+    expect(batchTastings({})).toEqual([])
+    expect(batchTastings(batch, [])).toEqual([])
+    // Not packaged: nothing to count from.
+    expect(batchTastings({}, [tasting(1, '2026-10-20T00:00:00Z')])[0].day).toBeNull()
+  })
+
+  it('is held against the beer of that day', () => {
     const forecast = ageForecast(HAZY_IPA, ROOM)
-    const { found, missed, surprises } = compareTasting(forecast.at(LAST_DAY).expected, [{ key: 'tropical' }, { key: 'butter' }], forecast.at(0).expected)
-    expect(keys(found)).toEqual(['tropical'])
-    expect(keys(missed)).not.toContain('tropical')
-    expect(keys(surprises)).toEqual(['butter'])
+    const tasted = [{ key: 'tropical' }, { key: 'butter' }]
+    expect(keys(compareTasting(forecast.at(30).expected, tasted).found)).toEqual(['tropical'])
+    expect(keys(compareTasting(forecast.at(LAST_DAY).expected, tasted).surprises)).toEqual(['tropical', 'butter'])
   })
 })

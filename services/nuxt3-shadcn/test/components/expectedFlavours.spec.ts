@@ -5,6 +5,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { flushPromises, mount, type VueWrapper } from '@vue/test-utils'
 import BatchFlavourView from '@/components/batch/BatchFlavourView.vue'
+import BatchTasteSheet from '@/components/batch/BatchTasteSheet.vue'
 import FermentationTracker from '@/components/batch/FermentationTracker.vue'
 import AgeSlider from '@/components/flavour/AgeSlider.vue'
 import ExpectedFlavours from '@/components/flavour/ExpectedFlavours.vue'
@@ -15,6 +16,8 @@ import { specGlobals } from '../utils/specGlobals'
 
 vi.mock('@/lib/echarts', () => ({ drawChart: () => ({ destroy: () => {}, setOption: () => {} }) }))
 
+/** A tasting as `batchTastings` makes it. */
+const tastedOn = (day: number | null, flavours: { key: string; strength?: string | null }[], id = 1) => ({ id, tasted_at: day === null ? null : '2026-12-16T00:00:00Z', day, flavours })
 const held: VueWrapper<any>[] = []
 const show = (component: any, props: Record<string, unknown> = {}, slots = {}) => {
   const wrapper = mount(component, { props, slots, global: { stubs: { Icon: true } }, attachTo: document.body })
@@ -76,7 +79,7 @@ describe('the expected flavours', () => {
   })
 
   it('are in three groups once something was tasted', () => {
-    const wrapper = show(ExpectedFlavours, { input: PALE_ALE, tasted: [{ key: 'pine' }, { key: 'butter' }, { key: 'from-the-future' }] })
+    const wrapper = show(ExpectedFlavours, { input: PALE_ALE, tastings: [tastedOn(null, [{ key: 'pine' }, { key: 'butter' }, { key: 'from-the-future' }])] })
     const group = (key: string) => wrapper.get(`[data-testid="expected-group-${key}"]`)
     expect(group('found').text()).toContain('Expected and found')
     expect(group('found').find('[data-testid="expected-pine"]').exists()).toBe(true)
@@ -130,10 +133,15 @@ describe('the slider', () => {
     expect(dayOf(wrapper)).toBe(45)
   })
 
-  it('takes more marks than today, as a dated tasting will be', async () => {
-    const wrapper = slider(9, [{ day: 9, label: 'Today' }, { day: 5, label: 'Tasted' }])
-    await wrapper.get('[data-testid="age-mark-5"]').trigger('click')
-    expect(dayOf(wrapper)).toBe(5)
+  it('stops at a day it was tasted, and at the nearest of two', async () => {
+    const wrapper = slider(0)
+    await wrapper.setProps({ dots: [16] } as any)
+    await drag(wrapper, 22.4)
+    expect(dayOf(wrapper)).toBe(16)
+    await drag(wrapper, 20.2)
+    expect(dayOf(wrapper)).toBe(14)
+    await wrapper.get('[data-testid="age-mark-9"]').trigger('click')
+    expect(dayOf(wrapper)).toBe(9)
     await wrapper.get('[data-testid="age-stop-180"]').trigger('click')
     expect(dayOf(wrapper)).toBe(180)
   })
@@ -172,14 +180,36 @@ describe('over time', () => {
     expect(why).not.toContain('Why expected here')
   })
 
-  it('compares what was tasted with today, and only there', async () => {
-    const wrapper = show(ExpectedFlavours, { input: HAZY_IPA, age: { ...age, today: 180 }, tasted: [{ key: 'tropical' }, { key: 'silky' }] })
-    const found = wrapper.get('[data-testid="expected-group-found"]')
-    expect(found.get('[data-testid="expected-tropical"]').text()).toContain('Expected when it was fresh')
-    expect(found.get('[data-testid="expected-tropical"]').find('[data-testid="flavour-strength"]').exists()).toBe(false)
-    await wrapper.get('[data-testid="age-stop-30"]').trigger('click')
+  it('compares a tasting with the day it was tasted, and leads there', async () => {
+    const tastings = [tastedOn(30, [{ key: 'tropical', strength: 'strong' }, { key: 'silky' }, { key: 'butter', strength: 'hint' }], 2), tastedOn(14, [{ key: 'berries', strength: 'strong' }])]
+    const wrapper = show(ExpectedFlavours, { input: HAZY_IPA, age, tastings })
+    // Today nothing was tasted: only what to expect.
     expect(wrapper.find('[data-testid="expected-group-found"]').exists()).toBe(false)
-    expect(wrapper.find('[data-testid="expected-group-expected"]').exists()).toBe(true)
+    expect(wrapper.findAll('[data-testid="flavour-tasted"]')).toHaveLength(0)
+    expect(wrapper.findAll('[data-testid^="age-dot-"]')).toHaveLength(2)
+
+    await wrapper.get('[data-testid="age-show-tasting"]').trigger('click')
+    expect(text(wrapper, 'age-moment')).toBe('1 month after packaging')
+    expect(text(wrapper, 'age-tasting')).toBe('Tasted 16 Dec 2026, compared with what was expected then.')
+    const found = wrapper.get('[data-testid="expected-group-found"]')
+    expect(found.get('[data-testid="expected-tropical"] [data-testid="taste-said"]').text()).toBe('Expected clear, you said strong')
+    // Nothing was said about how strong this one was.
+    expect(found.get('[data-testid="expected-silky"]').find('[data-testid="taste-said"]').exists()).toBe(false)
+    expect(wrapper.get('[data-testid="expected-group-surprises"]').text()).toContain('Butter')
+    expect(wrapper.findAll('[data-testid="flavour-tasted"]')).toHaveLength(3)
+    expect(wrapper.get('[data-testid="age-range"]').attributes('aria-valuetext')).toBe('1 month after packaging. You tasted it')
+
+    await wrapper.get('[data-testid="age-stop-14"]').trigger('click')
+    expect(wrapper.get('[data-testid="expected-group-found"]').text()).toMatch(/Berries.*Expected strong, you said strong/)
+  })
+
+  it('compares one without a date with the day it was packaged, without a mark', async () => {
+    const wrapper = show(ExpectedFlavours, { input: HAZY_IPA, age, tastings: [tastedOn(null, [{ key: 'tropical' }])] })
+    expect(wrapper.findAll('[data-testid^="age-dot-"]')).toHaveLength(0)
+    await wrapper.get('[data-testid="age-show-tasting"]').trigger('click')
+    expect(text(wrapper, 'age-moment')).toBe('The day it was packaged')
+    expect(text(wrapper, 'age-tasting')).toBe('Tasted on an unknown day, compared with the day it was packaged.')
+    expect(wrapper.find('[data-testid="expected-group-found"]').exists()).toBe(true)
   })
 
   it('says which temperature it goes by, and that air cannot be measured', () => {
@@ -231,14 +261,19 @@ const WHEAT_BEER = {
   inventory_yeasts: [{ name: 'Hefeweizen' }],
   inventory_miscs: [],
 }
-const answer = (plan: () => unknown) => {
+const answer = (plan: () => unknown, tastings: () => unknown = () => []) => {
   const fetchMock = vi.fn((url: string) => {
-    const body = url.includes('/fermentation/plan') ? plan() : []
+    const body = url.includes('/fermentation/plan') ? plan() : url.includes('/tastings') ? tastings() : []
     return Promise.resolve({ ok: true, status: 200, statusText: 'OK', json: () => Promise.resolve(body) })
   })
   specGlobals.fetch = fetchMock
   return fetchMock
 }
+const plansAsked = (fetchMock: ReturnType<typeof answer>) => fetchMock.mock.calls.filter(([url]) => url.includes('/fermentation/plan')).length
+const TASTINGS = [
+  { id: 8, tasted_at: '2026-12-16T00:00:00Z', rating: 80, notes: null, flavours: [{ key: 'clove', strength: 1 }, { key: 'butter', strength: 3 }] },
+  { id: 7, tasted_at: '2026-12-02T00:00:00Z', rating: 60, notes: 'Young.', flavours: [{ key: 'green-apple', strength: 2 }] },
+]
 const strength = (wrapper: VueWrapper<any>, key: string) => wrapper.get(`[data-testid="expected-${key}"] [data-testid="flavour-strength"]`).text()
 
 describe('of a batch', () => {
@@ -249,7 +284,7 @@ describe('of a batch', () => {
     await flushPromises()
     expect(strength(wrapper, 'banana')).toBe('Strong')
     expect(strength(wrapper, 'clove')).toBe('A hint')
-    expect(fetchMock).toHaveBeenCalledTimes(1)
+    expect(plansAsked(fetchMock)).toBe(1)
   })
 
   it('do without it when there is no plan, or no connection', async () => {
@@ -260,7 +295,7 @@ describe('of a batch', () => {
     offline.mockClear()
     show(BatchFlavourView, { batch: { ...WHEAT_BEER, fermentation_profile_id: null } })
     await flushPromises()
-    expect(offline).not.toHaveBeenCalled()
+    expect(plansAsked(offline)).toBe(0)
   })
 
   it('count from the day it was packaged, at the temperature that was read last', () => {
@@ -272,19 +307,57 @@ describe('of a batch', () => {
     expect(planned.find('[data-testid="age-slider"]').exists()).toBe(false)
   })
 
-  it('offer the tasting only where the page can open it', async () => {
+  it('stand next to each tasting on its own day, with how strong each flavour was', async () => {
+    answer(() => null, () => TASTINGS)
+    const wrapper = show(BatchFlavourView, { batch: { ...WHEAT_BEER, id: 51, taste_flavours: ['clove', 'butter'] } })
+    // While they are read nothing is said: the batch's own copy has no date.
+    expect(wrapper.find('[data-testid="age-tasting"]').exists()).toBe(false)
+    await flushPromises()
+    await wrapper.get('[data-testid="age-show-tasting"]').trigger('click')
+    expect(strength(wrapper, 'butter')).toBe('Strong')
+    expect(wrapper.get('[data-testid="expected-clove"]').text()).toContain('Expected clear, you said a hint')
+    // The older one, from before it was packaged, is at the start.
+    await wrapper.get('[data-testid="age-stop-0"]').trigger('click')
+    expect(wrapper.get('[data-testid="age-tasting"]').text()).toContain('before it was packaged')
+    expect(wrapper.find('[data-testid="expected-green-apple"]').exists()).toBe(true)
+  })
+
+  it('stand next to the batch’s own copy when the tastings cannot be read', async () => {
+    answer(() => null, () => { throw new Error('offline') })
+    const wrapper = show(BatchFlavourView, { batch: { ...WHEAT_BEER, id: 54, taste_flavours: ['clove'] } })
+    await flushPromises()
+    await wrapper.get('[data-testid="age-show-tasting"]').trigger('click')
+    expect(wrapper.get('[data-testid="expected-group-found"]').text()).toContain('Clove')
+  })
+
+  it('open the sheet on a new tasting, or on the latest one', async () => {
+    answer(() => null, () => TASTINGS)
+    expect(show(BatchFlavourView, { batch: { ...WHEAT_BEER, id: 52 } }).find('[data-testid="flavour-taste"]').exists()).toBe(false)
+    const wrapper = show(BatchFlavourView, { batch: { ...WHEAT_BEER, id: 52 }, canTaste: true })
+    await flushPromises()
+    const sheet = () => wrapper.getComponent(BatchTasteSheet)
+    await wrapper.get('[data-testid="flavour-taste"]').trigger('click')
+    expect(sheet().props()).toMatchObject({ open: true, batchId: 52, tasting: null })
+    sheet().vm.$emit('update:open', false)
+    const edit = wrapper.get('[data-testid="flavour-taste-edit"]')
+    expect(edit.text()).toBe('Edit the latest (16 Dec 2026)')
+    await edit.trigger('click')
+    expect(sheet().props()).toMatchObject({ open: true, tasting: { id: 8 } })
+    sheet().vm.$emit('saved')
+    expect(wrapper.emitted('taste-saved')).toHaveLength(1)
+  })
+
+  it('have nothing to edit before the first tasting', async () => {
     answer(() => null)
-    expect(show(BatchFlavourView, { batch: WHEAT_BEER }).find('[data-testid="flavour-taste"]').exists()).toBe(false)
-    const wrapper = show(BatchFlavourView, { batch: { ...WHEAT_BEER, taste_flavours: ['clove'] }, canTaste: true })
-    const button = wrapper.get('[data-testid="flavour-taste"]')
-    expect(button.text()).toBe('Edit what you tasted')
-    await button.trigger('click')
-    expect(wrapper.emitted('taste')).toHaveLength(1)
+    const wrapper = show(BatchFlavourView, { batch: { ...WHEAT_BEER, id: 53 }, canTaste: true })
+    await flushPromises()
+    expect(wrapper.get('[data-testid="flavour-taste"]').text()).toBe('Add a tasting')
+    expect(wrapper.find('[data-testid="flavour-taste-edit"]').exists()).toBe(false)
   })
 })
 
 describe('the Flavour view of the conditioning page', () => {
-  it('is a tab, remembered, and opens the page’s tasting sheet', async () => {
+  it('is a tab, remembered, and passes on that a tasting was saved', async () => {
     specGlobals.useState('current-user', () => null).value = { id: 1, role: 'brewer', username: 'brewer' }
     specGlobals.useState('current-user-loaded', () => false).value = true
     answer(() => null)
@@ -293,8 +366,8 @@ describe('the Flavour view of the conditioning page', () => {
     expect(wrapper.find('[data-testid="flavour-view"]').exists()).toBe(false)
     await wrapper.get('[data-testid="view-flavour"]').trigger('click')
     await vi.waitFor(() => expect(wrapper.find('[data-testid="flavour-view"] [data-testid="flavour-taste"]').exists()).toBe(true))
-    await wrapper.get('[data-testid="flavour-taste"]').trigger('click')
-    expect(wrapper.emitted('open-tasting')).toHaveLength(1)
+    wrapper.getComponent(BatchTasteSheet).vm.$emit('saved')
+    expect(wrapper.emitted('taste-saved')).toHaveLength(1)
     expect(JSON.stringify(localStorage)).toContain('flavour')
   })
 

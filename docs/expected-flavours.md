@@ -110,10 +110,16 @@ out of these rules, whatever a list says, and a test checks the lists.
 
 ## What was tasted
 
-`tastedFlavours(batch)` in `tasted.ts` is the only place that knows how a tasting
-is stored. It returns `TastedFlavour[]`, a `key` and an optional `strength`, and
-everything else takes that. When tastings are stored another way, change that
-function.
+A batch has any number of [dated tastings](flavour-wheel.md#the-tastings-of-a-batch).
+`batchTastings(batch, tastings)` in `tasted.ts` is the only place here that knows
+how one is stored. It returns those that name a flavour, the latest first, each
+with its day after packaging and its flavours: a `key` and a `strength` (null when
+it was not said). Offline it returns the batch's own copy of the latest, which has
+no date and no strengths.
+
+A tasting is compared with what was expected **on the day it was tasted**, not
+with today: a hop that has faded since was still there then. When the taster said
+how strong a flavour was, the list has both: "Expected clear, you said strong".
 
 ## A forecast over time
 
@@ -210,14 +216,13 @@ Bottles start at 3 weeks or later: they have to make their bubbles first.
   started). A plan and a recipe have no slider: nothing to count from yet.
 - It starts at today. A batch older than six months starts at "Packaged", and the
   view says that the forecast does not go that far.
-- What was tasted is compared with today, so the groups "Expected and found",
-  "Expected, not found" and "Found, not expected" are only shown there. Tastings
-  have no date yet, so a flavour that was expected when fresh and has faded since
-  still counts as found.
-- `AgeSlider` takes `marks`, a list of `{ day, label }`. Today is one. To mark a
-  dated tasting, add it to `marks` in `FlavourAge.vue` with the days since
-  packaging; it can then be tapped and reached with the arrow keys. To compare it
-  with its own day, give `compareTasting` the flavours of `forecast.at(day)`.
+- Each day with a tasting has a dot. There, the wheel marks what was tasted and
+  the list is in three groups: "Expected and found", "Expected, not found" and
+  "Found, not expected". On any other day it is one list, and a link goes to the
+  latest tasting. Of two tastings on one day, the latest counts.
+- A tasting without a date, or from before packaging, is compared with the day of
+  packaging, and one after six months with the end of the slider. Those have no
+  dot, and the view says what they are compared with.
 
 ## What it does not do
 
