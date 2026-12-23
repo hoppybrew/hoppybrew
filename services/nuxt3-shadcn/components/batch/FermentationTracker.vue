@@ -310,7 +310,7 @@
           :can-act="page.canAct.value"
           @open-packaging="emit('open-packaging', $event)"
           @open-conditioning="emit('open-conditioning')"
-          @open-tasting="emit('open-tasting')"
+          @taste-saved="emit('taste-saved')"
         />
         <!-- What else is set up in the keg: a cider's After fermentation card. -->
         <slot name="setup-extra" />
@@ -470,8 +470,8 @@ const emit = defineEmits<{
   'open-packaging': [preset: PackagingPreset | null]
   /** Conditioning, Setup: open the conditioning sheet. */
   'open-conditioning': []
-  /** Open the tasting sheet (conditioning page). */
-  'open-tasting': []
+  /** Conditioning, Setup: a tasting was added, changed or deleted. */
+  'taste-saved': []
 }>()
 
 const colorMode = useColorMode()
