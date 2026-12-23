@@ -21,14 +21,14 @@ startup.
   how a beer or cider develops. Add, change and delete them on the finished
   batch, and under **Setup** while it conditions. The latest is on top. When
   you pick a flavour you can also say how strong it was: a hint, clear or
-  strong. (#PR)
+  strong. (#83)
 
 ### Changed
 
 - The tasting a batch already had is now the first one in its list. Its date
-  was never stored, so it says "Date unknown" until you fill it in. (#PR)
+  was never stored, so it says "Date unknown" until you fill it in. (#83)
 - The AI chat is told all dated tastings of a batch, up to the latest eight,
-  instead of only one. (#PR)
+  instead of only one. (#83)
 - Updated dependencies: SQLAlchemy 2.1, uvicorn 0.58, psycopg 3.3.10,
   python-multipart 0.0.37, pydantic-settings 2.16, pydantic-extra-types 2.11,
   VueUse 15, the icon set and Playwright.
