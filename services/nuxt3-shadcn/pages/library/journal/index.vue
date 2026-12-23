@@ -171,8 +171,8 @@ watch(atRisk, (risk) => {
 })
 onBeforeUnmount(() => window.removeEventListener('beforeunload', warn))
 
-const exportUrl = computed(() =>
-  buildUrl(`/journal/export${trip.value ? `?trip=${encodeURIComponent(trip.value)}` : ''}`)
+const exportUrl = computed(
+  () => buildUrl('/journal/export') + (trip.value ? `?trip=${encodeURIComponent(trip.value)}` : '')
 )
 </script>
 
