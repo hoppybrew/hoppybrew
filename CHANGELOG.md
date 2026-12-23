@@ -30,7 +30,7 @@ and do not link to issues here.
   grown and what may appear, such as wet cardboard, each with a short reason. It
   also says when a beer of this kind is at its best. It counts with the storage
   temperature, kegs or bottles, the hops and the strength, and says which
-  temperature it assumed when it does not know it. (#PRNUM)
+  temperature it assumed when it does not know it. (#84)
 
 ### Changed
 
@@ -38,7 +38,7 @@ and do not link to issues here.
   python-multipart 0.0.37, pydantic-settings 2.16, pydantic-extra-types 2.11,
   VueUse 15, the icon set and Playwright.
 - Expected flavours: an ingredient saved in the wrong list, such as lactose
-  among the hops, is now recognised, and so is "coffe" for coffee. (#PRNUM)
+  among the hops, is now recognised, and so is "coffe" for coffee. (#84)
 
 ## [2.10.0] - 2026-12-22
 
