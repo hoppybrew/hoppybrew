@@ -159,8 +159,8 @@ def test_a_tap_list_is_a_list_and_a_long_one_is_cut(agreed, fake):  # noqa: F811
 # -- a photo is not to be trusted --------------------------------------------
 
 
-def test_a_photo_with_instructions_can_only_give_a_wrong_suggestion(  # noqa: F811
-    agreed, fake, db_session
+def test_a_photo_with_instructions_can_only_give_a_wrong_suggestion(
+    agreed, fake, db_session  # noqa: F811
 ):
     photo = with_photo(agreed)
     before = Journal(agreed).list()

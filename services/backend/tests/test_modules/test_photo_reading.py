@@ -98,7 +98,7 @@ def test_the_schema_is_one_both_providers_enforce():
 
     check(photo_reading.SCHEMA)
     # The example in the instructions is an answer to it.
-    line = next(l for l in photo_reading.SYSTEM.splitlines() if l.startswith("{"))
+    line = next(row for row in photo_reading.SYSTEM.splitlines() if row.startswith("{"))
     example = json.loads(line)
     assert set(example) == set(photo_reading.SCHEMA["properties"])
     assert set(example["drinks"][0]) == set(photo_reading.SCHEMA["properties"]["drinks"]["items"]["properties"])
