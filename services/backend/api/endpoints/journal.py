@@ -61,7 +61,7 @@ def _owner(
         None,
         description=(
             "Whose journal the client means. Another account being signed in "
-            "is a 409, so entries that waited on a shared phone never end up in "
+            "is a 412, so entries that waited on a shared phone never end up in "
             "somebody else's journal"
         ),
     ),
@@ -69,7 +69,7 @@ def _owner(
     """The caller's id; None with sign-in switched off."""
     owner = owner_id_of(user)
     if owner is not None and for_user is not None and for_user != owner:
-        raise HTTPException(status_code=409, detail="You are signed in as somebody else.")
+        raise HTTPException(status_code=412, detail="You are signed in as somebody else.")
     return owner
 
 

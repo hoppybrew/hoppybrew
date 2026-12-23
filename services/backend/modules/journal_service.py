@@ -352,8 +352,9 @@ def _slug(text: Optional[str]) -> str:
 
 
 def collect(db: Session, user_id: Optional[int], trip: Optional[str] = None) -> Export:
+    """In the order it was drunk, as somebody would read a diary."""
     entries, photos = [], []
-    for number, row in enumerate(entries_query(db, user_id, trip).all(), 1):
+    for number, row in enumerate(reversed(entries_query(db, user_id, trip).all()), 1):
         day = row.tasted_at.date().isoformat() if row.tasted_at else "no-date"
         names = []
         for nth, photo in enumerate(row.photos, 1):

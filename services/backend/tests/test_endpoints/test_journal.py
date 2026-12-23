@@ -523,9 +523,9 @@ def test_signed_out_is_refused_everywhere(people, client):
 def test_a_queue_of_another_account_is_refused(people):
     ann, ben = people["ann"], people["ben"]
     path = f"/entries/{new_id()}?for_user={ann.id}"
-    refused = ben.call("PUT", path, 409, json={"drink_name": "Ann's"}).json()
+    refused = ben.call("PUT", path, 412, json={"drink_name": "Ann's"}).json()
     assert refused["detail"] == "You are signed in as somebody else."
-    ben.call("GET", f"/entries?for_user={ann.id}", 409)
+    ben.call("GET", f"/entries?for_user={ann.id}", 412)
     ann.call("PUT", path, 200, json={"drink_name": "Ann's"})
     assert ben.list() == [] and ann.names() == ["Ann's"]
 
@@ -587,21 +587,21 @@ def test_the_export_has_the_entries_and_the_photos(journal, uploads):
     assert archive.testzip() is None
 
     entries = json.loads(archive.read("journal.json"))
-    assert [entry["drink_name"] for entry in entries] == ["Other trip", "Kölsch / Nr. 1"]
-    assert entries[1]["notes"] == "=1+1"
-    assert entries[1]["flavours"][0] == {"key": "orange", "strength": "strong"}
-    [name] = entries[1]["photos"]
-    assert name == "photos/2026-12-01-0002-kolsch-nr-1-1-label.jpg"
+    assert [entry["drink_name"] for entry in entries] == ["Kölsch / Nr. 1", "Other trip"]
+    assert entries[0]["notes"] == "=1+1"
+    assert entries[0]["flavours"][0] == {"key": "orange", "strength": "strong"}
+    [name] = entries[0]["photos"]
+    assert name == "photos/2026-12-01-0001-kolsch-nr-1-1-label.jpg"
     stored = next(n for n in files(uploads) if "thumb" not in n)
     assert archive.read(name) == (uploads / stored).read_bytes()
 
     raw = archive.read("journal.csv").decode("utf-8")
     assert raw.startswith("\ufeff")
     rows = list(csv.DictReader(io.StringIO(raw[1:])))
-    assert rows[1]["drink_name"] == "Kölsch / Nr. 1"
-    assert rows[1]["notes"] == "'=1+1"  # not a formula
-    assert rows[1]["flavours"] == "orange (strong); soapy"
-    assert rows[0]["abv"] == ""
+    assert rows[0]["drink_name"] == "Kölsch / Nr. 1"
+    assert rows[0]["notes"] == "'=1+1"  # not a formula
+    assert rows[0]["flavours"] == "orange (strong); soapy"
+    assert rows[1]["abv"] == ""
 
     one = zipfile.ZipFile(io.BytesIO(journal.call("GET", "/export?trip=B", 200).content))
     assert [e["drink_name"] for e in json.loads(one.read("journal.json"))] == ["Other trip"]
