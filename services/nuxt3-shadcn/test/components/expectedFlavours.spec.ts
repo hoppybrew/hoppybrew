@@ -6,10 +6,11 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { flushPromises, mount, type VueWrapper } from '@vue/test-utils'
 import BatchFlavourView from '@/components/batch/BatchFlavourView.vue'
 import FermentationTracker from '@/components/batch/FermentationTracker.vue'
+import AgeSlider from '@/components/flavour/AgeSlider.vue'
 import ExpectedFlavours from '@/components/flavour/ExpectedFlavours.vue'
 import ExpectedFlavoursFold from '@/components/flavour/ExpectedFlavoursFold.vue'
 import FlavourWheel from '@/components/flavour/FlavourWheel.vue'
-import { DRY_CIDER, PALE_ALE } from '../fixtures/expectedFlavourBeers'
+import { DRY_CIDER, HAZY_IPA, PALE_ALE } from '../fixtures/expectedFlavourBeers'
 import { specGlobals } from '../utils/specGlobals'
 
 vi.mock('@/lib/echarts', () => ({ drawChart: () => ({ destroy: () => {}, setOption: () => {} }) }))
@@ -98,6 +99,111 @@ describe('the expected flavours', () => {
   })
 })
 
+describe('the slider', () => {
+  const slider = (day: number, marks = [{ day: 9, label: 'Today' }]) => {
+    const wrapper = show(AgeSlider, { day, marks, best: { from: 14, to: 60 }, valueText: 'some day', 'onUpdate:day': (value: number) => wrapper.setProps({ day: value }) })
+    return wrapper
+  }
+  const dayOf = (wrapper: VueWrapper<any>) => wrapper.findComponent(AgeSlider).props('day')
+  const drag = (wrapper: VueWrapper<any>, position: number) => {
+    const input = wrapper.get<HTMLInputElement>('[data-testid="age-range"]')
+    input.element.value = String(position)
+    return input.trigger('input')
+  }
+
+  it('goes from stop to stop and mark to mark with the arrow keys', async () => {
+    const wrapper = slider(0)
+    const range = wrapper.get('[data-testid="age-range"]')
+    for (const key of ['ArrowRight', 'ArrowRight', 'ArrowUp', 'End', 'ArrowRight', 'ArrowLeft', 'Home', 'Tab']) await range.trigger('keydown', { key })
+    expect(wrapper.emitted('update:day')!.flat()).toEqual([9, 14, 30, 180, 90, 0])
+    expect(range.attributes('aria-valuetext')).toBe('some day')
+  })
+
+  it('stops at a place when it is dragged near it, and goes anywhere between', async () => {
+    const wrapper = slider(0)
+    await drag(wrapper, 21.5)
+    expect(dayOf(wrapper)).toBe(14)
+    await drag(wrapper, 22)
+    // The same day again: the thumb goes back to it.
+    expect(wrapper.get<HTMLInputElement>('[data-testid="age-range"]').element.value).toBe('20')
+    await drag(wrapper, 50)
+    expect(dayOf(wrapper)).toBe(45)
+  })
+
+  it('takes more marks than today, as a dated tasting will be', async () => {
+    const wrapper = slider(9, [{ day: 9, label: 'Today' }, { day: 5, label: 'Tasted' }])
+    await wrapper.get('[data-testid="age-mark-5"]').trigger('click')
+    expect(dayOf(wrapper)).toBe(5)
+    await wrapper.get('[data-testid="age-stop-180"]').trigger('click')
+    expect(dayOf(wrapper)).toBe(180)
+  })
+})
+
+describe('over time', () => {
+  const age = { today: 45, celsius: 20, source: 'batch', bottles: false }
+  const text = (wrapper: VueWrapper<any>, id: string) => wrapper.get(`[data-testid="${id}"]`).text()
+
+  it('starts today, and the wheel and the list follow the slider', async () => {
+    const wrapper = show(ExpectedFlavours, { input: HAZY_IPA, age })
+    expect(text(wrapper, 'expected-note')).toBe('An estimate from the recipe and the age. Your beer can taste different.')
+    expect(text(wrapper, 'age-moment')).toBe('Today, about 6 weeks after packaging')
+    expect(strength(wrapper, 'tropical')).toBe('Clear')
+    await wrapper.get('[data-testid="age-stop-0"]').trigger('click')
+    expect(strength(wrapper, 'tropical')).toBe('Strong')
+    expect(wrapper.find('[data-testid="age-changes"]').exists()).toBe(false)
+    expect(text(wrapper, 'age-best')).toContain('the bubbles build up')
+    expect(text(wrapper, 'age-watch')).toBe('May still be there for a while: raw yeast, green apple. The yeast is still cleaning up and sinking.')
+    await wrapper.get('[data-testid="age-stop-180"]').trigger('click')
+    expect(wrapper.find('[data-testid="expected-tropical"]').exists()).toBe(false)
+    expect(wrapper.get('[data-segment="flavour:tropical"]').attributes('aria-label')).not.toContain('Expected: ')
+    expect(text(wrapper, 'age-changes')).toMatch(/Faded: mango and pineapple, .* and \d more\. The smell of hops goes first\./)
+    expect(text(wrapper, 'age-changes')).toContain('Grown: caramel.')
+    expect(text(wrapper, 'age-best')).not.toContain('bubbles')
+  })
+
+  it('names what may appear apart from the expected flavours, and opens its card', async () => {
+    const wrapper = show(ExpectedFlavours, { input: HAZY_IPA, age })
+    expect(text(wrapper, 'age-watch')).toContain('May appear: cardboard')
+    expect(wrapper.find('[data-testid="expected-cardboard"]').exists()).toBe(false)
+    await wrapper.get('[data-testid="age-watch-cardboard"]').trigger('click')
+    await flushPromises()
+    const why = document.body.querySelector('[data-testid="why-expected"]')!.textContent
+    expect(why).toContain('May appear at this age.')
+    expect(why).not.toContain('Why expected here')
+  })
+
+  it('compares what was tasted with today, and only there', async () => {
+    const wrapper = show(ExpectedFlavours, { input: HAZY_IPA, age: { ...age, today: 180 }, tasted: [{ key: 'tropical' }, { key: 'silky' }] })
+    const found = wrapper.get('[data-testid="expected-group-found"]')
+    expect(found.get('[data-testid="expected-tropical"]').text()).toContain('Expected when it was fresh')
+    expect(found.get('[data-testid="expected-tropical"]').find('[data-testid="flavour-strength"]').exists()).toBe(false)
+    await wrapper.get('[data-testid="age-stop-30"]').trigger('click')
+    expect(wrapper.find('[data-testid="expected-group-found"]').exists()).toBe(false)
+    expect(wrapper.find('[data-testid="expected-group-expected"]').exists()).toBe(true)
+  })
+
+  it('says which temperature it goes by, and that air cannot be measured', () => {
+    const basis = (over: object) => text(show(ExpectedFlavours, { input: HAZY_IPA, age: { ...age, ...over } }), 'age-basis')
+    expect(basis({})).toMatch(/^Counted at 20.*C, the storage temperature of this batch\. Air .* cannot measure it\.$/)
+    expect(basis({ source: 'reading' })).toContain('the latest reading')
+    expect(basis({ source: 'assumed', celsius: 4 })).toMatch(/no storage temperature, so 4.*C is assumed: a keg in a fridge\./)
+    expect(basis({ source: 'assumed', bottles: true })).toContain('bottles in a room')
+  })
+
+  it('a batch older than the slider starts at the day it was packaged, without Today', () => {
+    const wrapper = show(ExpectedFlavours, { input: HAZY_IPA, age: { ...age, today: 400 } })
+    expect(text(wrapper, 'age-moment')).toBe('The day it was packaged')
+    expect(text(wrapper, 'age-slider')).not.toContain('Today')
+    expect(text(wrapper, 'age-basis')).toContain('older than 6 months')
+  })
+
+  it('is not there without a packaging date, or without anything to expect', () => {
+    expect(show(ExpectedFlavours, { input: HAZY_IPA }).find('[data-testid="flavour-age"]').exists()).toBe(false)
+    const nothing = { ...HAZY_IPA, fermentables: [], hops: [], yeasts: [], ibu: null, og: null, fg: null, abv: null }
+    expect(show(ExpectedFlavours, { input: nothing, age }).find('[data-testid="flavour-age"]').exists()).toBe(false)
+  })
+})
+
 describe('folded', () => {
   it('makes nothing until it is opened', async () => {
     const wrapper = show(ExpectedFlavoursFold, { hint: 'What it should taste of.' }, { default: '<p data-testid="inside">wheel</p>' })
@@ -157,6 +263,15 @@ describe('of a batch', () => {
     expect(offline).not.toHaveBeenCalled()
   })
 
+  it('count from the day it was packaged, at the temperature that was read last', () => {
+    answer(() => null)
+    const basis = (props: object) => show(BatchFlavourView, props as any).get('[data-testid="age-basis"]').text()
+    expect(basis({ batch: WHEAT_BEER })).toMatch(/^Counted at 3.*C, the storage temperature of this batch/)
+    expect(basis({ batch: WHEAT_BEER, storageReading: 7 })).toMatch(/^Counted at 7.*C, the latest reading/)
+    const planned = show(BatchFlavourView, { batch: { ...WHEAT_BEER, status: 'planning', conditioning_start_date: null } })
+    expect(planned.find('[data-testid="age-slider"]').exists()).toBe(false)
+  })
+
   it('offer the tasting only where the page can open it', async () => {
     answer(() => null)
     expect(show(BatchFlavourView, { batch: WHEAT_BEER }).find('[data-testid="flavour-taste"]').exists()).toBe(false)
@@ -181,5 +296,19 @@ describe('the Flavour view of the conditioning page', () => {
     await wrapper.get('[data-testid="flavour-taste"]').trigger('click')
     expect(wrapper.emitted('open-tasting')).toHaveLength(1)
     expect(JSON.stringify(localStorage)).toContain('flavour')
+  })
+
+  it('goes by the newest reading that has a temperature', async () => {
+    specGlobals.useState('current-user', () => null).value = { id: 1, role: 'brewer', username: 'brewer' }
+    specGlobals.useState('current-user-loaded', () => false).value = true
+    localStorage.clear()
+    const reading = (id: number, day: string, over: object) => ({ id, batch_id: 41, timestamp: `2026-12-${day}T12:00:00Z`, gravity: null, temperature: null, pressure_bar: null, source: 'manual', ...over })
+    const readings = [reading(1, '15', { temperature: 12 }), reading(2, '18', { temperature: 6 }), reading(3, '20', { pressure_bar: 0.8 })]
+    specGlobals.fetch = vi.fn((url: string) => Promise.resolve({ ok: true, status: 200, statusText: 'OK', json: () => Promise.resolve(url.includes('readings') ? readings : url.includes('/plan') ? null : []) }))
+    const wrapper = show(FermentationTracker, { batchId: 41, phase: 'conditioning', batch: WHEAT_BEER })
+    await flushPromises()
+    await wrapper.get('[data-testid="view-flavour"]').trigger('click')
+    await vi.waitFor(() => expect(wrapper.find('[data-testid="age-basis"]').exists()).toBe(true))
+    expect(wrapper.get('[data-testid="age-basis"]').text()).toMatch(/^Counted at 6.*C, the latest reading/)
   })
 })

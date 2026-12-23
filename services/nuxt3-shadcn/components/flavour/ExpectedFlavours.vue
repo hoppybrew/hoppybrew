@@ -5,16 +5,21 @@
  * something was tasted, the list is in three groups: expected and found,
  * expected and not found, found and not expected.
  *
+ * With `age`, for a packaged batch, there is a slider over it from the day it
+ * was packaged to six months: the wheel and the list are of the chosen day.
+ * What was tasted is compared with today, so the three groups are only there.
+ *
  * The rules are in `lib/flavours/expected` (docs/expected-flavours.md) and
  * come with this component, so load it only where it is shown. It takes a
  * batch or a recipe as `input` and knows nothing of either.
  */
-import { computed, ref } from 'vue'
+import { computed, ref, watch } from 'vue'
+import FlavourAge from '@/components/flavour/FlavourAge.vue'
 import FlavourCardDialog from '@/components/flavour/FlavourCardDialog.vue'
 import FlavourStrengthBars from '@/components/flavour/FlavourStrengthBars.vue'
 import FlavourWheel from '@/components/flavour/FlavourWheel.vue'
 import { flavourByKey, flavourName } from '@/lib/flavours'
-import { compareTasting, expectedFlavours, type FlavourInput, type FlavourStrength, type TastedFlavour } from '@/lib/flavours/expected'
+import { LAST_DAY, ageForecast, compareTasting, expectedFlavours, type BatchAge, type ExpectedFlavour, type FlavourInput, type FlavourStrength, type TastedFlavour } from '@/lib/flavours/expected'
 import { beverageNoun } from '@/lib/beverageTypes'
 
 const props = withDefaults(
@@ -22,13 +27,26 @@ const props = withDefaults(
     input: FlavourInput
     /** What was tasted, from `tastedFlavours`. */
     tasted?: readonly TastedFlavour[]
+    /** Since when it is packaged and how it is kept; null before that. */
+    age?: BatchAge | null
   }>(),
-  { tasted: () => [] }
+  { tasted: () => [], age: null }
 )
 
 const noun = computed(() => beverageNoun(props.input.beverageType))
 const result = computed(() => expectedFlavours(props.input))
-const lit = computed(() => Object.fromEntries(result.value.expected.map(({ key, strength }) => [key, strength])))
+
+const forecast = computed(() => (props.age && result.value.expected.length ? ageForecast(props.input, props.age) : null))
+/** Today; a batch older than the slider starts at the day it was packaged. */
+const start = computed(() => (props.age && props.age.today <= LAST_DAY ? props.age.today : 0))
+const day = ref(start.value)
+watch(start, (value) => {
+  day.value = value
+})
+const moment = computed(() => forecast.value?.at(day.value) ?? null)
+const expected = computed<ExpectedFlavour[]>(() => moment.value?.expected ?? result.value.expected)
+
+const lit = computed(() => Object.fromEntries(expected.value.map(({ key, strength }) => [key, strength])))
 const tastedKeys = computed(() => props.tasted.map(({ key }) => key))
 
 interface Row {
@@ -40,10 +58,12 @@ const rowsOf = (list: readonly { key: string; strength?: FlavourStrength | null;
   list.map(({ key, strength, reasons }) => ({ key, strength: strength ?? null, reason: reasons?.[0] ?? '' }))
 
 const groups = computed(() => {
-  if (!props.tasted.length) return [{ key: 'expected', title: '', rows: rowsOf(result.value.expected) }]
-  const { found, missed, surprises } = compareTasting(result.value.expected, props.tasted)
+  if (!props.tasted.length || day.value !== start.value) return [{ key: 'expected', title: '', rows: rowsOf(expected.value) }]
+  const { found, missed, surprises } = compareTasting(expected.value, props.tasted, result.value.expected)
+  // One that has faded since says so, and has no strength today.
+  const foundRows = rowsOf(found).map((row) => (expectedHere(row.key) ? row : { ...row, strength: null, reason: 'Expected when it was fresh' }))
   return [
-    { key: 'found', title: 'Expected and found', rows: rowsOf(found) },
+    { key: 'found', title: 'Expected and found', rows: foundRows },
     { key: 'missed', title: 'Expected, not found', rows: rowsOf(missed) },
     { key: 'surprises', title: 'Found, not expected', rows: rowsOf(surprises) },
   ].filter((group) => group.rows.length)
@@ -56,14 +76,28 @@ const unknown = computed(() => (result.value.unknown.length ? `Not known to Hopp
 
 const opened = ref<string | null>(null)
 const zoom = ref<string | null>(null)
-const expectedHere = (key: string) => result.value.expected.find((entry) => entry.key === key) ?? null
+const expectedHere = (key: string) => expected.value.find((entry) => entry.key === key) ?? null
+/** What age has to do with it at the chosen day, under the reasons on its card. */
+function ofAge(key: string): string | null {
+  const now = moment.value
+  if (!now) return null
+  const find = (notes: readonly { key: string; reason: string }[]) => notes.find((note) => note.key === key)?.reason
+  const faded = find(now.faded)
+  if (faded) return `${expectedHere(key) ? 'Weaker than when it was fresh' : 'Expected when it was fresh, and faded by now'}. ${faded}.`
+  const young = find(now.young)
+  if (young) return `May still be there in a young ${noun.value}, and usually goes by itself. ${young}.`
+  const risk = find(now.risks)
+  return risk ? `May appear at this age. ${risk}.` : null
+}
 </script>
 
 <template>
   <div class="space-y-4" data-testid="expected-flavours">
     <p class="text-sm text-muted-foreground" data-testid="expected-note">
-      An estimate from the recipe. Your {{ noun }} can taste different.
+      An estimate from the recipe{{ forecast ? ' and the age' : '' }}. Your {{ noun }} can taste different.
     </p>
+
+    <FlavourAge v-if="age && forecast && moment" v-model:day="day" :age="age" :forecast="forecast" :moment="moment" @open="opened = $event" />
 
     <div v-if="!result.expected.length && !tasted.length" class="space-y-2 rounded-lg border border-dashed p-6 text-center text-sm text-muted-foreground" data-testid="expected-empty">
       <p>There is not enough in the recipe to say what to expect. Add the ingredients, and the flavours show here.</p>
@@ -113,7 +147,8 @@ const expectedHere = (key: string) => result.value.expected.find((entry) => entr
             <li v-for="reason in expectedHere(flavour.key)!.reasons" :key="reason">{{ reason }}.</li>
           </ul>
         </template>
-        <p v-else>Not expected from this recipe.</p>
+        <p v-else-if="!ofAge(flavour.key)">Not expected from this recipe.</p>
+        <p v-if="ofAge(flavour.key)" :class="expectedHere(flavour.key) ? 'mt-1' : ''" data-testid="why-age">{{ ofAge(flavour.key) }}</p>
       </section>
     </FlavourCardDialog>
   </div>

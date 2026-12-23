@@ -16,12 +16,14 @@ import ExpectedFlavours from '@/components/flavour/ExpectedFlavours.vue'
 import type { FermentationPlan } from '@/composables/useFermentationSeries'
 import { useFermentationReadings } from '@/composables/useFermentationReadings'
 import type { Batch } from '@/composables/useBatches'
-import { batchFlavourInput, tastedFlavours } from '@/lib/flavours/expected'
+import { batchAge, batchFlavourInput, tastedFlavours } from '@/lib/flavours/expected'
 
 const props = defineProps<{
   batch: Partial<Batch>
   /** Offer to write down what was tasted; the page opens its tasting sheet. */
   canTaste?: boolean
+  /** The storage temperature somebody read last, where the page has it. */
+  storageReading?: number | null
 }>()
 defineEmits<{ taste: [] }>()
 
@@ -46,11 +48,12 @@ watch(
 
 const input = computed(() => batchFlavourInput(props.batch, temperature.value))
 const tasted = computed(() => tastedFlavours(props.batch))
+const age = computed(() => batchAge(props.batch, props.storageReading ?? null))
 </script>
 
 <template>
   <div class="space-y-4">
-    <ExpectedFlavours :input="input" :tasted="tasted" />
+    <ExpectedFlavours :input="input" :tasted="tasted" :age="age" />
     <Button v-if="canTaste" type="button" variant="outline" size="sm" class="pointer-coarse:min-h-10" data-testid="flavour-taste" @click="$emit('taste')">
       <Icon name="mdi:pencil" class="mr-2 h-4 w-4" aria-hidden="true" />
       {{ tasted.length ? 'Edit what you tasted' : 'Add what you tasted' }}

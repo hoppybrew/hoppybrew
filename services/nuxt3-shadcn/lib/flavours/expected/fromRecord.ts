@@ -6,7 +6,9 @@
  * unit, because an imported addition can be in pieces or in kilograms.
  */
 import { isBackSweetenRow, isLitres } from '@/lib/must'
-import type { FermentableInput, FlavourInput } from './types'
+import { localDate } from '@/composables/calendarDay'
+import { isBottleConditioned } from '@/lib/conditioningPage'
+import type { BatchAge, FermentableInput, FlavourInput } from './types'
 import { firstMatch } from './match'
 import { ADDITIONS } from './additions'
 
@@ -56,7 +58,7 @@ const yeasts = (value: unknown): FlavourInput['yeasts'] =>
   rows(value).map((row) => ({ name: text(row.name) ?? text(row.product_id) ?? '', laboratory: text(row.laboratory), productId: text(row.product_id) }))
 
 const additions = (value: unknown): FlavourInput['additions'] =>
-  rows(value).map((row) => ({ name: text(row.name) ?? '', type: text(row.type), use: text(row.use), grams: additionGrams(row) }))
+  rows(value).map((row) => ({ name: text(row.name) ?? '', type: text(row.type), use: text(row.use), grams: additionGrams(row), minutes: num(row.time) }))
 
 export function recipeFlavourInput(recipe: object): FlavourInput {
   const from = recipe as Row
@@ -99,5 +101,28 @@ export function batchFlavourInput(batch: object, temperature: number | null = nu
     hops: hops(from.inventory_hops),
     yeasts: yeasts(from.inventory_yeasts),
     additions: additions(from.inventory_miscs),
+  }
+}
+
+/** A keg is normally in a fridge, a bottle in a room. */
+const ASSUMED_CELSIUS = { keg: 4, bottles: 20 }
+
+/**
+ * Where a batch is since it was packaged, or null when it is not packaged yet
+ * and there is nothing to count from. `reading` is the temperature the page
+ * goes by when somebody read one, before the one in the batch's record.
+ */
+export function batchAge(batch: object, reading: number | null = null, now: Date = new Date()): BatchAge | null {
+  const from = batch as Row & Parameters<typeof isBottleConditioned>[0]
+  const packaged = localDate(text(from.packaging_date) ?? text((from as Row).conditioning_start_date))
+  const today = localDate(now)
+  if (!packaged || !today) return null
+  const bottles = isBottleConditioned(from)
+  const recorded = num((from as Row).conditioning_temp_c)
+  return {
+    today: Math.max(0, Math.round((today.getTime() - packaged.getTime()) / 86400000)),
+    celsius: reading ?? recorded ?? (bottles ? ASSUMED_CELSIUS.bottles : ASSUMED_CELSIUS.keg),
+    source: reading !== null ? 'reading' : recorded !== null ? 'batch' : 'assumed',
+    bottles,
   }
 }

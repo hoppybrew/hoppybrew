@@ -29,11 +29,18 @@ export interface TasteComparison {
   surprises: TastedFlavour[]
 }
 
-export function compareTasting(expected: readonly ExpectedFlavour[], tasted: readonly TastedFlavour[]): TasteComparison {
+/**
+ * `fresh` is what was expected on the day it was packaged. A tasting without
+ * a date may be from any day since, so a flavour that has faded by now still
+ * counts as found.
+ */
+export function compareTasting(expected: readonly ExpectedFlavour[], tasted: readonly TastedFlavour[], fresh: readonly ExpectedFlavour[] = []): TasteComparison {
   const keys = new Set(tasted.map(({ key }) => key))
-  const wanted = new Set(expected.map(({ key }) => key))
+  const now = new Set(expected.map(({ key }) => key))
+  const faded = fresh.filter(({ key }) => keys.has(key) && !now.has(key))
+  const wanted = new Set([...now, ...faded.map(({ key }) => key)])
   return {
-    found: expected.filter(({ key }) => keys.has(key)),
+    found: [...expected.filter(({ key }) => keys.has(key)), ...faded],
     missed: expected.filter(({ key }) => !keys.has(key)),
     surprises: tasted.filter(({ key }) => !wanted.has(key)),
   }
