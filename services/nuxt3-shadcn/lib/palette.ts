@@ -79,3 +79,7 @@ export type PaletteColour = keyof (typeof PALETTE)['light']
 /** The palette of the theme that is showing. */
 export const palette = (dark: boolean): Record<PaletteColour, string> =>
   PALETTE[dark ? 'dark' : 'light']
+
+/** `#rrggbb` with an opacity, for the places ECharts has no opacity option. */
+export const withOpacity = (hex: string, opacity: number): string =>
+  `rgba(${[1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)).join(', ')}, ${opacity})`

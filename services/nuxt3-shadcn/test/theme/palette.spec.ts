@@ -129,13 +129,13 @@ describe('the source', () => {
     expect(files.filter(({ text }) => plain.test(text)).map(({ path }) => path)).toEqual([])
   })
 
-  it('has no hex colour of its own', () => {
+  it('has no hex or rgb colour of its own', () => {
     const hex = /['"`[ ]#(?:[0-9a-fA-F]{6}|[0-9a-fA-F]{3})(?=['"`\],; ])/
     const withoutComments = (text: string) =>
       text.replace(/\/\*[\s\S]*?\*\/|<!--[\s\S]*?-->/g, '').replace(/(^|\s)\/\/.*$/gm, '')
     const found = files
       .filter(({ path }) => ![...ALLOWED].some((allowed) => path === allowed || path.startsWith(`${allowed}/`)))
-      .filter(({ text }) => hex.test(withoutComments(text)))
+      .filter(({ text }) => hex.test(withoutComments(text)) || /rgba?\(\d/.test(withoutComments(text)))
       .map(({ path }) => path)
     expect(found).toEqual([])
   })

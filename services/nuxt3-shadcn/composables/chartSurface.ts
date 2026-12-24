@@ -9,7 +9,7 @@
  * slider in SVG; a CSS variable cannot reach an SVG `fill` attribute, so both
  * get the theme's colours as hex (lib/palette.ts).
  */
-import { palette, PALETTE } from '@/lib/palette'
+import { palette, PALETTE, withOpacity } from '@/lib/palette'
 
 const surface = (dark: boolean) => {
   const colours = palette(dark)
@@ -58,10 +58,6 @@ export function chartTooltipTheme(dark: boolean): Record<string, unknown> {
     textStyle: { color: colours.popoverText },
   }
 }
-
-/** `#rrggbb` with an opacity, for the places ECharts has no opacity option. */
-const withOpacity = (hex: string, opacity: number): string =>
-  `rgba(${[1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)).join(', ')}, ${opacity})`
 
 /**
  * The time slider under the fermentation chart (an overview of the whole

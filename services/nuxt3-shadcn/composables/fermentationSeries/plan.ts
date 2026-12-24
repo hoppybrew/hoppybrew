@@ -7,7 +7,7 @@ import { ms, num } from './shared'
 import { AXIS_IDS, nowColours, TARGET_COLORS, TARGET_COLORS_DARK } from './palette'
 import { PSI_PER_BAR } from '~/lib/pressure'
 import { dashType, type ChartBand, type ChartLine } from '~/lib/chartParts'
-import { palette } from '~/lib/palette'
+import { palette, withOpacity } from '~/lib/palette'
 
 // ---------------------------------------------------------------------------
 // The fermentation plan (GET /batches/{id}/fermentation/plan)
@@ -78,7 +78,7 @@ export interface PlanOverlay {
 }
 
 /** Alternating light tints, so neighbouring steps can be told apart. */
-const BAND_COLORS = ['rgba(100, 116, 139, 0.07)', 'rgba(100, 116, 139, 0.14)']
+const BAND_OPACITY = [0.07, 0.14]
 
 /**
  * What the plan adds to the combined chart: the target temperature (and
@@ -166,7 +166,7 @@ export function planOverlay(
       id: `step-${s.index}`,
       from: ms(s.start)!,
       to: ms(s.end)!,
-      color: BAND_COLORS[i % BAND_COLORS.length],
+      color: withOpacity(palette(dark).neutral, BAND_OPACITY[i % BAND_OPACITY.length]),
       label: { text: s.name, color: palette(dark).mutedForeground, fontSize: 10 },
     }))
 

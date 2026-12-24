@@ -23,7 +23,7 @@
  * tracker.
  */
 import { sourceColors, type ReadingSource } from '@/composables/useFermentationSeries'
-import { palette, PALETTE } from '@/lib/palette'
+import { palette, PALETTE, withOpacity } from '@/lib/palette'
 import { bandsToMarkArea, linesToMarkLine, type ChartBand, type ChartLine } from '@/lib/chartParts'
 import type { ChartApi, ChartClickEvent, ChartItem } from '@/lib/echarts'
 import { refusedAs, requestApiJson, sendApiRequest } from '@/composables/useApi'
@@ -89,12 +89,8 @@ export function annotationColor(
   return sourceColors(sources, dark).get(`device-${note.device_id}`) ?? neutral
 }
 
-/** `#rrggbb` to `rgba(r, g, b, alpha)`, for a window's light band. */
-export function tint(hex: string, alpha: number): string {
-  const m = /^#?([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(hex)
-  if (!m) return `rgba(100, 116, 139, ${alpha})`
-  return `rgba(${parseInt(m[1], 16)}, ${parseInt(m[2], 16)}, ${parseInt(m[3], 16)}, ${alpha})`
-}
+/** A colour for a window's light band. */
+export const tint = withOpacity
 
 const escapeHtml = (text: string) =>
   text.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!)
