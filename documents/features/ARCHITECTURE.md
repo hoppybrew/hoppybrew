@@ -274,9 +274,9 @@ docker-compose up -d
 ## Contributing
 
 See [CONTRIBUTING.md](../../CONTRIBUTING.md) for:
+- How you can help
 - Development setup
 - Coding standards
-- Pull request process
 - Testing requirements
 
 ## References

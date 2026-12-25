@@ -407,4 +407,4 @@ For issues or feature requests related to HomeAssistant integration:
 
 ## Contributing
 
-Contributions to improve HomeAssistant integration are welcome! See [CONTRIBUTING.md](../../CONTRIBUTING.md) for guidelines.
+Reports and ideas for the Home Assistant integration are welcome as issues. See [CONTRIBUTING.md](../../CONTRIBUTING.md).

@@ -422,7 +422,8 @@ source.
 
 - [DEVELOPMENT_GUIDE.md](DEVELOPMENT_GUIDE.md): local setup, running the
   backend and the frontend with hot reload, and tests.
-- [CONTRIBUTING.md](CONTRIBUTING.md): how to propose a change.
+- [CONTRIBUTING.md](CONTRIBUTING.md): how you can help. Reports, ideas and
+  translations are welcome as issues; code from outside is not taken.
 - [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) applies to everyone taking part.
 
 The interactive API docs are at `/docs` on your HoppyBrew address. Sign in to

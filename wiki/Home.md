@@ -62,7 +62,7 @@ docker compose up -d --build
 | `Deployment-Guide.md` | Installing with Docker Compose, first sign-in, settings, backups and upgrades |
 | `Operations-Runbook.md` | Health checks, logs, backups and upgrades for a running install |
 | `Troubleshooting.md` | Common problems and their fixes |
-| `User-Onboarding.md` | First steps in the app, roles, and a contributor's first day |
+| `User-Onboarding.md` | First steps in the app, roles, and a first day with the code |
 | `Diagram-Catalog.md` | Direct PNG/SVG embeds for every rendered PlantUML asset categorized by domain |
 
 ## Diagram Workflows
@@ -78,8 +78,9 @@ Outputs are written to `wiki/diagrams`. See [Diagram Catalog](Diagram-Catalog.md
 ## Maintainers & Contributions
 
 - See the [roadmap](../ROADMAP.md) for what is planned. Ideas go to [GitHub Discussions](https://github.com/hoppybrew/hoppybrew/discussions), bugs to the [issue tracker](https://github.com/hoppybrew/hoppybrew/issues).
+- Code from outside is not taken; [CONTRIBUTING.md](../CONTRIBUTING.md) says how you can help.
 - Follow the coding standards captured in `CONTRIBUTING.md` and `TESTING_STRATEGY.md`.
-- Prefer documentation pull requests that update both the textual guidance and the relevant PlantUML diagram.
+- When you change the documentation, update both the textual guidance and the relevant PlantUML diagram.
 - When touching the database schema, add or update Alembic migrations plus ERD exports.
 
 Please keep this wiki up to date when introducing structural changes—diagram updates, new endpoints, and deployment adjustments should all land here first.
