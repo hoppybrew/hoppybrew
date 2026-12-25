@@ -247,12 +247,16 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v7
 
+      # The image is for two processors: amd64, and arm64 for a Raspberry Pi and
+      # other small boards. The runner is amd64 and runs arm64 by emulation. One
+      # builder for the whole job, so the push below reuses what was tested.
+      - name: Set up QEMU
+        uses: docker/setup-qemu-action@v4
+        with:
+          platforms: arm64
+
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v4
-        with:
-          # The daemon's own builder, not a fresh BuildKit container per job:
-          # on a self-hosted runner its layer cache persists between runs.
-          driver: docker
 
       # The counterpart of PR Validation's "App Image Build + Smoke" for a
       # commit no pull request vouches for (#381): build the image into the
@@ -278,6 +282,27 @@ jobs:
         env:
           SMOKE_NAME_PREFIX: hb-smoke-${{ github.run_id }}-${{ github.run_attempt }}
         run: scripts/smoke-app-image.sh hoppybrew:ci-${{ github.run_id }}-${{ github.run_attempt }}
+
+      # Always: a pull request tests this one only when it changes the image's
+      # ingredients (arm64-image.yml).
+      - name: Build the arm64 image for its smoke test
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          file: Dockerfile
+          platforms: linux/arm64
+          load: true
+          tags: hoppybrew:ci-${{ github.run_id }}-${{ github.run_attempt }}-arm64
+          build-args: |
+            GIT_SHA=${{ github.sha }}
+            BUILD_DATE=${{ github.event.head_commit.timestamp }}
+
+      - name: Smoke test the arm64 image
+        env:
+          SMOKE_NAME_PREFIX: hb-smoke-arm64-${{ github.run_id }}-${{ github.run_attempt }}
+          SMOKE_PLATFORM: linux/arm64
+          SMOKE_APP_WAIT: "300"
+        run: scripts/smoke-app-image.sh hoppybrew:ci-${{ github.run_id }}-${{ github.run_attempt }}-arm64
 
       # See the header. A secret cannot be tested in a step `if:` (GitHub
       # rejects the whole file; release.yml before #486), so whether the Docker
@@ -350,7 +375,9 @@ jobs:
         with:
           context: .
           file: Dockerfile
+          platforms: linux/amd64,linux/arm64
           push: true
+          provenance: false
           tags: ${{ steps.meta-app.outputs.tags }}
           labels: ${{ steps.meta-app.outputs.labels }}
           build-args: |
@@ -359,9 +386,9 @@ jobs:
 
       # The per-run tag would otherwise pile up on a self-hosted runner's
       # daemon.
-      - name: Remove the CI image
+      - name: Remove the CI images
         if: always()
-        run: docker image rm -f "hoppybrew:ci-${{ github.run_id }}-${{ github.run_attempt }}" >/dev/null 2>&1 || true
+        run: docker image rm -f "hoppybrew:ci-${{ github.run_id }}-${{ github.run_attempt }}" "hoppybrew:ci-${{ github.run_id }}-${{ github.run_attempt }}-arm64" >/dev/null 2>&1 || true
 
   # The old two-container images (hoppybrew-backend, hoppybrew-frontend) are no
   # longer built: the app has shipped as the one image above since release 1

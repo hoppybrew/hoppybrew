@@ -33,6 +33,8 @@ Nothing is backed up by itself. For a backup every night, see the
 passwords are the ones from the backup too. If your account is not an
 administrator in it, the window says so beforehand, with the name to sign in with.
 
+- **On a new computer** choose **Restore a backup** on the welcome page, before you
+  make an account ([Install HoppyBrew](install.md)).
 - **Only restore a file you trust.** Whoever made it decides who can sign in
   afterwards.
 - **The keys** you have now stay, where they still belong to the same service.
@@ -54,9 +56,10 @@ to it. What was added after the restore goes away then.
 ## Move to another computer
 
 1. Press **Download backup** on the old one.
-2. [Install HoppyBrew](../README.md#quick-start) on the new one, and sign in with
-   the password from its log.
-3. Restore the file there. Then sign in with your old name and password.
+2. [Install HoppyBrew](install.md) on the new one, and open it.
+3. Choose **Restore a backup** on the welcome page. (An install that is set up with a
+   `.env` file has none: sign in and restore in **Settings → Backup**.) Then sign in
+   with your old name and password.
 4. Enter the keys again, if you use the AI chat, notifications or YouTube.
 
 ## For whoever runs the server

@@ -67,6 +67,8 @@ from .endpoints import (
     journal,
     ai_admin,
     backup,
+    demo,
+    setup,
 )
 
 # Router-level authorization (issues #217, #309).
@@ -100,6 +102,7 @@ from .endpoints import (
 #   - health/version (health.router): load-balancer / monitoring probes.
 #   - users.router: each endpoint enforces its own role (require_admin, self-only
 #     update, etc.), so a blanket router guard would be redundant/incorrect.
+#   - setup.router: a new install's first account; nobody can sign in yet.
 _READ = [Depends(require_active_user)]
 _READ_WRITE = [Depends(require_writer_unless_read)]
 _WRITE = [Depends(require_writer)]
@@ -181,6 +184,8 @@ router.include_router(batch_tastings.router, tags=["batches"], dependencies=_REA
 router.include_router(dashboard.router, tags=["dashboard"], dependencies=_READ_WRITE)
 # users.router enforces per-endpoint roles itself (see comment above); no blanket guard.
 router.include_router(users.router, tags=["user"])
+# So does setup.router: open only until there is an account (modules/first_run.py).
+router.include_router(setup.router, tags=["setup"])
 
 # Include the script router
 
@@ -307,3 +312,8 @@ router.include_router(journal.router, tags=["Tasting Journal"], dependencies=_RE
 router.include_router(ai_admin.router, tags=["AI chat"], dependencies=_ADMIN)
 # Everything in the install, accounts included, out of it and back in.
 router.include_router(backup.router, tags=["backup"], dependencies=_ADMIN)
+# The same for the welcome page of a new install, before there is an admin.
+router.include_router(
+    backup.uploads, tags=["backup"], dependencies=[Depends(backup.admin_or_welcome_page)]
+)
+router.include_router(demo.router, tags=["demo"], dependencies=_ADMIN)

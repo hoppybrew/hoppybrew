@@ -1101,6 +1101,7 @@ def remove_demo(db: Session) -> Dict[str, int]:
         SupplierProductTag,
     )
     from modules import batch_service, journal_photos, journal_service
+    from modules.ownership import OWNED_TABLES
 
     removed: Dict[str, int] = {}
 
@@ -1129,6 +1130,18 @@ def remove_demo(db: Session) -> Dict[str, int]:
         batch_service.delete_batch(db, batch_id)
     removed["batches"] = len(batch_ids)
     db.flush()
+
+    # Somebody's own batch keeps the copy of the recipe it was brewed from.
+    used = db.query(models.Batches.recipe_id)
+    for kept in db.query(models.Recipes).filter(
+        models.Recipes.name.startswith(DEMO_PREFIX), models.Recipes.id.in_(used)
+    ):
+        kept.name = kept.name.removeprefix(DEMO_PREFIX)
+    db.flush()
+    going = db.query(models.Recipes.id).filter(models.Recipes.name.startswith(DEMO_PREFIX))
+    db.query(models.Recipes).filter(
+        models.Recipes.origin_recipe_id.in_(going), ~models.Recipes.name.startswith(DEMO_PREFIX)
+    ).update({models.Recipes.origin_recipe_id: None}, synchronize_session=False)
 
     recipes = (
         db.query(models.Recipes)
@@ -1221,6 +1234,11 @@ def remove_demo(db: Session) -> Dict[str, int]:
     usernames = [username for username, _, _ in DEMO_USERS]
     users = db.query(models.Users).filter(models.Users.username.in_(usernames)).all()
     photos: List[str] = []
+    # What is left of theirs is somebody else's by now, such as that copy.
+    for _, model, *_ in OWNED_TABLES:
+        db.query(model).filter(model.owner_id.in_([user.id for user in users])).update(
+            {model.owner_id: None}, synchronize_session=False
+        )
     for user in users:
         photos += journal_service.forget_user(db, user.id)
         db.delete(user)

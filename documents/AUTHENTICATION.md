@@ -8,7 +8,8 @@ API route needs that token, except the public paths listed under
 brewer or admin) that decides what it may do.
 
 The first admin account is created on the first start; see the
-[README quick start](../README.md#quick-start).
+[README quick start](../README.md#quick-start). With `install/compose.yaml` it is
+made on the welcome page instead: see [Install HoppyBrew](../docs/install.md).
 
 ## Features
 
@@ -111,6 +112,10 @@ read the token any more.
 #### Public Endpoints
 - POST /auth/token - Login
 - POST /auth/logout - Remove the browser's session cookie
+- GET /setup, POST /setup/account, POST /setup/restore - The welcome page of a new
+  install with `HOPPYBREW_SETUP_PAGE=true`. They refuse everything once there is an
+  account, and ask for the code in the container output from outside the home network
+  or an hour after the start (`modules/first_run.py`)
 - GET /, GET /health and GET /api/health - status probes
 - POST /ingest/ispindel - device readings; checks the device's own token instead
 - GET /reauth - the "Sign in again" bounce for an access proxy in front of the app

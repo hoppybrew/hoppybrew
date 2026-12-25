@@ -219,6 +219,13 @@ class Counts(BaseModel):
     batches: int
 
 
+class InstallState(BaseModel):
+    #: The made-up brewery is there (``seeds/demo.py``).
+    demo: bool
+    #: The administrator chose their password on the welcome page.
+    welcomed: bool
+
+
 class DashboardSummary(BaseModel):
     generated_at: datetime
     today: Date
@@ -229,3 +236,4 @@ class DashboardSummary(BaseModel):
     figures: Figures
     system: SystemHealth
     counts: Counts
+    install: InstallState

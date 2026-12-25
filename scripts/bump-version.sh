@@ -68,6 +68,12 @@ if [[ -f "docker-compose.example.yml" ]]; then
     echo "Updated docker-compose.example.yml"
 fi
 
+# And in the one-file install.
+if [[ -f "install/compose.yaml" ]]; then
+    sed -i "s/\${HOPPYBREW_TAG:-$CURRENT_VERSION}/\${HOPPYBREW_TAG:-$NEW_VERSION}/" install/compose.yaml
+    echo "Updated install/compose.yaml"
+fi
+
 echo ""
 echo "Version bumped to $NEW_VERSION"
 echo ""

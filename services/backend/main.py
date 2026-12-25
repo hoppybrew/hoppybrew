@@ -12,6 +12,7 @@ from api.endpoints import health as health_endpoints
 from api.endpoints.device_ingest import ISPINDEL_INGEST_PATH
 from api.endpoints.reauth import REAUTH_PATH
 from api.endpoints import csp_report
+from api.endpoints.setup import SETUP_PATHS
 from fastapi.middleware.cors import CORSMiddleware
 from logger_config import get_logger
 from modules.backup.guard import RestoreGate
@@ -177,6 +178,10 @@ def _build_public_auth_paths(production: bool, docs: str = "signed-in") -> set:
         # summary, caps the body and is rate-limited; see
         # api/endpoints/csp_report.py.
         f"{API_PREFIX}{csp_report.CSP_REPORT_PATH}",
+        # The welcome page of a new install (modules/first_run.py). Nobody has
+        # an account yet; the routes themselves say no once somebody has, and
+        # to a visitor from outside the home network.
+        *(f"{API_PREFIX}{path}" for path in SETUP_PATHS),
     }
     # API docs/OpenAPI are public only with API_DOCS=public, and never in
     # production. By default (API_DOCS=signed-in) they need the session cookie

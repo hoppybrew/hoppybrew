@@ -191,6 +191,8 @@ export interface DashboardSummary {
   figures: DashboardFigures
   system: SystemHealth
   counts: { recipes: number; batches: number }
+  /** The made-up brewery is there; the password was chosen on the welcome page. */
+  install?: { demo: boolean; welcomed: boolean }
 }
 
 /** The browser's local date as YYYY-MM-DD (not `toISOString`, which is UTC). */
