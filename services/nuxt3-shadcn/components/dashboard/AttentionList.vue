@@ -9,13 +9,14 @@
  */
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import type { AttentionItem, Severity } from '@/composables/useDashboardSummary'
+import { tx } from '@/lib/translate'
 
 defineProps<{ items: AttentionItem[] }>()
 
 const LOOK: Record<Severity, { icon: string; word: string; mark: string }> = {
-  critical: { icon: 'mdi:alert-circle', word: 'Critical', mark: 'text-bad' },
-  warning: { icon: 'mdi:alert', word: 'Warning', mark: 'text-warn' },
-  info: { icon: 'mdi:information-outline', word: 'Note', mark: 'text-water' },
+  critical: { icon: 'mdi:alert-circle', word: tx('Critical'), mark: 'text-bad' },
+  warning: { icon: 'mdi:alert', word: tx('Warning'), mark: 'text-warn' },
+  info: { icon: 'mdi:information-outline', word: tx('Note'), mark: 'text-water' },
 }
 </script>
 

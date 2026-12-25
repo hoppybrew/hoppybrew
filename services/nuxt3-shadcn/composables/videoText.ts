@@ -15,6 +15,7 @@
  * to click even when YouTube itself would not draw it on the progress bar.
  */
 import { formatDate } from '@/lib/dates'
+import { uiLocale } from '@/lib/translate'
 
 export interface Chapter {
   seconds: number
@@ -124,7 +125,7 @@ export const formatViews = (count: number | null | undefined): string => {
   if (count === null || count === undefined || !Number.isFinite(count)) return ''
   if (count === 1) return '1 view'
   if (count < 1000) return `${count} views`
-  const compact = new Intl.NumberFormat('en', {
+  const compact = new Intl.NumberFormat(uiLocale('en'), {
     notation: 'compact',
     maximumFractionDigits: 1,
   }).format(count)

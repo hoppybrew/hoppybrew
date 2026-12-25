@@ -18,6 +18,7 @@ import {
 import type { ReadingSource } from '@/composables/useFermentationSeries'
 import type { Device } from '@/composables/useDevices'
 import { errorMessage } from '@/lib/errors'
+import { uiLocale } from '@/lib/translate'
 
 export interface NoteDialogState {
   open: boolean
@@ -157,7 +158,7 @@ export function useFermentationNotes(o: FermentationNotesOptions) {
   const chartClickLabel = computed(() => {
     const click = chartClick.value
     if (!click) return ''
-    const when = new Date(click.time).toLocaleString(undefined, {
+    const when = new Date(click.time).toLocaleString(uiLocale(), {
       day: 'numeric',
       month: 'short',
       hour: '2-digit',

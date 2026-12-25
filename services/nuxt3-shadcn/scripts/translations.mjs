@@ -1,0 +1,96 @@
+/**
+ * Lists the app's texts and what a language still lacks.
+ *
+ *   node scripts/translations.mjs                 how far each language is
+ *   node scripts/translations.mjs sk              the texts missing in Slovak
+ *   node scripts/translations.mjs sk components/batch   only from there
+ *
+ * Texts come from the templates (i18n/templates.ts) and from `tx('...')` in
+ * scripts.
+ */
+import { readdirSync, readFileSync } from 'node:fs'
+import { dirname, join, relative } from 'node:path'
+import { fileURLToPath } from 'node:url'
+import { createJiti } from 'jiti'
+import { babelParse, parse } from 'vue/compiler-sfc'
+
+const root = join(dirname(fileURLToPath(import.meta.url)), '..')
+const { translateTree } = await createJiti(import.meta.url).import('../i18n/templates.ts')
+
+const SOURCES = ['app.vue', 'error.vue', 'components', 'composables', 'layouts', 'lib', 'pages', 'plugins', 'utils']
+
+const filesIn = (path) => {
+  if (/\.(vue|ts)$/.test(path)) return [path]
+  return readdirSync(path, { withFileTypes: true }).flatMap((entry) =>
+    entry.isDirectory() || /\.(vue|ts)$/.test(entry.name) ? filesIn(join(path, entry.name)) : []
+  )
+}
+
+/** Words the app looks up by value, as `{0:t}` in a translation. */
+const BY_VALUE = ['beer', 'cider']
+
+/** The first argument of every tx() in a script, and what plural() counts. */
+const fromScript = (source, found) => {
+  if (!/\b(tx|plural)\(/.test(source)) return
+  const visit = (node) => {
+    if (!node || typeof node !== 'object') return
+    if (Array.isArray(node)) return node.forEach(visit)
+    if (node.type === 'CallExpression' && node.callee.name === 'tx') {
+      const read = (value) => {
+        if (value?.type === 'StringLiteral') found(value.value)
+        if (value?.type === 'TemplateLiteral' && !value.expressions.length) found(value.quasis[0].value.cooked)
+        if (value?.type === 'ConditionalExpression') [value.consequent, value.alternate].forEach(read)
+      }
+      read(node.arguments[0])
+    }
+    if (node.type === 'CallExpression' && node.callee.name === 'plural') {
+      const [, one, many] = node.arguments
+      if (one?.type === 'StringLiteral') found(`{0} ${many?.value ?? `${one.value}s`}`)
+    }
+    for (const key of Object.keys(node)) if (!['loc', 'start', 'end'].includes(key)) visit(node[key])
+  }
+  visit(babelParse(source, { sourceType: 'module', plugins: ['typescript'] }).program.body)
+}
+
+/** Every text of the app, with the files that show it. */
+export const collectTexts = () => {
+  const texts = new Map(BY_VALUE.map((word) => [word, new Set()]))
+  for (const file of SOURCES.flatMap((source) => filesIn(join(root, source)))) {
+    const found = (text) => texts.set(text, (texts.get(text) ?? new Set()).add(relative(root, file)))
+    const source = readFileSync(file, 'utf8')
+    if (file.endsWith('.ts')) {
+      fromScript(source, found)
+      continue
+    }
+    const { descriptor } = parse(source, { ignoreEmpty: false })
+    if (descriptor.template?.ast) translateTree(descriptor.template.ast, found)
+    // plural() in a template: its nouns are literals there too.
+    for (const [call] of (descriptor.template?.content ?? '').matchAll(/\bplural\([^\n]*?'[^']+'(, '[^']+')?\)/g)) {
+      const [one, many] = [...call.matchAll(/'([^']+)'/g)].slice(-2).map((word) => word[1])
+      found(`{0} ${many ?? `${one}s`}`)
+    }
+    for (const script of [descriptor.script, descriptor.scriptSetup]) if (script) fromScript(script.content, found)
+  }
+  return texts
+}
+
+export const readCatalogue = (code) =>
+  JSON.parse(readFileSync(join(root, 'public/locales', `${code}.json`), 'utf8'))
+
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  const [code, only] = process.argv.slice(2)
+  const texts = collectTexts()
+  if (code) {
+    const known = readCatalogue(code)
+    const missing = [...texts].filter(
+      ([text, files]) => !(text in known) && (!only || [...files].some((file) => file.startsWith(only)))
+    )
+    console.log(JSON.stringify(Object.fromEntries(missing.map(([text]) => [text, ''])), null, 2))
+  } else {
+    for (const file of readdirSync(join(root, 'public/locales'))) {
+      const known = readCatalogue(file.replace('.json', ''))
+      const done = [...texts.keys()].filter((text) => text in known).length
+      console.log(`${file}: ${done} of ${texts.size} texts`)
+    }
+  }
+}

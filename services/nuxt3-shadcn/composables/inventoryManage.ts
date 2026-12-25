@@ -17,6 +17,7 @@ import type {
   StockItem,
   UsageTransactionInput,
 } from '~/composables/useInventoryLedger'
+import { uiLocale } from '@/lib/translate'
 
 // Categories
 export const INVENTORY_CATEGORIES = [
@@ -99,7 +100,7 @@ export type StockPriceFormatter = (price?: number | null, currency?: string) => 
 
 /** A price in `currency` as it is, unconverted: the default when no formatter is given. */
 const formatInOwnCurrency: StockPriceFormatter = (price, currency = 'EUR') =>
-  new Intl.NumberFormat('en-US', { style: 'currency', currency }).format(price ?? 0)
+  new Intl.NumberFormat(uiLocale('en-US'), { style: 'currency', currency }).format(price ?? 0)
 
 /**
  * A cost or a value. 0 is a price ("€0.00"); only a missing one is "–" (#538:

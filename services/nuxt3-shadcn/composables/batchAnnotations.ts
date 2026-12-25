@@ -27,6 +27,7 @@ import { palette, PALETTE, withOpacity } from '@/lib/palette'
 import { bandsToMarkArea, linesToMarkLine, type ChartBand, type ChartLine } from '@/lib/chartParts'
 import type { ChartApi, ChartClickEvent, ChartItem } from '@/lib/echarts'
 import { refusedAs, requestApiJson, sendApiRequest } from '@/composables/useApi'
+import { uiLocale } from '@/lib/translate'
 
 export type AnnotationKind = 'setup' | 'action' | 'observation' | 'problem' | 'auto'
 export type UserAnnotationKind = Exclude<AnnotationKind, 'auto'>
@@ -206,7 +207,7 @@ export function noteTooltipHtml(marker: Record<string, any>): string {
   const o = marker ?? {}
   const x = Number(Array.isArray(o.value) ? o.value[0] : o.x)
   const when = (t: number) =>
-    new Date(t).toLocaleString(undefined, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })
+    new Date(t).toLocaleString(uiLocale(), { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })
   const time = o.ends ? `${when(x)} – ${when(o.ends)}` : when(x)
   const meta = [kindLabel(o.kind), o.device].filter(Boolean).join(' · ')
   const body = o.body ? `<br/>${escapeHtml(String(o.body)).replace(/\n/g, '<br/>')}` : ''

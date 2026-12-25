@@ -106,6 +106,7 @@ import {
   type AnnotationFilter,
   type BatchAnnotation,
 } from '@/composables/batchAnnotations'
+import { uiLocale } from '@/lib/translate'
 
 const props = defineProps<{
   notes: BatchAnnotation[]
@@ -155,7 +156,7 @@ const fermenterOf = (note: BatchAnnotation) =>
     : note.device_name ?? props.deviceNames?.[String(note.device_id)] ?? `Device ${note.device_id}`
 
 const stamp = (iso: string) =>
-  new Date(iso).toLocaleString(undefined, {
+  new Date(iso).toLocaleString(uiLocale(), {
     day: 'numeric',
     month: 'short',
     hour: '2-digit',

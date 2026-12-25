@@ -12,6 +12,7 @@
  * arrives, and whenever it has no rate, the fixed rates below apply.
  */
 import { requestApiJson } from '@/composables/useApi'
+import { uiLocale } from '@/lib/translate'
 
 // Exchange rates relative to EUR (base currency)
 // These are fallback rates - replaced by the API's where it has one
@@ -184,7 +185,7 @@ export function useCurrency() {
       displayPrice = convertCurrency(price, fromCurrency, targetCurrency)
     }
     
-    return new Intl.NumberFormat('en-US', {
+    return new Intl.NumberFormat(uiLocale('en-US'), {
       style: 'currency',
       currency: targetCurrency,
       minimumFractionDigits: 2,

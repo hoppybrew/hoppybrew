@@ -24,6 +24,7 @@ import { useSupplierScraper, type ScrapingSupplier } from '@/composables/useSupp
 import { errorMessage } from '~/lib/errors'
 import { deliveryLines } from '~/lib/makeItMine/delivery'
 import { plural } from '~/lib/plural'
+import { tx } from '@/lib/translate'
 
 definePageMeta({ layout: 'default' })
 
@@ -70,7 +71,7 @@ async function save() {
     supplier.value = await updateSupplier(edited.value.id, edited.value)
     editOpen.value = false
   } catch (e) {
-    toast.error(errorMessage(e, 'Failed to save the supplier'))
+    toast.error(errorMessage(e, tx('Failed to save the supplier')))
   }
 }
 

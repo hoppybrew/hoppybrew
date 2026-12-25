@@ -5,6 +5,7 @@
  * these modules and holds their types. This folder is not auto-imported by
  * Nuxt (only the top level of `composables/` is).
  */
+import { uiLocale } from '@/lib/translate'
 
 export function supplierDisplayHelpers() {
   // =============================================================================
@@ -36,7 +37,7 @@ export function supplierDisplayHelpers() {
   const formatPrice = (price?: number, currency?: string): string => {
     if (price === undefined || price === null) return '-'
     const curr = currency || 'EUR'
-    return new Intl.NumberFormat('en-US', {
+    return new Intl.NumberFormat(uiLocale('en-US'), {
       style: 'currency',
       currency: curr,
     }).format(price)

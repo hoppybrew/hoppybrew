@@ -13,6 +13,7 @@ import { ref } from 'vue'
 import { errorMessage } from '@/lib/errors'
 import { convertUnits, estimateSupplierCost, normalizeUnit } from '@/composables/supplierCost'
 import { normalizeBaseName, packageSizeOf } from '@/composables/packageSuggestion'
+import { uiLocale } from '@/lib/translate'
 
 export type SupplierLite = {
   id: number
@@ -428,7 +429,7 @@ export function rankSupplierMatches(
 
 export function formatCurrency(amount: number, currency: string): string {
   try {
-    return new Intl.NumberFormat('en-US', { style: 'currency', currency }).format(amount)
+    return new Intl.NumberFormat(uiLocale('en-US'), { style: 'currency', currency }).format(amount)
   } catch {
     return `${amount.toFixed(2)} ${currency}`
   }

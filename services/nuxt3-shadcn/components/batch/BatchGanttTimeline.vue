@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import type { Batch } from '@/composables/useBatches'
 import { calendarDay } from '@/composables/calendarDay'
+import { uiLocale } from '@/lib/translate'
 
 const props = defineProps<{
     batches: Batch[]
@@ -95,7 +96,7 @@ const axisTicks = computed(() => {
         while (d <= rangeEnd.value) {
             ticks.push({
                 pct: toPct(d),
-                label: d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }),
+                label: d.toLocaleDateString(uiLocale('en-GB'), { day: 'numeric', month: 'short' }),
                 isMajor: d.getDate() <= 7,
             })
             d.setDate(d.getDate() + 7)
@@ -113,7 +114,7 @@ const axisTicks = computed(() => {
         while (d <= rangeEnd.value) {
             ticks.push({
                 pct: toPct(d),
-                label: d.toLocaleDateString('en-GB', step >= 12
+                label: d.toLocaleDateString(uiLocale('en-GB'), step >= 12
                     ? { year: 'numeric' }
                     : { month: 'short', year: '2-digit' }),
                 isMajor: true,
@@ -216,7 +217,7 @@ function phaseOpacity(phaseIdx: number, batchPhaseIdx: number): string {
                                 <div class="flex items-center gap-1.5 mt-0.5">
                                     <span class="text-xs text-muted-foreground capitalize">{{ batch.status }}</span>
                                     <span v-if="batch.brew_date" class="text-xs text-muted-foreground/60 dark:text-muted-foreground">
-                                        · {{ new Date(calendarDay(batch.brew_date) + 'T12:00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) }}
+                                        · {{ new Date(calendarDay(batch.brew_date) + 'T12:00:00').toLocaleDateString(uiLocale('en-GB'), { day: 'numeric', month: 'short', year: 'numeric' }) }}
                                     </span>
                                 </div>
                             </div>

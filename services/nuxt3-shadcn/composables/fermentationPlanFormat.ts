@@ -5,6 +5,7 @@
 import type { FermentationPlan, PlanStep } from './useFermentationSeries'
 import { formatPressure, type PressureUnit } from '~/lib/pressure'
 import { plural } from '~/lib/plural'
+import { uiLocale } from '@/lib/translate'
 
 const DATE_FMT: Intl.DateTimeFormatOptions = {
   weekday: 'short',
@@ -16,12 +17,12 @@ const DATE_FMT: Intl.DateTimeFormatOptions = {
 
 /** "Tue, 9 Dec, 14:00"; an em dash when there is no date. */
 export const formatWhen = (iso: string | null | undefined) =>
-  iso ? new Date(iso).toLocaleString(undefined, DATE_FMT) : '—'
+  iso ? new Date(iso).toLocaleString(uiLocale(), DATE_FMT) : '—'
 
 /** "9 Dec". */
 export const formatDay = (iso: string | null | undefined) =>
   iso
-    ? new Date(iso).toLocaleDateString(undefined, { day: 'numeric', month: 'short' })
+    ? new Date(iso).toLocaleDateString(uiLocale(), { day: 'numeric', month: 'short' })
     : '—'
 
 /** "18 °C", "18.5 °C". */

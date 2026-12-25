@@ -59,6 +59,7 @@ import { useBatches } from '@/composables/useBatches'
 import { useBeverageTypeFilter } from '@/composables/useBeverageTypeFilter'
 import BeverageTypeBadge from '@/components/BeverageTypeBadge.vue'
 import { beverageTypeDefinition } from '@/lib/beverageTypes'
+import { tx } from '@/lib/translate'
 
 definePageMeta({
   layout: 'default',
@@ -140,7 +141,7 @@ const stats = computed(() => {
 // "Avg. ABV", and of which drink once the list is narrowed to one.
 const avgAbvLabel = computed(() => {
   const chosen = beverageOptions.value.find((option) => option.value === selectedBeverage.value)
-  return chosen ? `Avg. ABV, ${chosen.label.toLowerCase()}` : 'Avg. ABV'
+  return chosen ? tx('Avg. ABV, {0}', [chosen.label.toLowerCase()]) : tx('Avg. ABV')
 })
 
 // Filtered and sorted recipes

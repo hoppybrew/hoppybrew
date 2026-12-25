@@ -8,6 +8,7 @@ import { productImageSrc } from '~/composables/productImage'
 import { errorMessage } from '~/lib/errors'
 import { withIds } from '~/lib/withIds'
 import { formatDate as formatAppDate } from '~/lib/dates'
+import { tx, uiLocale } from '@/lib/translate'
 
 definePageMeta({ layout: 'default' })
 
@@ -46,7 +47,7 @@ const loadItem = async () => {
     } catch (e) {
         item.value = null
         const missing = typeof e === 'object' && e !== null && 'status' in e && e.status === 404
-        error.value = missing ? 'Item not found' : errorMessage(e, 'Failed to load item')
+        error.value = missing ? tx('Item not found') : errorMessage(e, tx('Failed to load item'))
     } finally {
         loading.value = false
     }
@@ -146,7 +147,7 @@ const saveDetails = async () => {
         })
         toast?.success('Saved')
     } catch (e) {
-        toast?.error(errorMessage(e, 'Failed to save'))
+        toast?.error(errorMessage(e, tx('Failed to save')))
     } finally {
         saving.value = false
     }
@@ -183,7 +184,7 @@ const markOrdered = async () => {
     try {
         item.value = await inventoryLedger.markAsOrdered(item.value.id, orderForm.value)
         toast?.success('Marked as ordered')
-    } catch (e) { toast?.error(errorMessage(e, 'Failed')) } finally { saving.value = false }
+    } catch (e) { toast?.error(errorMessage(e, tx('Failed'))) } finally { saving.value = false }
 }
 
 const markShipped = async () => {
@@ -192,7 +193,7 @@ const markShipped = async () => {
     try {
         item.value = await inventoryLedger.markAsShipped(item.value.id, shipForm.value)
         toast?.success('Marked as shipped')
-    } catch (e) { toast?.error(errorMessage(e, 'Failed')) } finally { saving.value = false }
+    } catch (e) { toast?.error(errorMessage(e, tx('Failed'))) } finally { saving.value = false }
 }
 
 const markLineReceived = async () => {
@@ -202,7 +203,7 @@ const markLineReceived = async () => {
         item.value = await inventoryLedger.receiveWithoutStock(item.value.id)
         receiveOpen.value = false
         toast?.success('Marked received')
-    } catch (e) { toast?.error(errorMessage(e, 'Failed')) } finally { saving.value = false }
+    } catch (e) { toast?.error(errorMessage(e, tx('Failed'))) } finally { saving.value = false }
 }
 
 const receiveOrder = async () => {
@@ -213,7 +214,7 @@ const receiveOrder = async () => {
         item.value = answer.item
         receiveOpen.value = false
         toast?.success('Received and added to inventory')
-    } catch (e) { toast?.error(errorMessage(e, 'Failed')) } finally { saving.value = false }
+    } catch (e) { toast?.error(errorMessage(e, tx('Failed'))) } finally { saving.value = false }
 }
 
 const deleteItem = async () => {
@@ -221,7 +222,7 @@ const deleteItem = async () => {
     try {
         await inventoryLedger.deleteWantedItem(item.value.id)
         router.push('/inventory/shopping-list')
-    } catch (e) { toast?.error(errorMessage(e, 'Failed to delete')) }
+    } catch (e) { toast?.error(errorMessage(e, tx('Failed to delete'))) }
 }
 
 // --- status config ---
@@ -231,15 +232,15 @@ const timeline = computed(() => (item.value ? wantedStatusTimeline(item.value) :
 const stepReached = (state: WantedTimelineState) => state === 'done' || state === 'current'
 
 const priorityConfig: Record<string, { label: string; badge: string }> = {
-    low:    { label: 'Low',    badge: 'bg-muted text-muted-foreground' },
-    normal: { label: 'Normal', badge: 'bg-neutral/15 text-neutral' },
-    high:   { label: 'High',   badge: 'bg-warn/15 text-warn' },
-    urgent: { label: 'Urgent', badge: 'bg-bad/15 text-destructive' },
+    low:    { label: tx('Low'),    badge: 'bg-muted text-muted-foreground' },
+    normal: { label: tx('Normal'), badge: 'bg-neutral/15 text-neutral' },
+    high:   { label: tx('High'),   badge: 'bg-warn/15 text-warn' },
+    urgent: { label: tx('Urgent'), badge: 'bg-bad/15 text-destructive' },
 }
 
 // The app's one date format, in the browser's locale (lib/dates).
 const formatDate = (d?: string) => formatAppDate(d)
-const formatCurrency = (v?: number | null) => (v == null || isNaN(v) || v === 0) ? '–' : new Intl.NumberFormat('de-DE', { style: 'currency', currency: 'EUR' }).format(v)
+const formatCurrency = (v?: number | null) => (v == null || isNaN(v) || v === 0) ? '–' : new Intl.NumberFormat(uiLocale('de-DE'), { style: 'currency', currency: 'EUR' }).format(v)
 </script>
 
 <template>

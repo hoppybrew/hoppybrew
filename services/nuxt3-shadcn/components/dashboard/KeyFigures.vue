@@ -19,6 +19,7 @@ import type { Comparison, DashboardFigures, FiguresOfType } from '@/composables/
 import { lossSourceLabel } from '@/composables/useBatchEquipmentSelection'
 import { beverageNoun, isWortBased } from '@/lib/beverageTypes'
 import { formatShortDate } from '@/lib/dates'
+import { tx, uiLocale } from '@/lib/translate'
 
 const props = defineProps<{ figures: DashboardFigures }>()
 const f = computed(() => props.figures)
@@ -30,12 +31,12 @@ const monthPoints = computed(() =>
   }))
 )
 
-const sample = (n: number) => `${n} batch${n === 1 ? '' : 'es'}`
+const sample = (n: number) => tx('{0} batch{1}', [n, n === 1 ? '' : 'es'])
 
 function delta(c: Comparison, digits: number, unit = ''): string {
-  if (c.mean_delta == null) return 'no data yet'
+  if (c.mean_delta == null) return tx('no data yet')
   const sign = c.mean_delta > 0 ? '+' : c.mean_delta < 0 ? '−' : '±'
-  return `${sign}${Math.abs(c.mean_delta).toFixed(digits)}${unit} vs plan`
+  return tx('{0}{1}{2} vs plan', [sign, Math.abs(c.mean_delta).toFixed(digits), unit])
 }
 
 const measuredEfficiency = computed(() => {
@@ -68,10 +69,10 @@ const targetGroups = computed<
 )
 
 /** "Next beer ready", "Next cider ready": the next batch's own drink. */
-const nextReadyTitle = computed(() => `Next ${beverageNoun(f.value.next_ready?.beverage_type)} ready`)
+const nextReadyTitle = computed(() => tx('Next {0} ready', [beverageNoun(f.value.next_ready?.beverage_type)]))
 
 const money = (value: number | null) =>
-  value == null ? '—' : value.toLocaleString(undefined, { style: 'currency', currency: 'EUR' })
+  value == null ? '—' : value.toLocaleString(uiLocale(), { style: 'currency', currency: 'EUR' })
 
 const readyDate = computed(() =>
   f.value.next_ready ? formatShortDate(f.value.next_ready.date) : null

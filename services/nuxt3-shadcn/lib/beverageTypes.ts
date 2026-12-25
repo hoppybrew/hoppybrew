@@ -30,6 +30,7 @@
  * Nothing here touches Vue or the network.
  */
 import { BREW_DAY_CLEANING_TASKS, BREW_DAY_PHASES } from '@/composables/brewDay'
+import { tx } from '@/lib/translate'
 
 /**
  * The choices the recipe editor's selects offer for a beer: the BeerXML
@@ -257,7 +258,7 @@ const step = (
 export const BEVERAGE_TYPE_DEFINITIONS: Record<BeverageType, BeverageTypeDefinition> = {
   beer: {
     key: 'beer',
-    label: 'Beer',
+    label: tx('Beer'),
     icon: 'mdi:beer',
     badgeClass:
       'border-malt/40 bg-malt/10 text-foreground',
@@ -269,26 +270,26 @@ export const BEVERAGE_TYPE_DEFINITIONS: Record<BeverageType, BeverageTypeDefinit
     noun: 'beer',
     phases: {
       planning: {
-        label: 'Planning',
+        label: tx('Planning'),
         description:
-          'Recipe planning and preparation phase. Review ingredients and prepare for brew day.',
+          tx('Recipe planning and preparation phase. Review ingredients and prepare for brew day.'),
       },
       brewing: {
-        label: 'Brewing',
-        description: 'Active brewing process. Mashing, boiling, and wort preparation.',
+        label: tx('Brewing'),
+        description: tx('Active brewing process. Mashing, boiling, and wort preparation.'),
       },
       fermenting: {
-        label: 'Fermentation',
-        description: 'Primary fermentation phase. Yeast converts sugars to alcohol and CO2.',
+        label: tx('Fermentation'),
+        description: tx('Primary fermentation phase. Yeast converts sugars to alcohol and CO2.'),
       },
       conditioning: {
-        label: 'Conditioning',
+        label: tx('Conditioning'),
         description:
-          'Kegged or bottled. The beer conditions and carbonates in the keg or the bottle.',
+          tx('Kegged or bottled. The beer conditions and carbonates in the keg or the bottle.'),
       },
       complete: {
-        label: 'Complete',
-        description: 'Brewing process completed. Ready for consumption.',
+        label: tx('Complete'),
+        description: tx('Brewing process completed. Ready for consumption.'),
       },
     },
     brewDay: {
@@ -333,7 +334,7 @@ export const BEVERAGE_TYPE_DEFINITIONS: Record<BeverageType, BeverageTypeDefinit
       fermentablesLabel: 'Fermentables',
       miscsLabel: 'Miscellaneous',
       batchMisc: {
-        title: 'Miscellaneous',
+        title: tx('Miscellaneous'),
         emptyText: 'No miscellaneous additions',
         types: BATCH_MISC_TYPES,
         uses: BATCH_MISC_USES,
@@ -345,7 +346,7 @@ export const BEVERAGE_TYPE_DEFINITIONS: Record<BeverageType, BeverageTypeDefinit
   },
   cider: {
     key: 'cider',
-    label: 'Cider',
+    label: tx('Cider'),
     icon: 'mdi:food-apple',
     badgeClass:
       'border-hop/40 bg-hop/10 text-foreground',
@@ -357,26 +358,26 @@ export const BEVERAGE_TYPE_DEFINITIONS: Record<BeverageType, BeverageTypeDefinit
     noun: 'cider',
     phases: {
       planning: {
-        label: 'Planning',
+        label: tx('Planning'),
         description:
-          'Recipe planning and preparation phase. Review the juice, the additives and the yeast.',
+          tx('Recipe planning and preparation phase. Review the juice, the additives and the yeast.'),
       },
       brewing: {
-        label: 'Must',
-        description: 'Prepare the must, treat it if needed, and pitch the yeast.',
+        label: tx('Must'),
+        description: tx('Prepare the must, treat it if needed, and pitch the yeast.'),
       },
       fermenting: {
-        label: 'Fermentation',
-        description: 'Primary fermentation phase. Yeast converts sugars to alcohol and CO2.',
+        label: tx('Fermentation'),
+        description: tx('Primary fermentation phase. Yeast converts sugars to alcohol and CO2.'),
       },
       conditioning: {
-        label: 'Conditioning',
+        label: tx('Conditioning'),
         description:
-          'Kegged or bottled. The cider conditions and carbonates in the keg or the bottle.',
+          tx('Kegged or bottled. The cider conditions and carbonates in the keg or the bottle.'),
       },
       complete: {
-        label: 'Complete',
-        description: 'The cider is finished. Ready for consumption.',
+        label: tx('Complete'),
+        description: tx('The cider is finished. Ready for consumption.'),
       },
     },
     brewDay: {
@@ -407,10 +408,10 @@ export const BEVERAGE_TYPE_DEFINITIONS: Record<BeverageType, BeverageTypeDefinit
       step('back_sweeten', 'Back-sweeten', 'mdi:spoon-sugar', 'fermenting', { optional: true }),
     ],
     cleaningTasks: [
-      { key: 'press', label: 'Rinse the press, juicer or buckets before the juice dries on' },
-      { key: 'tools', label: 'Rinse the funnel, spoon, jug and hydrometer' },
-      { key: 'spills', label: 'Wipe up spilled juice (it turns sticky, and it draws fruit flies)' },
-      { key: 'tomorrow', label: 'Leave the deep clean for tomorrow' },
+      { key: 'press', label: tx('Rinse the press, juicer or buckets before the juice dries on') },
+      { key: 'tools', label: tx('Rinse the funnel, spoon, jug and hydrometer') },
+      { key: 'spills', label: tx('Wipe up spilled juice (it turns sticky, and it draws fruit flies)') },
+      { key: 'tomorrow', label: tx('Leave the deep clean for tomorrow') },
     ],
     // No water to collect, and the brew day is this drink's must day.
     schedule: { skip: ['Water Collection'], rename: { 'Brew Day': 'Must Day' } },
@@ -436,7 +437,7 @@ export const BEVERAGE_TYPE_DEFINITIONS: Record<BeverageType, BeverageTypeDefinit
       // The same words as the recipe: an additive added on the batch reads
       // like one that came with the recipe.
       batchMisc: {
-        title: 'Additives',
+        title: tx('Additives'),
         emptyText: 'No additives',
         types: CIDER_MISC_TYPES,
         uses: CIDER_MISC_USES,

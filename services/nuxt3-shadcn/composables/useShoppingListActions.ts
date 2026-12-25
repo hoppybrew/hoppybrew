@@ -38,6 +38,7 @@ import {
 } from '@/composables/shoppingList'
 import { errorMessage } from '@/lib/errors'
 import { isNonStockLine } from '@/composables/orderDetail'
+import { tx } from '@/lib/translate'
 
 export type ShoppingListToast = {
   success: (message: string) => void
@@ -84,7 +85,7 @@ export function useShoppingListActions(o: ShoppingListActionsOptions) {
       await o.loadItems()
       o.toast?.success('Item added to shopping list')
     } catch (e) {
-      o.toast?.error(errorMessage(e, 'Failed to add item'))
+      o.toast?.error(errorMessage(e, tx('Failed to add item')))
     }
   }
 
@@ -102,7 +103,7 @@ export function useShoppingListActions(o: ShoppingListActionsOptions) {
       await o.loadItems()
       o.toast?.success('Marked as ordered')
     } catch (e) {
-      o.toast?.error(errorMessage(e, 'Failed to mark as ordered'))
+      o.toast?.error(errorMessage(e, tx('Failed to mark as ordered')))
     }
   }
 
@@ -120,7 +121,7 @@ export function useShoppingListActions(o: ShoppingListActionsOptions) {
       await o.loadItems()
       o.toast?.success('Marked as shipped')
     } catch (e) {
-      o.toast?.error(errorMessage(e, 'Failed to mark as shipped'))
+      o.toast?.error(errorMessage(e, tx('Failed to mark as shipped')))
     }
   }
 
@@ -134,7 +135,7 @@ export function useShoppingListActions(o: ShoppingListActionsOptions) {
         await o.loadItems()
         o.toast?.success(`${wantedItemName(item)} marked received`)
       } catch (e) {
-        o.toast?.error(errorMessage(e, 'Failed to receive order'))
+        o.toast?.error(errorMessage(e, tx('Failed to receive order')))
       }
       return
     }
@@ -151,7 +152,7 @@ export function useShoppingListActions(o: ShoppingListActionsOptions) {
       await o.loadItems()
       o.toast?.success('Order received and inventory updated')
     } catch (e) {
-      o.toast?.error(errorMessage(e, 'Failed to receive order'))
+      o.toast?.error(errorMessage(e, tx('Failed to receive order')))
     }
   }
 
@@ -162,7 +163,7 @@ export function useShoppingListActions(o: ShoppingListActionsOptions) {
       await o.loadItems()
       o.toast?.success('Item removed')
     } catch (e) {
-      o.toast?.error(errorMessage(e, 'Failed to delete item'))
+      o.toast?.error(errorMessage(e, tx('Failed to delete item')))
     }
   }
 
@@ -193,7 +194,7 @@ export function useShoppingListActions(o: ShoppingListActionsOptions) {
     try {
       await o.loadItems()
     } catch (e) {
-      o.toast?.error(errorMessage(e, 'Failed to reload the shopping list'))
+      o.toast?.error(errorMessage(e, tx('Failed to reload the shopping list')))
     }
 
     if (failures.length === 0) {

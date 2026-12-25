@@ -1,0 +1,43 @@
+# Translating HoppyBrew
+
+HoppyBrew is written in English and can show other languages. Slovak is the
+first one. A text without a translation is shown in English, so a language can
+be added bit by bit. Everybody picks their own in **Settings → Language**.
+
+## Improve a language
+
+The translations are in one file for each language, such as
+[`services/nuxt3-shadcn/public/locales/sk.json`](../services/nuxt3-shadcn/public/locales/sk.json):
+the English text on the left, the translation on the right.
+
+```json
+"Shopping List": "Nákupný zoznam",
+"{0} of {1} counted": "Spočítané: {0} z {1}",
+"{0} batches": { "one": "{0} várka", "few": "{0} várky", "many": "{0} várky", "other": "{0} várok" }
+```
+
+- `{0}` and `{1}` are filled in by the app. Move them where your language needs
+  them, or leave one out.
+- A count can have a form for each plural of your language. The names are those
+  of [`Intl.PluralRules`](https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Intl/PluralRules).
+- `{0:t}` translates the value as well, for a word such as "beer".
+- Do not change the English side: it is how the app finds the text.
+
+In `services/nuxt3-shadcn`, `node scripts/translations.mjs` shows how far each
+language is, and `node scripts/translations.mjs sk components/batch` lists what
+one part of the app still lacks.
+
+## Add a language
+
+1. Add it to `LANGUAGES` in `lib/translate.ts`.
+2. Create `public/locales/<code>.json` with `{}` and start filling it.
+
+## In the code
+
+- **Templates:** write plain English. The build finds the texts between tags,
+  in titles, labels and placeholders, and in `{{ open ? 'Hide' : 'Show' }}`.
+- **Scripts:** wrap what the brewer reads: `tx('Saved')`,
+  `tx('{0} of {1}', [done, all])`. Count with `plural(3, 'batch', 'batches')`.
+- **Never** wrap a value that is saved or compared, or something a brewer typed.
+- An English word with two meanings says which: `tx('Close##alike')`.
+- Dates and prices take `uiLocale()` as their locale.

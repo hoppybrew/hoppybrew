@@ -162,6 +162,7 @@ import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
 import { Icon } from '#components'
 import type { BatchTask, BatchTaskUpdate } from '@/composables/useBatches'
+import { uiLocale } from '@/lib/translate'
 
 // ── Constants ──────────────────────────────────────────────────────────────────
 
@@ -324,7 +325,7 @@ const selectedDayEvents = computed(() => {
 function formatSelectedDate() {
   if (!form.value.scheduled_date) return ''
   return new Date(form.value.scheduled_date + 'T12:00:00')
-    .toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'long' })
+    .toLocaleDateString(uiLocale('en-GB'), { weekday: 'short', day: 'numeric', month: 'long' })
 }
 
 // ── Save ───────────────────────────────────────────────────────────────────────

@@ -8,6 +8,7 @@
 import { calendarDay } from '~/composables/calendarDay'
 import type { BatchTask, BatchTaskCreate } from '~/composables/useBatches'
 import { beverageTypeDefinition } from '~/lib/beverageTypes'
+import { uiLocale } from '@/lib/translate'
 
 export const BATCH_MILESTONE_TYPES = [
   { key: 'brew_day',   icon: 'mdi:fire',             label: 'Brew Day',   color: 'text-stage-brewing'  },
@@ -144,4 +145,4 @@ export function replaceBatchTask(tasks: BatchTask[], id: number, updated: BatchT
 
 /** A task's `YYYY-MM-DD` as the card prints it: "14 Dec". */
 export const batchTaskDayLabel = (scheduledDate: string) =>
-  new Date(scheduledDate + 'T12:00:00').toLocaleDateString('en-GB', { day:'numeric', month:'short' })
+  new Date(scheduledDate + 'T12:00:00').toLocaleDateString(uiLocale('en-GB'), { day:'numeric', month:'short' })
