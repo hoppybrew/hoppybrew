@@ -465,13 +465,34 @@ describe('the page', () => {
         '/beer-styles',
         '/settings#backup',
       ])
-      expect(card.find('a[href*="#try-it-with-demo-data"]').exists()).toBe(true)
+      expect(card.find('[data-testid="getting-started-demo"]').exists()).toBe(true)
       // Words between the links keep their spaces.
       expect(card.text()).toContain('Create a recipe, or import yours from Brewfather or BeerXML.')
       // Step 3 carries the import, so the separate prompt is not shown too.
       expect(wrapper.text()).not.toContain('Import Existing Brewfather Data')
       expect(wrapper.get('[data-testid="dashboard-welcome"]').text()).toBe('Welcome to HoppyBrew!')
       wrapper.unmount()
+    })
+
+    it('leaves out the password for somebody who has just chosen it', async () => {
+      const wrapper = await mountWith(
+        base({ counts: { recipes: 0, batches: 0 }, install: { demo: false, welcomed: true } })
+      )
+      const card = wrapper.get('[data-testid="getting-started"]')
+      expect(linkTargets(card)).not.toContain('/account')
+      expect(card.findAll('[data-testid="getting-started-step"]')).toHaveLength(3)
+      wrapper.unmount()
+    })
+
+    it('offers an administrator the way out of the made-up brewery', async () => {
+      const looking = base({ install: { demo: true, welcomed: true } })
+      const wrapper = await mountWith(looking)
+      expect(wrapper.find('[data-testid="made-up-brewery"]').exists()).toBe(true)
+      wrapper.unmount()
+      specGlobals.clearNuxtState?.()
+      const brewer = await mountWith(looking, account('brewer', 7))
+      expect(brewer.find('[data-testid="made-up-brewery"]').exists()).toBe(false)
+      brewer.unmount()
     })
 
     it('shows for a brewer with a couple of recipes and no batch yet', async () => {

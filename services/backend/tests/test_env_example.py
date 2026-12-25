@@ -36,7 +36,7 @@ NOT_SETTINGS = {
 INDIRECT_READS = {"GIT_SHA", "GIT_COMMIT", "SOURCE_COMMIT"}
 
 _PY_READ = re.compile(
-    r"""(?:getenv|environ\.get|_env_flag|_flag)\(\s*["']([A-Z][A-Z0-9_]{2,})["']"""
+    r"""(?:getenv|environ\.get|_env_flag|_flag|_secret)\(\s*["']([A-Z][A-Z0-9_]{2,})["']"""
     r"""|["']([A-Z][A-Z0-9_]{2,})["']\s+(?:not\s+)?in\s+os\.environ"""
     r"""|^[A-Z_]*_ENV\s*=\s*["']([A-Z][A-Z0-9_]{2,})["']""",
     re.MULTILINE,

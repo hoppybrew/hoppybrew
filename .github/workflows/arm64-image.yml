@@ -1,0 +1,58 @@
+name: Raspberry Pi Image
+
+# Builds the image for arm64 (a Raspberry Pi and other small boards) and starts
+# it, by emulation. Only for a pull request that changes what the image is made
+# of: that is where a package without an arm64 build would come in. The image
+# itself is published, for both processors, by docker-publish.yml.
+
+on:
+  pull_request:
+    paths:
+      - Dockerfile
+      - services/backend/requirements.txt
+      - scripts/smoke-app-image.sh
+      - .github/workflows/arm64-image.yml
+      - .github/workflows/docker-publish.yml
+
+permissions:
+  contents: read
+
+concurrency:
+  group: arm64-image-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  arm64:
+    name: arm64 Image Build + Smoke
+    runs-on: ${{ (github.event.pull_request && github.event.pull_request.head.repo.full_name != github.repository) && 'ubuntu-latest' || fromJSON(vars.HB_RUNNER_PINNED || vars.HB_RUNNER || '"ubuntu-latest"') }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Set up QEMU
+        uses: docker/setup-qemu-action@v4
+        with:
+          platforms: arm64
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v4
+
+      - name: Build the image
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          file: Dockerfile
+          platforms: linux/arm64
+          load: true
+          tags: hoppybrew:ci-${{ github.run_id }}-${{ github.run_attempt }}-arm64
+
+      - name: Smoke test the image
+        env:
+          SMOKE_NAME_PREFIX: hb-smoke-arm64-${{ github.run_id }}-${{ github.run_attempt }}
+          SMOKE_PLATFORM: linux/arm64
+          SMOKE_APP_WAIT: "300"
+        run: scripts/smoke-app-image.sh hoppybrew:ci-${{ github.run_id }}-${{ github.run_attempt }}-arm64
+
+      - name: Remove the CI image
+        if: always()
+        run: docker image rm -f "hoppybrew:ci-${{ github.run_id }}-${{ github.run_attempt }}-arm64" >/dev/null 2>&1 || true

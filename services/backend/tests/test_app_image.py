@@ -58,7 +58,7 @@ def _stages():
     name = None
     for keyword, rest in _instructions():
         if keyword == "FROM":
-            parts = rest.split()
+            parts = [part for part in rest.split() if not part.startswith("--")]
             image = parts[0]
             name = parts[2] if len(parts) >= 3 and parts[1].upper() == "AS" else image
             stages[name] = []

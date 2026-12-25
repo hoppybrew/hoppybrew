@@ -12,28 +12,31 @@
           <tr>
             <th class="py-1"><span class="sr-only">What</span></th>
             <th class="py-1 text-right font-medium">In the backup</th>
-            <th class="py-1 text-right font-medium">Now</th>
+            <th v-if="!fresh" class="py-1 text-right font-medium">Now</th>
           </tr>
         </thead>
         <tbody>
           <tr v-for="row in rows" :key="row.key" class="border-t border-border">
             <th scope="row" class="py-1.5 text-left font-normal">{{ row.label }}</th>
             <td class="py-1.5 text-right">{{ row.then }}</td>
-            <td class="py-1.5 text-right">{{ row.now }}</td>
+            <td v-if="!fresh" class="py-1.5 text-right">{{ row.now }}</td>
           </tr>
         </tbody>
       </table>
-      <div class="rounded-md border border-warn p-3 text-sm" data-testid="restore-warning">
+      <div v-if="!fresh" class="rounded-md border border-warn p-3 text-sm" data-testid="restore-warning">
         <p class="font-medium text-warn-text">{{ tx('What you added after {0} goes away.', [day]) }}</p>
         <p>HoppyBrew keeps a copy of today's data for 7 days, so you can undo this.</p>
       </div>
-      <p v-if="!found.you_stay" class="text-sm font-medium" data-testid="restore-sign-in">
+      <p v-if="fresh" class="text-sm font-medium" data-testid="restore-sign-in">
+        {{ tx('Sign in afterwards as {0}, with the password from then.', [found.admins.join(', ')]) }}
+      </p>
+      <p v-else-if="!found.you_stay" class="text-sm font-medium" data-testid="restore-sign-in">
         {{ tx('Your account is not an administrator in this backup. Sign in afterwards as {0}, with the password from then.', [found.admins.join(', ')]) }}
       </p>
-      <p v-if="!found.product_pictures" class="text-sm text-muted-foreground" data-testid="restore-no-pictures">
+      <p v-if="!fresh && !found.product_pictures" class="text-sm text-muted-foreground" data-testid="restore-no-pictures">
         The pictures of shop products are not in this backup. The ones you have stay.
       </p>
-      <div class="flex items-center space-x-2">
+      <div v-if="!fresh" class="flex items-center space-x-2">
         <input
           id="restore-sure" v-model="sure" type="checkbox"
           class="h-4 w-4 rounded pointer-coarse:h-5 pointer-coarse:w-5" data-testid="restore-sure"
@@ -44,7 +47,7 @@
       <AlertDialogFooter>
         <AlertDialogCancel :disabled="restoring">Cancel</AlertDialogCancel>
         <Button
-          variant="destructive" :disabled="!sure || restoring" data-testid="restore-confirm" @click="emit('confirm')"
+          :variant="fresh ? 'default' : 'destructive'" :disabled="(!sure && !fresh) || restoring" data-testid="restore-confirm" @click="emit('confirm')"
         >
           {{ restoring ? 'Restoring…' : 'Restore backup' }}
         </Button>
@@ -75,6 +78,8 @@ const props = defineProps<{
   /** The checked file; null while there is none, and the dialog is closed. */
   found: BackupContents | null
   restoring: boolean
+  /** On the welcome page: there is nothing yet that could be replaced. */
+  fresh?: boolean
   /** Why a restore was refused. */
   error?: string
 }>()

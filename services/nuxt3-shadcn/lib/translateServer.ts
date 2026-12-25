@@ -60,6 +60,12 @@ export const SERVER_TEXTS: readonly string[] = [
   'Enter your current password to choose a new one.',
   'Your current password is not correct.',
   'You are signed in as somebody else.',
+  // The welcome page (modules/first_run.py) and the made-up brewery
+  'HoppyBrew is already set up. Sign in instead.',
+  'HoppyBrew needs the code from the computer it runs on.',
+  'That is not the code HoppyBrew shows now. There is a new one after every start.',
+  'That name belongs to the made-up brewery. Choose another one.',
+  'The made-up brewery is already there.',
   'Internal server error',
   'Please try again.',
   'Batch not found',

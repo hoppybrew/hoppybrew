@@ -88,6 +88,25 @@ def _env_flag(name: str) -> bool:
     return os.getenv(name, "").strip().lower() in ("1", "true", "yes", "on")
 
 
+def _secret(name: str) -> str:
+    """``NAME``, or else what is in the file ``NAME_FILE`` points to.
+
+    ``install/compose.yaml`` has nothing to fill in: its database container
+    makes the secrets up on the first start and keeps them in a volume.
+    """
+    value = os.getenv(name)
+    path = os.getenv(f"{name}_FILE")
+    if value or not path:
+        return value or ""
+    try:
+        value = Path(path).read_text(encoding="utf-8").strip()
+    except OSError as error:
+        raise ValueError(f"{name}_FILE is {path}: {error.strerror}.") from None
+    if not value:
+        raise ValueError(f"{name}_FILE is {path}, and that file is empty.")
+    return value
+
+
 class Settings:
     """Application settings from environment variables"""
 
@@ -95,7 +114,7 @@ class Settings:
         # Security
         # Blank counts as unset (the example file leaves it blank), so a blank
         # SECRET_KEY meets the refusal below rather than the length check.
-        self.SECRET_KEY: str = os.getenv("SECRET_KEY") or DEFAULT_SECRET_KEY
+        self.SECRET_KEY: str = _secret("SECRET_KEY") or DEFAULT_SECRET_KEY
         self.ALGORITHM: str = os.getenv("ALGORITHM", "HS256")
         # How long a sign-in lasts. There is no refresh token, so this is the
         # whole session: at 30 minutes the app asked for the password again in
@@ -128,6 +147,9 @@ class Settings:
         self.ADMIN_USERNAME: str = os.getenv("HOPPYBREW_ADMIN_USERNAME", "admin")
         self.ADMIN_EMAIL: str = os.getenv("HOPPYBREW_ADMIN_EMAIL", "admin@example.com")
         self.ADMIN_PASSWORD: str = os.getenv("HOPPYBREW_ADMIN_PASSWORD", "")
+        # The first account is made on the welcome page (modules/first_run.py)
+        # instead of generated, unless HOPPYBREW_ADMIN_PASSWORD is set.
+        self.SETUP_PAGE: bool = _env_flag("HOPPYBREW_SETUP_PAGE")
         # Recovery flag: when true, force the configured admin's password/role
         # from env on startup (the seed otherwise never touches an existing
         # admin). Set true once to recover, then unset.
@@ -201,7 +223,7 @@ class Settings:
         self.DATABASE_USER: str = os.getenv("DATABASE_USER", "postgres")
         # No weak fallback — compose guards this with ${DATABASE_PASSWORD:?};
         # _validate_settings raises if it's unset outside tests (#214).
-        self.DATABASE_PASSWORD: str = os.getenv("DATABASE_PASSWORD", "")
+        self.DATABASE_PASSWORD: str = _secret("DATABASE_PASSWORD")
         self.DATABASE_HOST: str = os.getenv("DATABASE_HOST", "localhost")
         self.DATABASE_PORT: int = int(os.getenv("DATABASE_PORT", "5432"))
         self.DATABASE_NAME: str = os.getenv("DATABASE_NAME", "hoppybrew_db")

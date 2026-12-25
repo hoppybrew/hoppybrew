@@ -18,7 +18,9 @@
 # a busy runner says nothing about the image under test (#396). Knobs, all
 # optional: SMOKE_NAME_PREFIX (container name prefix, for two runs on one
 # host), SMOKE_START_ATTEMPTS (3), SMOKE_RETRY_DELAY (5 s), SMOKE_DB_WAIT (60 s
-# per attempt for Postgres to accept connections).
+# per attempt for Postgres to accept connections), SMOKE_APP_WAIT (60 s for the
+# app to answer), SMOKE_PLATFORM (linux/arm64 for the Raspberry Pi's image,
+# which another machine only runs slowly, by emulation).
 # =============================================================================
 set -euo pipefail
 
@@ -29,6 +31,8 @@ APP_NAME="$NAME_PREFIX-app"
 START_ATTEMPTS="${SMOKE_START_ATTEMPTS:-3}"
 RETRY_DELAY="${SMOKE_RETRY_DELAY:-5}"
 DB_WAIT="${SMOKE_DB_WAIT:-60}"
+APP_WAIT="${SMOKE_APP_WAIT:-60}"
+PLATFORM="${SMOKE_PLATFORM:-}"
 DB_PASSWORD="smoke-$(date +%s)-$$"
 ADMIN_PASSWORD="smoke-admin-$(date +%s)-$$"
 # Throwaway, and long enough for the backend's fail-fast check (>= 32 chars).
@@ -123,6 +127,7 @@ start_postgres() {
 # is created and Postgres is simply on localhost.
 start_app() {
     run_detached "$APP_NAME" --network "container:$DB_NAME" \
+        ${PLATFORM:+--platform "$PLATFORM"} \
         -e SECRET_KEY="$SECRET_KEY" \
         -e DATABASE_HOST=localhost \
         -e DATABASE_PASSWORD="$DB_PASSWORD" \
@@ -151,7 +156,7 @@ fi
 
 in_app() { docker exec "$APP_NAME" "$@"; }
 
-for _ in $(seq 1 60); do
+for _ in $(seq 1 "$APP_WAIT"); do
     if in_app curl -fs http://localhost:8000/health >/dev/null 2>&1; then break; fi
     sleep 1
 done

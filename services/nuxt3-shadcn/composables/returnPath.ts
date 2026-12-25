@@ -34,7 +34,8 @@ export function isCloudflarePath(path: string): boolean {
   return /^\/cdn-cgi(\/|$)/.test(path)
 }
 
-const PUBLIC_ROUTES = ['/login']
+/** Signing in, and the welcome page of a new install. */
+const PUBLIC_ROUTES = ['/login', '/welcome']
 
 /**
  * What the route guard (`middleware/auth.global.ts`) does with a navigation:
@@ -62,6 +63,6 @@ export function authGuardTarget(
   if (!signedIn && !isPublic) {
     return { path: `/login?redirect=${encodeURIComponent(safeReturnPath(to.fullPath))}` }
   }
-  if (signedIn && to.path === '/login') return { path: '/' }
+  if (signedIn && isPublic) return { path: '/' }
   return null
 }
