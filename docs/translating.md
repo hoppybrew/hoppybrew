@@ -22,6 +22,8 @@ the English text on the left, the translation on the right.
   of [`Intl.PluralRules`](https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Intl/PluralRules).
 - `{0:t}` translates the value as well, for a word such as "beer".
 - Do not change the English side: it is how the app finds the text.
+- HoppyBrew talks brewer to brewer. Use the informal form (Slovak: "ty"), and
+  avoid wording that assumes the reader is a man or a woman.
 
 In `services/nuxt3-shadcn`, `node scripts/translations.mjs` shows how far each
 language is, and `node scripts/translations.mjs sk components/batch` lists what
