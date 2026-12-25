@@ -211,6 +211,22 @@ def test_everything_comes_back_and_the_undo_puts_the_newer_data_back(engine, upl
     assert not folder.work("next").exists() and not folder.work("staging").exists()
 
 
+def test_the_undo_does_not_ask_for_room_it_does_not_need(engine, uploads, tmp_path, monkeypatch):
+    """Its rows go to the database, not to this disk (#156)."""
+    fill(engine, uploads)
+    backup = make(engine, tmp_path, uploads)
+    newer = everything(engine)
+    restore.run(engine, archive.read(backup))
+
+    full = shutil.disk_usage(uploads)._replace(free=1000)
+    monkeypatch.setattr(archive.shutil, "disk_usage", lambda _path: full)
+    with pytest.raises(BackupError) as refused:
+        archive.read(backup)
+    assert refused.value.status == 507
+    restore.run(engine)
+    assert everything(engine) == newer
+
+
 def test_the_file_has_no_keys_and_the_same_install_keeps_its_own(engine, uploads, tmp_path):
     fill(engine, uploads)
     backup = make(engine, tmp_path, uploads)
