@@ -18,7 +18,7 @@ export const STRENGTHS: readonly FlavourStrength[] = ['hint', 'clear', 'strong']
 /** 1, 2 or 3: how many bars, how far out. 0 when it is not there. */
 export const strengthLevel = (strength: FlavourStrength | null): number => (strength ? STRENGTHS.indexOf(strength) + 1 : 0)
 
-export const STRENGTH_LABEL: Readonly<Record<FlavourStrength, string>> = { hint: tx('A hint'), clear: tx('Clear'), strong: tx('Strong') }
+export const STRENGTH_LABEL: Readonly<Record<FlavourStrength, string>> = { hint: tx('A hint'), clear: tx('Clear##strength'), strong: tx('Strong') }
 
 export function strengthOf(amount: number): FlavourStrength | null {
   // The sum of 0.2 and 0.4 is a hair over 0.6 or under it by chance.

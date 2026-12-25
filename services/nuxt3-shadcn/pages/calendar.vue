@@ -10,7 +10,7 @@ import {
 } from '~/composables/useBrewCalendarEvents'
 import type { CalendarEvent, EventType } from '~/composables/useBrewCalendarEvents'
 import { buildDeliveryEvents } from '~/composables/deliveryCalendarEvents'
-import { uiLocale } from '@/lib/translate'
+import { uiLocale, tx } from '@/lib/translate'
 
 definePageMeta({ layout: 'default' })
 const router = useRouter()
@@ -262,7 +262,7 @@ const selectedDateLabel = computed(() => {
     const d = new Date(selectedDateStr.value + 'T12:00:00')
     const isToday = selectedDateStr.value === toDateStr(today)
     const label = d.toLocaleDateString(uiLocale('en-GB'), { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })
-    return isToday ? `Today — ${label}` : label
+    return isToday ? tx('Today — {0}', [label]) : label
 })
 
 const selectDay = (cell: DayCell) => {

@@ -166,13 +166,13 @@ export function groupWantedItems(items: WantedItem[], groupBy: ShoppingListGroup
         key = SHOPPING_LIST_STATUS[item.status]?.label || item.status
         break
       case 'category':
-        key = item.category || 'Uncategorized'
+        key = item.category || tx('Uncategorized')
         break
       case 'supplier':
-        key = item.supplier_name || 'No Supplier'
+        key = item.supplier_name || tx('No Supplier')
         break
       default:
-        key = 'All Items'
+        key = tx('All Items')
     }
 
     if (!groups[key]) groups[key] = []

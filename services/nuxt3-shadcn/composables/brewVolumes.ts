@@ -19,6 +19,7 @@
  * backend, so the card, the equipment averages and the API cannot disagree.
  */
 import { tx, uiLocale } from '@/lib/translate'
+import { plural } from '@/lib/plural'
 
 export type VolumeKey =
   | 'water_in_volume_l'
@@ -778,7 +779,7 @@ export function equipmentMeasuredRows(
       key,
       label,
       value,
-      basis: value ? `over ${brews} brew${brews === 1 ? '' : 's'}` : 'not measured yet',
+      basis: value ? tx('over {0}', [plural(brews, 'brew')]) : tx('not measured yet'),
     }
   })
 }
@@ -857,8 +858,8 @@ export function measuredSuggestions(profile: SuggestionProfile | null | undefine
       label,
       value: Number(mean),
       measured: shown,
-      current: hasTyped ? show(Number(typed)) : 'not set',
-      basis: `over ${found.brews} brew${found.brews === 1 ? '' : 's'}`,
+      current: hasTyped ? show(Number(typed)) : tx('not set'),
+      basis: tx('over {0}', [plural(found.brews, 'brew')]),
     })
   }
   return out

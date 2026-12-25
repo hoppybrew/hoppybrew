@@ -120,8 +120,8 @@ export const WEIGHT_OPTIONS: { value: WeightUnit; label: string }[] = [
 
 // Beer colour unit labels (EBC = European standard, SRM = US standard)
 export const COLOR_UNIT_OPTIONS: { value: ColorUnit; label: string }[] = [
-  { value: 'ebc', label: 'EBC (European)' },
-  { value: 'srm', label: 'SRM (US)' },
+  { value: 'ebc', label: tx('EBC (European)') },
+  { value: 'srm', label: tx('SRM (US)') },
 ]
 
 // Which pressure unit is said first. Both are always shown ("10 psi (0.69

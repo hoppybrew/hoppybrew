@@ -41,7 +41,7 @@ const stepLine = computed(() => {
   if (step) {
     const day = step.day && step.days ? tx(' · day {0} of {1}', [step.day, step.days]) : ''
     const ramp = step.phase === 'ramp' ? ' (ramping)' : ''
-    return `${step.name ?? 'Step'}${day}${ramp}`
+    return `${tx(step.name ?? 'Step')}${day}${ramp}`
   }
   if (v.value.plan_status === 'not_started') return tx('Plan not started — set the pitch time')
   if (v.value.plan_status === 'complete') return tx('Plan complete')
@@ -102,9 +102,9 @@ const attenuationText = computed(() => {
 const nextStepText = computed(() => {
   const step = v.value.next_step
   if (!step?.name) return null
-  if (!step.starts_at) return tx('Next: {0}', [step.name])
+  if (!step.starts_at) return tx('Next: {0}', [tx(step.name)])
   const day = formatShortDate(step.starts_at)
-  return tx('Next: {0} · {1}', [step.name, day])
+  return tx('Next: {0} · {1}', [tx(step.name), day])
 })
 </script>
 

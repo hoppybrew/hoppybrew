@@ -32,7 +32,7 @@ type Node = any
 export const TEXT_ATTRIBUTE =
   /^(aria-label|alt|placeholder|title|label|description|hint|note|heading|subtitle|count|(.+-)(title|description|label|hint|placeholder|text|note))$/
 
-const SKIPPED_TAGS = new Set(['script', 'style', 'code', 'pre', 'svg', 'kbd'])
+const SKIPPED_TAGS = new Set(['script', 'style', 'code', 'pre', 'kbd'])
 
 /** Two letters in a row: "min" is a text, "%" and "x" are not. */
 const hasWords = (text: string) => /\p{L}{2,}|\be\.g\./u.test(text)

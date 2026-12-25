@@ -3,7 +3,7 @@ import { readdirSync, readFileSync } from 'node:fs'
 import { compileTemplate } from 'vue/compiler-sfc'
 import { translateExpression, translateTemplates } from '@/i18n/templates'
 import { LANGUAGES, type Catalogue } from '@/lib/translate'
-import { collectTexts } from '@/scripts/translations.mjs'
+import { OPTIONAL, collectTexts } from '@/scripts/translations.mjs'
 
 const code = (source: string) =>
   compileTemplate({
@@ -51,7 +51,7 @@ describe.each(readdirSync('public/locales'))('%s', (file) => {
   })
 
   it('translates only texts the app still has', () => {
-    expect(Object.keys(catalogue).filter((text) => !texts.has(text))).toEqual([])
+    expect(Object.keys(catalogue).filter((text) => !texts.has(text) && !OPTIONAL.has(text))).toEqual([])
   })
 
   it('uses no value the text does not have, and leaves nothing empty', () => {

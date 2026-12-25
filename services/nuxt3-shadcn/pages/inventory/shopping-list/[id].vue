@@ -42,7 +42,7 @@ const loadItem = async () => {
     loading.value = true
     error.value = null
     try {
-        if (!Number.isInteger(itemId)) throw Object.assign(new Error('Item not found'), { status: 404 })
+        if (!Number.isInteger(itemId)) throw Object.assign(new Error(tx('Item not found')), { status: 404 })
         item.value = await inventoryLedger.fetchWantedItem(itemId)
     } catch (e) {
         item.value = null
@@ -145,7 +145,7 @@ const saveDetails = async () => {
             notes: editForm.value.notes,
             estimated_cost: editForm.value.estimated_cost,
         })
-        toast?.success('Saved')
+        toast?.success(tx('Saved'))
     } catch (e) {
         toast?.error(errorMessage(e, tx('Failed to save')))
     } finally {
@@ -183,7 +183,7 @@ const markOrdered = async () => {
     saving.value = true
     try {
         item.value = await inventoryLedger.markAsOrdered(item.value.id, orderForm.value)
-        toast?.success('Marked as ordered')
+        toast?.success(tx('Marked as ordered'))
     } catch (e) { toast?.error(errorMessage(e, tx('Failed'))) } finally { saving.value = false }
 }
 
@@ -192,7 +192,7 @@ const markShipped = async () => {
     saving.value = true
     try {
         item.value = await inventoryLedger.markAsShipped(item.value.id, shipForm.value)
-        toast?.success('Marked as shipped')
+        toast?.success(tx('Marked as shipped'))
     } catch (e) { toast?.error(errorMessage(e, tx('Failed'))) } finally { saving.value = false }
 }
 
@@ -202,7 +202,7 @@ const markLineReceived = async () => {
     try {
         item.value = await inventoryLedger.receiveWithoutStock(item.value.id)
         receiveOpen.value = false
-        toast?.success('Marked received')
+        toast?.success(tx('Marked received'))
     } catch (e) { toast?.error(errorMessage(e, tx('Failed'))) } finally { saving.value = false }
 }
 
@@ -213,12 +213,12 @@ const receiveOrder = async () => {
         const answer = await inventoryLedger.receiveOrder(item.value.id, receiveForm.value)
         item.value = answer.item
         receiveOpen.value = false
-        toast?.success('Received and added to inventory')
+        toast?.success(tx('Received and added to inventory'))
     } catch (e) { toast?.error(errorMessage(e, tx('Failed'))) } finally { saving.value = false }
 }
 
 const deleteItem = async () => {
-    if (!item.value || !confirm('Remove this item from the shopping list?')) return
+    if (!item.value || !confirm(tx('Remove this item from the shopping list?'))) return
     try {
         await inventoryLedger.deleteWantedItem(item.value.id)
         router.push('/inventory/shopping-list')

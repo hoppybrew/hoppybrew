@@ -111,7 +111,7 @@ export function carbonationHeadline(
       return {
         amount,
         percent,
-        outlook: estimate.ready_at ? `ready ~${format.date(estimate.ready_at)}` : 'carbonating',
+        outlook: estimate.ready_at ? tx('ready ~{0}', [format.date(estimate.ready_at)]) : 'carbonating',
         tone: 'progress',
       }
   }

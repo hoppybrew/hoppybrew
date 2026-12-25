@@ -8,6 +8,7 @@
  * unmounts. Extracted from pages/recipes/[id]/index.vue (#66); the pure parts
  * are in recipeDetail.ts.
  */
+import { fromServer } from '@/lib/translateServer'
 import { computed, onMounted, ref } from 'vue'
 import { calendarDay } from '~/composables/calendarDay'
 import {
@@ -231,7 +232,7 @@ export function useRecipeDetail() {
       const refused = error as { status?: number; statusCode?: number; data?: { detail?: unknown } }
       const status = refused?.status ?? refused?.statusCode
       if (status === 401 || status === 403) {
-        const detail = typeof refused.data?.detail === 'string' ? refused.data.detail : ''
+        const detail = typeof refused.data?.detail === 'string' ? fromServer(refused.data.detail) : ''
         toast?.error(detail ? tx('Could not start a batch: {0}', [detail]) : tx('Could not start a batch.'))
         return
       }
@@ -289,7 +290,7 @@ export function useRecipeDetail() {
     } catch (e: unknown) {
       const refused = e as { data?: { detail?: string }; message?: string } | null
       console.error('Failed to clone recipe:', e)
-      toast?.error(refused?.data?.detail || refused?.message || tx('Failed to copy recipe'))
+      toast?.error(fromServer(refused?.data?.detail || refused?.message || '') || tx('Failed to copy recipe'))
     }
   }
 

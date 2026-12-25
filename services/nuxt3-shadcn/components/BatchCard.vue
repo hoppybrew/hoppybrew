@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { plural } from '~/lib/plural'
 import { computed } from 'vue'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -129,7 +130,7 @@ function handleDelete() {
         <div v-if="daysInStage !== null" class="flex justify-between">
           <span class="text-muted-foreground">Days in Stage:</span>
           <span class="font-medium" data-testid="batch-card-days">
-            {{ daysInStage }} {{ daysInStage === 1 ? 'day' : 'days' }}
+            {{ plural(daysInStage, 'day') }}
           </span>
         </div>
         <div v-if="batch.og" class="flex justify-between">

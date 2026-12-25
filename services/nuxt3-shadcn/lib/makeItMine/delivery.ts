@@ -59,7 +59,7 @@ export function deliveryLines(delivery: Delivery, money: (value: number) => stri
   return [
     ...tiers.map(({ up_to_kg, price }) =>
       up_to_kg !== null ? tx('Up to {0} kg: {1}', [up_to_kg, money(price)]) : tiers.length > 1 ? tx('Heavier: {0}', [money(price)]) : tx('{0} a parcel', [money(price)])),
-    ...(free_from !== null ? [`Free from ${money(free_from)}`] : []),
-    ...(malt_max_kg !== null ? [`At most ${malt_max_kg} kg of malt in a parcel`] : []),
+    ...(free_from !== null ? [tx('Free from {0}', [money(free_from)])] : []),
+    ...(malt_max_kg !== null ? [tx('At most {0} kg of malt in a parcel', [malt_max_kg])] : []),
   ]
 }

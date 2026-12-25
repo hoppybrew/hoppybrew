@@ -111,8 +111,9 @@ export const scraperLogStatusClass = (log: ScraperLog) =>
  * 3 to review, 4 with no match". It said nothing before.
  */
 export const matchAllSummary = (result: MatchAllResult): string =>
-  `Checked ${plural(result.total, 'product')}: ${result.auto_linked} linked, ` +
-  `${result.needs_review} to review, ${result.no_match} with no match`
+  tx('Checked {0}: {1} linked, {2} to review, {3} with no match', [
+    plural(result.total, 'product'), result.auto_linked, result.needs_review, result.no_match,
+  ])
 
 /**
  * Match All's threshold (#607 item 4): a match scoring at least this (0-100)
@@ -166,7 +167,7 @@ export function supplierDeleteSummary(impact: SupplierDeleteImpact): SupplierDel
     takes: `${plural(impact.products, 'product')} and ${plural(impact.scraper_logs, 'scrape log')}`,
     priceRecords,
     stockItems,
-    confirmLabel: priceRecords ? `Delete with ${priceRecords}` : 'Delete',
+    confirmLabel: priceRecords ? tx('Delete with {0}', [priceRecords]) : tx('Delete'),
     canDeactivate: priceRecords !== null && impact.is_active,
   }
 }

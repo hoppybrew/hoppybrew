@@ -42,7 +42,7 @@ const details = computed(() =>
     // All of it from the shelf, or nothing to say about where from: the state says it.
     const words = [props.line.missing && inBeer === askedAmount.value ? '' : inBeer]
     const taken = choice.value.shelf?.[`${group.kind}:${group.key}`]
-    if (shelf > 0 && taken && offer) words.push(`${shelfText(group, taken)} from your shelf`)
+    if (shelf > 0 && taken && offer) words.push(tx('{0} from your shelf', [shelfText(group, taken)]))
     const bought = offer && lines.value.find(({ line }) => line.offer.product_id === offer.product_id)
     if (bought) words.push(tx('buy {0} at {1}', [packsText(bought.line, group.unit), bought.shop.name]))
     else if (group.grocery && !shelf) words.push(tx('buy it at the supermarket'))

@@ -84,7 +84,7 @@
           data-testid="not-ready-warning"
         >
           You recorded {{ page.readyOn.value }} as the ready-to-drink date, which is
-          {{ page.daysUntilReady.value }} {{ page.daysUntilReady.value === 1 ? 'day' : 'days' }}
+          {{ plural(page.daysUntilReady.value, 'day') }}
           away. You can still finish it now.
         </p>
       </template>
@@ -378,6 +378,7 @@
  * here: the library travels with the component that draws it
  * (test/build/chartLibrary.spec.ts).
  */
+import { plural } from '~/lib/plural'
 import type { AsBrewed } from '@/composables/asBrewed'
 import { computed, defineAsyncComponent, ref, onMounted, watch, nextTick } from 'vue'
 import { useColorMode } from '@vueuse/core'

@@ -14,10 +14,11 @@ and do not link to issues here.
 
 ### Added
 
-- **HoppyBrew in Slovak.** Choose it in **Settings → Language**. The menu, dashboard,
-  recipes, batches from planning to the last tasting, Make it mine, shopping list,
-  orders and suppliers are translated; what is not yet is shown in English. How to
-  help or add a language is in [docs/translating.md](docs/translating.md).
+- **HoppyBrew in Slovak.** Choose it in **Settings → Language**. The whole app is
+  translated, with the flavour wheel and its cards, and you can search the wheel in
+  Slovak. Recipes, notes, product names and the notifications on your phone stay in
+  the language they were written in. How to help or add a language is in
+  [docs/translating.md](docs/translating.md).
 
 ### Fixed
 

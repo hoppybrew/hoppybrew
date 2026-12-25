@@ -94,7 +94,7 @@ const readyDate = computed(() =>
           data-testid="figure-litres-by-type"
         >
           <template v-for="(type, at) in byType" :key="type.beverage_type">
-            <template v-if="at"> · </template>{{ type.label }} {{ type.litres_ytd }} L ({{ type.batches_ytd }})
+            <template v-if="at"> · </template>{{ tx(type.label) }} {{ type.litres_ytd }} L ({{ type.batches_ytd }})
           </template>
         </p>
         <Sparkline
@@ -139,7 +139,7 @@ const readyDate = computed(() =>
             class="mb-1 text-xs font-medium uppercase tracking-wide text-muted-foreground"
             :class="at ? 'mt-3' : ''"
           >
-            {{ group.label }}
+            {{ tx(group.label) }}
           </p>
           <dl
             class="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-sm"

@@ -25,6 +25,15 @@ the English text on the left, the translation on the right.
 - HoppyBrew talks brewer to brewer. Use the informal form (Slovak: "ty"), and
   avoid wording that assumes the reader is a man or a woman.
 
+The flavour wheel has two extras, and neither is counted as missing:
+
+- `"Rotten egg##short": "Vajce"` is a shorter name for a segment the full name does
+  not fit in. `npx vitest run test/lib/flavoursTranslated.spec.ts` lists the names
+  that do not fit.
+- `"soapy##synonyms": "mydlo, saponát, šampón"` are words that find a flavour, with a
+  comma and a space between them. The part before `##` is the key of the flavour in
+  `lib/flavours/data.ts`.
+
 In `services/nuxt3-shadcn`, `node scripts/translations.mjs` shows how far each
 language is, and `node scripts/translations.mjs sk components/batch` lists what
 one part of the app still lacks.
@@ -33,6 +42,7 @@ one part of the app still lacks.
 
 1. Add it to `LANGUAGES` in `lib/translate.ts`.
 2. Create `public/locales/<code>.json` with `{}` and start filling it.
+3. Give the language a few words in `TYPED` in `test/lib/flavoursTranslated.spec.ts`.
 
 ## In the code
 
@@ -45,4 +55,7 @@ one part of the app still lacks.
 - **Stored words** (an ingredient's type or use, a default task) stay English in the
   database and are looked up where they are shown: `{{ tx(hop.use) }}`. List them in
   `BY_VALUE` in `scripts/translations.mjs`.
+- **What the server says** (a refusal, a warning on the dashboard) is English. List
+  the sentence in `lib/translateServer.ts` and show it with `fromServer(...)`. A test
+  fails when the server's wording changes.
 - Dates and prices take `uiLocale()` as their locale.

@@ -65,8 +65,8 @@ export function optionText(plan: MakeItMinePlan, shops: readonly number[], optio
   const groups = option.parts.map(({ group }) => plan.groups[group])
   const words = [option.fit === 'same' ? name : groups.map((group) => plainName(group.name)).join(' + ')]
   if (option.fit !== 'same') words.push(option.fit)
-  if (groups.every((group) => group.stock.length)) words.push('you have some')
-  else if (!groups.every((group) => group.grocery || group.offers.some((offer) => offer.in_stock && offer.price !== null && shops.includes(offer.shop_id)))) words.push('not in your shops')
+  if (groups.every((group) => group.stock.length)) words.push(tx('you have some'))
+  else if (!groups.every((group) => group.grocery || group.offers.some((offer) => offer.in_stock && offer.price !== null && shops.includes(offer.shop_id)))) words.push(tx('not in your shops'))
   return words.join(', ')
 }
 

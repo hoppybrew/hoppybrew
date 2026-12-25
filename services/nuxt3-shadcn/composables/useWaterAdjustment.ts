@@ -79,15 +79,15 @@ export function useWaterAdjustment(path: string) {
     const fields: Record<string, unknown> = {}
     const ions = Object.keys(ION_LABELS) as (keyof typeof ION_LABELS)[]
     for (const ion of ions) {
-      fields[`Source ${ION_LABELS[ion]}`] = sourceWater.value[ion]
+      fields[tx('Source {0}', [ION_LABELS[ion]])] = sourceWater.value[ion]
     }
     for (const ion of ions) {
-      fields[`Target ${ION_LABELS[ion]}`] = targetWater.value[ion]
+      fields[tx('Target {0}', [ION_LABELS[ion]])] = targetWater.value[ion]
     }
-    fields['Water Volume'] = waterVolume.value
+    fields[tx('Water Volume')] = waterVolume.value
     mashGrist.value.forEach((malt, index) => {
-      fields[`Malt ${index + 1} Weight`] = malt.weight_kg
-      fields[`Malt ${index + 1} Colour`] = malt.color
+      fields[tx('Malt {0} Weight', [index + 1])] = malt.weight_kg
+      fields[tx('Malt {0} Colour', [index + 1])] = malt.color
     })
     return missingInput(fields)
   })

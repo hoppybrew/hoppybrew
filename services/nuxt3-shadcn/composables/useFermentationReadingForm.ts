@@ -6,6 +6,7 @@
  * messages unchanged. The form's request body is `readingPayload` in
  * `fermentationTracker.ts`.
  */
+import { fromServer } from '@/lib/translateServer'
 import { computed, ref, watch, type Ref } from 'vue'
 import { onRefused, refusedAs } from '@/composables/useApi'
 import { toLocalInput } from '@/composables/batchAnnotations'
@@ -74,7 +75,7 @@ export function useFermentationReadingForm(o: FermentationReadingFormOptions) {
           // at that exact time); show that rather than a bare "failed".
           const detail = (refused.body as { detail?: unknown } | null)?.detail
           throw new Error(
-            typeof detail === 'string' ? detail : tx('Failed to save reading')
+            typeof detail === 'string' ? fromServer(detail) : tx('Failed to save reading')
           )
         })
       )

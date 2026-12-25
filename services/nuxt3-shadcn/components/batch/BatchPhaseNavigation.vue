@@ -58,7 +58,7 @@
       <div class="flex items-center gap-4">
         <span>Current: <strong class="text-foreground">{{ getCurrentPhase()?.label }}</strong></span>
         <span v-if="daysInPhase !== null" data-testid="phase-nav-days">
-          {{ daysInPhase }} {{ daysInPhase === 1 ? 'day' : 'days' }} in phase
+          {{ plural(daysInPhase, 'day') }} in phase
         </span>
       </div>
       <div class="flex items-center gap-2">
@@ -76,6 +76,7 @@
 </template>
 
 <script setup lang="ts">
+import { plural } from '~/lib/plural'
 import { formatDate as formatAppDate } from '@/lib/dates'
 import { computed } from 'vue'
 import { Icon } from '#components'

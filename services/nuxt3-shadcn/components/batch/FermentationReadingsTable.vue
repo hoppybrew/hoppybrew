@@ -219,6 +219,7 @@
 </template>
 
 <script setup lang="ts">
+import { fromServer } from '@/lib/translateServer'
 import { formatDateTime as formatAppDateTime } from '@/lib/dates'
 import { computed, ref, watch } from 'vue'
 import { Button } from '@/components/ui/button'
@@ -436,7 +437,7 @@ function saved<T>(request: Promise<T>): Promise<T> {
   return request.catch(
     onRefused((error): never => {
       const detail = (error.body as { detail?: unknown } | null)?.detail
-      throw new Error(typeof detail === 'string' ? detail : tx('The change was not saved'))
+      throw new Error(typeof detail === 'string' ? fromServer(detail) : tx('The change was not saved'))
     })
   )
 }

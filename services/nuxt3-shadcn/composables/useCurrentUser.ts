@@ -107,7 +107,7 @@ export const ROLE_OPTIONS: {
 ]
 
 export const roleLabel = (role?: string | null): string =>
-  ROLE_OPTIONS.find((option) => option.value === role)?.label || 'Unknown'
+  ROLE_OPTIONS.find((option) => option.value === role)?.label || tx('Unknown')
 
 /**
  * What the last `/auth/me` said about the session (#614).

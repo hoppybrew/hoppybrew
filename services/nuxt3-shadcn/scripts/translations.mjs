@@ -15,7 +15,12 @@ import { createJiti } from 'jiti'
 import { babelParse, parse } from 'vue/compiler-sfc'
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..')
-const { translateTree } = await createJiti(import.meta.url).import('../i18n/templates.ts')
+const jiti = createJiti(import.meta.url, { alias: { '@': root } })
+const { translateTree } = await jiti.import('../i18n/templates.ts')
+const { FINDER_FIELDS, FLAVOUR_FIELDS, textsOf } = await jiti.import('../lib/translateContent.ts')
+const { FLAVOUR_SOURCES } = await jiti.import('../lib/flavours/data.ts')
+const { SERVER_TEXTS } = await jiti.import('../lib/translateServer.ts')
+const { FINDER_CONTENT } = await jiti.import('../lib/flavours/finder.ts')
 
 const SOURCES = ['app.vue', 'error.vue', 'components', 'composables', 'layouts', 'lib', 'pages', 'plugins', 'utils']
 
@@ -33,6 +38,7 @@ const filesIn = (path) => {
  */
 const BY_VALUE = `
 beer|cider|Fermenting|Archived|Packaging
+fermentable|hop|yeast|misc|equipment|consumable|other|inventory
 All Grain|Partial Mash|Extract|Infusion|Temperature|Decoction
 Grain|Sugar|Dry Extract|Adjunct|Juice|Pellet|Leaf|Plug|Cryo|Dry|Liquid|Slant|Culture
 Ale|Lager|Wheat|Wine|Champagne|Bittering|Aroma|Both
@@ -75,9 +81,26 @@ const fromScript = (source, found) => {
   visit(babelParse(source, { sourceType: 'module', plugins: ['typescript'] }).program.body)
 }
 
+/**
+ * What a language may add to the flavour wheel: a short name for a narrow
+ * segment, and more words to find a flavour by, with commas. Never missing.
+ */
+export const OPTIONAL = new Set(
+  FLAVOUR_SOURCES.flatMap((source) => [
+    `${source.name}##short`,
+    ...source.groups.flatMap((group) => [
+      `${group.name}##short`,
+      ...group.flavours.flatMap((flavour) => [`${flavour.name}##short`, `${flavour.key}##synonyms`]),
+    ]),
+  ])
+)
+
 /** Every text of the app, with the files that show it. */
 export const collectTexts = () => {
   const texts = new Map(BY_VALUE.map((word) => [word, new Set()]))
+  for (const text of textsOf(FLAVOUR_SOURCES, FLAVOUR_FIELDS)) texts.set(text, new Set(['lib/flavours/data.ts']))
+  for (const text of textsOf(FINDER_CONTENT, FINDER_FIELDS)) texts.set(text, new Set(['lib/flavours/finder.ts']))
+  for (const text of SERVER_TEXTS) texts.set(text, new Set(['lib/translateServer.ts']))
   for (const file of SOURCES.flatMap((source) => filesIn(join(root, source)))) {
     const found = (text) => texts.set(text, (texts.get(text) ?? new Set()).add(relative(root, file)))
     const source = readFileSync(file, 'utf8')

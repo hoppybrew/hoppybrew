@@ -75,7 +75,7 @@ export const ORDER_ITEM_STATUS_CONFIG = {
 }
 
 // "all 2 items", "the 1 item" (#600: "all 1 items").
-export const orderAllOf = (count: number, noun: string) => `${count === 1 ? 'the' : 'all'} ${plural(count, noun)}`
+export const orderAllOf = (count: number, noun: string) => tx(count === 1 ? 'the {0}' : 'all {0}', [plural(count, noun)])
 
 /** The Mark Order as Shipped dialog's description. */
 export function orderShipDialogText(count: number) {
