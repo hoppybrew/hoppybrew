@@ -205,6 +205,10 @@ onMounted(async () => {
                 <Icon name="lucide:gantt-chart" class="w-4 h-4 mr-2" />
                 Timeline
             </Button>
+            <Button variant="outline" @click="navigateTo('/batches/record')">
+                <Icon name="lucide:printer" class="w-4 h-4 mr-2" />
+                Yearly record
+            </Button>
             <Button @click="navigateTo('/batches/newBatch')">
                 <Icon name="lucide:plus" class="w-4 h-4 mr-2" />
                 New Batch

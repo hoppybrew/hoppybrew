@@ -6251,5 +6251,18 @@
   "Go back": "Späť",
   "Tap to zoom in": "Ťukni a priblíž",
   "Water ion radar chart": "Radarový graf iónov vo vode",
-  "Finish##drink": "Záver"
+  "Finish##drink": "Záver",
+  "Yearly record": "Ročný záznam",
+  "What you brewed in a year, in litres, to print and keep. Some countries ask home brewers for a list like this. Your customs office can tell you what yours has to show.": "Čo sa u teba za rok uvarilo, v litroch, na vytlačenie a odloženie. Niektoré krajiny chcú od domácich pivovarníkov takýto zoznam. Čo v ňom má byť u teba, ti povedia na colnom úrade.",
+  "Year": "Rok",
+  "Print": "Tlačiť",
+  "Nothing was brewed in {0}.": "V roku {0} sa nič neuvarilo.",
+  "Brewed at home in {0}": "Uvarené doma v roku {0}",
+  "Total, {0}": "Spolu, {0}",
+  "* Planned size, not measured.": "* Plánovaný objem, nie nameraný.",
+  "Fill in the volume in the fermenter or the packaged volume on the batch, and it is used here.": "Doplň pri várke objem v kvasnej nádobe alebo objem po stočení a použije sa tu.",
+  "Signature": "Podpis",
+  "Name##person": "Meno",
+  "No.##number": "Č.",
+  "Brewed on##date": "Dátum varenia"
 }
