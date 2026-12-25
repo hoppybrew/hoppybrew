@@ -77,6 +77,8 @@ The screenshots show the built-in demo data (see [Try it with demo data](#try-it
 - **Calculators**: ABV, IBU, colour, strike water, priming sugar, yeast
   pitching, dilution, water adjustment, hop schedule and hop decay.
 - **Calendar and timeline** of your batches.
+- **Backup and restore**: everything in one file, and back again on the same or
+  another computer. See [Backup and restore](docs/backup.md).
 - **Users and roles**: admin, brewer and viewer accounts, so others in the
   house can look without changing anything.
 - **Light and dark mode**, and a layout that works on a phone.
@@ -376,10 +378,12 @@ description and its default. Most people only need these:
 | `HOPPYBREW_SHARED_RECIPES_URL` | Where [Shared Recipes](#shared-recipes) and the [list of shops](docs/shop-list.md) come from. Set it to nothing to switch both off. |
 | `HOPPYBREW_AI_KEY`, `HOPPYBREW_AI_KEY_FOR` | The [AI chat](#ai-chat)'s key and the provider or address it is for, instead of saving it in the app. |
 | `MAX_JOURNAL_STORAGE_PER_USER` | Room for each person's [Tasting Journal](#tasting-journal) photos, in bytes. 1 GB by default. |
+| `MAX_BACKUP_SIZE` | The largest backup that can be restored in Settings, in bytes. 5 GB by default. |
 | `LOG_LEVEL` | `INFO` by default; `DEBUG` when you are chasing a problem. |
 
 Uploaded pictures and attachments are kept in the `uploads` volume, and the
-database in the `postgres_data` volume. Back up both.
+database in the `postgres_data` volume. **Settings → Backup** puts both in one file:
+see [Backup and restore](docs/backup.md).
 
 ## Upgrading
 

@@ -14,6 +14,7 @@ from api.endpoints.reauth import REAUTH_PATH
 from api.endpoints import csp_report
 from fastapi.middleware.cors import CORSMiddleware
 from logger_config import get_logger
+from modules.backup.guard import RestoreGate
 from config import settings
 from rate_limit import limiter
 from auth import CSRF_DETAIL, csrf_satisfied, request_token
@@ -240,6 +241,11 @@ async def lifespan(app: FastAPI):
     action = ensure_schema(engine)
     logger.info("Database schema ready (%s)", action)
 
+    # A restore the server stopped in: finished, or taken back (docs/backup.md).
+    from modules.backup.restore import recover
+
+    recover(engine)
+
     from database import SessionLocal
     from modules.admin_account import ensure_admin_account
     from modules.seed_catalog import ensure_default_source_water
@@ -432,6 +438,10 @@ async def enforce_authentication(request: Request, call_next):
 # by default, more for the bulk imports and a recipe carrying a photo.
 # Registered before CORS so a 413 carries CORS headers.
 app.add_middleware(UploadBodyLimitMiddleware)
+
+
+# While a backup is restored the API answers 503 (modules/backup/guard.py).
+app.add_middleware(RestoreGate)
 
 
 # Rate limiting (slowapi). The limiter applies the global default limit to every

@@ -40,7 +40,8 @@ a recipe with over a hundred ingredients. Some routes take more
   ``MAX_BULK_IMPORT_JSON_SIZE`` (default 10 MB; all of BJCP 2021 is 332 KB);
 * a recipe PUT/PATCH, because the recipe page sends a photo as a ``data:``
   URL in ``image_url``: room for a base64 photo as large as an attachment,
-  plus the JSON cap.
+  plus the JSON cap;
+* a piece of a backup being restored, ``BACKUP_PIECE``.
 
 ``GET /api/upload-limits`` (``limits_for_clients``) tells the frontend the
 same numbers, so it can refuse an oversized file before sending it.
@@ -85,6 +86,11 @@ CHUNK_SIZE = 64 * 1024
 #: Room in a multipart body for what is not the file: the boundaries, the part
 #: headers and short form fields such as ``category`` and ``description``.
 FORM_OVERHEAD = 1024 * 1024
+
+
+#: The largest piece of a backup in one request (api/endpoints/backup.py). The
+#: page sends 4 MB, which is under what common proxies let through.
+BACKUP_PIECE = 8 * 1024 * 1024
 
 
 def xml_limit() -> int:
@@ -149,6 +155,11 @@ _JSON_BODY_OVERRIDES = (
         frozenset({"PUT", "PATCH"}),
         re.compile(r"/api/recipes/\d+/?"),
         recipe_write_json_limit,
+    ),
+    (
+        frozenset({"PUT"}),
+        re.compile(r"/api/backup/uploads/[0-9a-f]{32}/?"),
+        lambda: BACKUP_PIECE,
     ),
 )
 

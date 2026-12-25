@@ -28,6 +28,10 @@ read the application log in the app, or with
 
 ## Backups
 
+**Settings → Backup** downloads everything as one file and restores it: see
+[Backup and restore](../docs/backup.md). For backups that run by themselves, use
+the commands below.
+
 The data is in two volumes: `postgres_data` (the database) and `uploads`
 (pictures and attachments). Back up both.
 
