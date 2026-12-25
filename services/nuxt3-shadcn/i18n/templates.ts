@@ -35,7 +35,7 @@ export const TEXT_ATTRIBUTE =
 const SKIPPED_TAGS = new Set(['script', 'style', 'code', 'pre', 'svg', 'kbd'])
 
 /** Two letters in a row: "min" is a text, "%" and "x" are not. */
-const hasWords = (text: string) => /\p{L}{2,}/u.test(text)
+const hasWords = (text: string) => /\p{L}{2,}|\be\.g\./u.test(text)
 
 /** What looks like a key or a CSS class rather than something to read. */
 const isWordy = (text: string) =>
