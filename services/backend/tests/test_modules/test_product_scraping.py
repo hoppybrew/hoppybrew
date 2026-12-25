@@ -1,5 +1,6 @@
 """Unit tests for the HTML product-scraping service (issue #4)."""
 
+import time
 from decimal import Decimal
 
 from bs4 import BeautifulSoup
@@ -78,3 +79,10 @@ def test_extract_best_image_picks_highest_scoring():
     )
     best = extract_best_image(soup, "https://shop.example")
     assert best == "https://shop.example/wp-content/uploads/product.jpg"
+
+
+def test_a_very_long_number_is_read_quickly():
+    """A shop's page can hold anything; 40,000 digits once took a minute."""
+    started = time.perf_counter()
+    assert infer_package_from_text("1" * 40_000) == (None, None, None)
+    assert time.perf_counter() - started < 2
