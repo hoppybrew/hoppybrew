@@ -484,9 +484,10 @@ def test_a_restore_takes_few_locks_at_a_time(engine, uploads, tmp_path, monkeypa
         def counted(*args, **kwargs):
             result = real(*args, **kwargs)
             with engine.connect() as other:
-                seen.append(other.execute(text("SELECT count(*) FROM pg_locks l"
-                    " JOIN pg_stat_activity a USING (pid)"
-                    " WHERE a.datname = current_database()")).scalar_one())
+                seen.append(other.execute(text(
+                    "SELECT count(*) FROM pg_locks l JOIN pg_stat_activity a USING (pid)"
+                    " WHERE a.datname = current_database()"
+                )).scalar_one())
             return result
         return counted
 

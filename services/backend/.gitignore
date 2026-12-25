@@ -38,7 +38,7 @@ Thumbs.db
 uploads/
 
 # Backup files
-backup/
+/backup/
 *.bak
 
 # Test coverage
