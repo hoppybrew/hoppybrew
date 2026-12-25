@@ -33,6 +33,8 @@ Nothing is backed up by itself. For a backup every night, see the
 passwords are the ones from the backup too. If your account is not an
 administrator in it, the window says so beforehand, with the name to sign in with.
 
+- **Only restore a file you trust.** Whoever made it decides who can sign in
+  afterwards.
 - **The keys** you have now stay, where they still belong to the same service.
   On a new install you enter them again.
 - **The pictures of shop products** you have now stay when the backup has none.

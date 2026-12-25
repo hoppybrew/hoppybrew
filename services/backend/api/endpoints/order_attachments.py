@@ -24,6 +24,7 @@ from Database.Schemas.stock_ledger import OrderRename
 from modules import order_rename_service
 from modules.order_rename_service import attachment_folder
 from modules.stock_ledger_service import StockLedgerError
+from utils.stored_files import stored_path
 from utils.upload_limits import attachment_limit, save_upload_capped
 from api.endpoints.recipe_attachments import remove_stored_file
 
@@ -205,8 +206,8 @@ def download_order_attachment(
     if not attachment:
         raise HTTPException(status_code=404, detail="Attachment not found")
 
-    file_path = UPLOAD_DIR / attachment.file_path
-    if not file_path.exists():
+    file_path = stored_path(UPLOAD_DIR, attachment.file_path, "orders")
+    if file_path is None or not file_path.is_file():
         raise HTTPException(status_code=404, detail="File not found on disk")
 
     return FileResponse(
@@ -240,7 +241,7 @@ def delete_order_attachment(
     # Delete the row first, and the file only once that has committed (as the
     # recipe-attachment delete does): a failed commit then leaves both, rather
     # than a row whose file is gone (#568).
-    stored_path = attachment.file_path
+    relative_path = attachment.file_path
     db.delete(attachment)
     db.commit()
-    remove_stored_file(stored_path, upload_dir=UPLOAD_DIR)
+    remove_stored_file(relative_path, upload_dir=UPLOAD_DIR)

@@ -18,6 +18,7 @@ from database import get_db
 from logger_config import get_logger
 import Database.Models as models
 import Database.Schemas as schemas
+from utils.stored_files import stored_path
 from utils.upload_limits import attachment_limit, save_upload_capped
 from modules.recipe_service import BrewedRecipeReadOnly, ensure_not_brewed
 
@@ -257,9 +258,9 @@ def download_attachment(
     if not attachment:
         raise HTTPException(status_code=404, detail="Attachment not found")
 
-    file_path = UPLOAD_DIR / attachment.file_path
+    file_path = stored_path(UPLOAD_DIR, attachment.file_path, "recipes")
 
-    if not file_path.exists():
+    if file_path is None or not file_path.is_file():
         raise HTTPException(status_code=404, detail="File not found on disk")
 
     # Serve every attachment as an opaque binary download. Forcing
@@ -340,10 +341,10 @@ def delete_attachment(
     # Delete the database record first, and the file only once that has
     # committed: a failed commit then leaves both, rather than a row whose
     # file is gone.
-    stored_path = attachment.file_path
+    relative_path = attachment.file_path
     db.delete(attachment)
     db.commit()
-    remove_stored_file(stored_path)
+    remove_stored_file(relative_path)
 
 
 def remove_stored_file(
@@ -364,7 +365,11 @@ def remove_stored_file(
     """
     if not relative_path:
         return
-    file_path = (upload_dir if upload_dir is not None else UPLOAD_DIR) / relative_path
+    root = upload_dir if upload_dir is not None else UPLOAD_DIR
+    file_path = stored_path(root, relative_path, "orders", "recipes")
+    if file_path is None:
+        logger.warning("Not removing an attachment outside its folder: %r", relative_path)
+        return
     try:
         file_path.unlink(missing_ok=True)
     except OSError:
