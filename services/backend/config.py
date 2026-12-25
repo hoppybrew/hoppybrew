@@ -245,6 +245,11 @@ class Settings:
         self.MAX_BREWFATHER_UPLOAD_SIZE: int = int(
             os.getenv("MAX_BREWFATHER_UPLOAD_SIZE", str(20 * 1024 * 1024))
         )  # 20 MB
+        # MAX_BACKUP_SIZE: a backup restored from Settings. It is sent in
+        # small pieces, so the size limit of a proxy does not apply to it.
+        self.MAX_BACKUP_SIZE: int = int(
+            os.getenv("MAX_BACKUP_SIZE", str(5 * 1024 * 1024 * 1024))
+        )  # 5 GB
         # MAX_SUPPLIER_IMPORT_SIZE / MAX_SUPPLIER_IMPORT_ROWS: the supplier
         # product CSV and JSON imports. A scraped supplier catalogue is ~300
         # rows and ~90 KB, so 5 MB and 10,000 products are far past any real

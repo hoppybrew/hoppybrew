@@ -88,7 +88,8 @@ const linkClass =
           target="_blank"
           rel="noopener noreferrer"
           :class="linkClass"
-        >demo data</a>.
+        >demo data</a>. Moving from another computer?
+        <NuxtLink to="/settings#backup" :class="linkClass">Restore a backup</NuxtLink>.
       </p>
     </CardContent>
   </Card>

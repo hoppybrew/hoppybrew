@@ -31,6 +31,7 @@ from Database.Models.order_attachments import OrderAttachment
 from Database.Models.stock_ledger import WantedItem
 from Database.Schemas.stock_ledger import safe_order_reference
 from modules.stock_ledger_service import StockLedgerError
+from utils.stored_files import stored_path
 
 logger = logging.getLogger(__name__)
 
@@ -62,9 +63,8 @@ def attachment_folder(order_reference: str) -> str:
 
 
 def _inside(upload_dir: Path, relative_path: str) -> Path:
-    root = upload_dir.resolve()
-    path = (upload_dir / relative_path).resolve()
-    if root != path and root not in path.parents:
+    path = stored_path(upload_dir, relative_path, "orders")
+    if path is None:
         raise AttachmentPathOutside()
     return path
 

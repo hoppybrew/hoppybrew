@@ -98,6 +98,10 @@ default. The ones most people need:
 
 ## Backups
 
+**Settings → Backup** downloads everything as one file and restores it: see
+[Backup and restore](../docs/backup.md). For backups that run by themselves, use
+the commands below.
+
 Two volumes hold your data: `postgres_data` (the database) and `uploads`
 (pictures and attachments). Back up both. A database dump:
 

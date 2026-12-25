@@ -142,8 +142,9 @@ ANY_ACTIVE_USER = {
 # An admin for every method: the application log, which any signed-in user
 # could read until it moved here (see tests/test_endpoints/test_logs.py).
 # And the video library's API key, channels and "Sync now" (#560), and the AI
-# chat's provider, key and limit.
-ADMIN_ONLY = {"logs", "video_library_admin", "ai_admin"}
+# chat's provider, key and limit. And backup and restore: the file holds
+# everybody's data, and a restore replaces the accounts.
+ADMIN_ONLY = {"backup", "logs", "video_library_admin", "ai_admin"}
 
 # No router guard: public probes, or each endpoint checks for itself (users).
 NO_ROUTER_GUARD = {"health", "users", "device_ingest", "reauth"}

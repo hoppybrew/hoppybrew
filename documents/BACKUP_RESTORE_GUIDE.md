@@ -4,6 +4,10 @@
 
 This guide covers backup and restore procedures for HoppyBrew, ensuring your brewing data is safe and recoverable. HoppyBrew uses PostgreSQL for production data storage, making backup procedures straightforward.
 
+**The easy way is in the app:** **Settings → Backup** downloads everything as one
+file and restores it. See [Backup and restore](../docs/backup.md). This guide is for
+backups made on the server, such as one every night.
+
 ## What to Backup
 
 ### Critical Data
