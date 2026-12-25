@@ -46,6 +46,9 @@ and do not link to issues here.
 - Slovak and Czech: a missing space after some links.
 - A product you unlink counts as unlinked everywhere, and **Match All** leaves a product
   alone that you linked yourself (#150).
+- **Undo a restore** is no longer refused for disk space it does not need (#156).
+- AI chat with a local or other provider: tool calls no longer run into each other when the
+  server sends several at once without numbering them (#155).
 - For programs that use the API: `/recipes/hops`, `/recipes/miscs`, `/recipes/yeasts` and
   `/recipes/fermentables` answer again (#151), and a negative page size or offset in the
   stock lists is refused (#148).

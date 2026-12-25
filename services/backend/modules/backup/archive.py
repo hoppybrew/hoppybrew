@@ -215,8 +215,12 @@ def _admins(archive: zipfile.ZipFile) -> List[str]:
         ]
 
 
-def read(path: Path) -> Contents:
-    """Check a whole file, every byte of it, without changing anything."""
+def read(path: Path, *, unpacked_here: bool = True) -> Contents:
+    """Check a whole file, every byte of it, without changing anything.
+
+    ``unpacked_here=False`` is for the copy an undo reads: its rows go straight
+    to the database, so it needs no room for them on this disk (#156).
+    """
     try:
         with zipfile.ZipFile(path) as archive:
             manifest = _manifest(archive)
@@ -232,7 +236,7 @@ def read(path: Path) -> Contents:
                     raise BackupError(messages.DAMAGED)
                 found.files.append((name, _place(name)))
             unpacked = sum(info.file_size for info in archive.infolist())
-            if unpacked > shutil.disk_usage(path.parent).free:
+            if unpacked_here and unpacked > shutil.disk_usage(path.parent).free:
                 raise BackupError(messages.NO_SPACE, 507)
             # Reads everything and compares the checksums.
             if archive.testzip() is not None:

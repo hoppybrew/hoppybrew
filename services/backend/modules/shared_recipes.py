@@ -347,7 +347,8 @@ def _read(url: str, limit: int, parse: Callable[[bytes], Any]) -> _Read:
     if _is_fresh(copy):
         return _Read(copy.value, copy.fetched_at, True)
     if not copy.lock.acquire(blocking=copy.fetched_at is None):
-        return _Read(copy.value, copy.fetched_at, True)
+        # Being asked again is no sign of trouble, but the last answer may be (#157).
+        return _Read(copy.value, copy.fetched_at, not copy.failed)
     try:
         if _is_fresh(copy):
             return _Read(copy.value, copy.fetched_at, True)
