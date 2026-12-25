@@ -31,8 +31,10 @@ def infer_package_from_text(
     if not text:
         return None, None, None
 
+    # Only from the start of a number: from every digit of a very long one, it
+    # took a minute to find nothing.
     m = re.search(
-        r"(\d+(?:[.,]\d+)?)\s*(kg|g|ml|l|oz|lb|pcs|pc|piece|pkg|pack)\b",
+        r"(?<!\d)(\d+(?:[.,]\d+)?)\s*(kg|g|ml|l|oz|lb|pcs|pc|piece|pkg|pack)\b",
         text,
         re.IGNORECASE,
     )
