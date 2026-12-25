@@ -46,7 +46,10 @@ _SAYS_MALT = re.compile(r"mal[tz]|slad|malat|mout")
 _ROMAN = {"ii": "2", "iii": "3"}
 _NUMBERED = {"caramunch", "caramunich", "munich", "munch", "munchner", "carafa"}
 # Malt extract carries the name of the malt it was made from.
-_EXTRACT = re.compile(r"spray ?malt|malt ?extract|extract malt|mal[tz]extra[ck]t|sladovy vyta[zs]ok|sladovy vytazek|malatakivonat|moutextract")
+_EXTRACT = re.compile(
+    r"spray ?malt|malt ?extract|extract malt|mal[tz]extra[ck]t"
+    r"|sladovy vyta[zs]ok|sladovy vytazek|malatakivonat|moutextract"
+)
 _DRY = re.compile(r"spray|dry|dried|trocken|droog|susen|szaraz|porit")
 _NOT_PLAIN = re.compile(
     r"\b(hopped|wheat|weizen|hefeweizen|oat|munich|vienna|amber|dark|dunkel|black|rauch|maris|maibock|octoberbeer|"
