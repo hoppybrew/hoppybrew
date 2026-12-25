@@ -6,6 +6,10 @@ be added bit by bit. Everybody picks their own in **Settings → Language**.
 
 ## Improve a language
 
+**Found a word that sounds wrong?** Open an
+[issue](https://github.com/hoppybrew/hoppybrew/issues/new/choose) with the text as it is
+now and as it should be. You need nothing else from this page.
+
 The translations are in one file for each language, such as
 [`services/nuxt3-shadcn/public/locales/sk.json`](../services/nuxt3-shadcn/public/locales/sk.json):
 the English text on the left, the translation on the right.
@@ -39,6 +43,8 @@ language is, and `node scripts/translations.mjs sk components/batch` lists what
 one part of the app still lacks.
 
 ## Add a language
+
+Open an issue first. You can attach a filled-in `<code>.json` there; the project adds it.
 
 1. Add it to `LANGUAGES` in `lib/translate.ts`.
 2. Create `public/locales/<code>.json` with `{}` and start filling it.

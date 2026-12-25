@@ -70,7 +70,7 @@ A token lasts `ACCESS_TOKEN_EXPIRE_MINUTES` (7 days by default), so the token
 in Home Assistant has to be renewed when it expires. See
 [HOMEASSISTANT_INTEGRATION.md](../documents/features/HOMEASSISTANT_INTEGRATION.md).
 
-## Contributor: first day
+## Working on the code: first day
 
 1. Read [CONTRIBUTING.md](../CONTRIBUTING.md) and the
    [Development Guide](Development-Guide.md).
@@ -85,8 +85,8 @@ in Home Assistant has to be renewed when it expires. See
    password from `docker compose logs app`.
 3. For hot reload, run the API and the Nuxt dev server as two processes; see
    [DEVELOPMENT_GUIDE.md](../DEVELOPMENT_GUIDE.md#how-the-app-is-served).
-4. Before opening a pull request, run `make backend-test` and, in
-   `services/nuxt3-shadcn`, `yarn lint` and `yarn test:unit`.
+4. After a change, run `make backend-test` and, in `services/nuxt3-shadcn`,
+   `yarn lint` and `yarn test:unit`.
 
 ## Troubleshooting
 

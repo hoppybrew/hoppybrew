@@ -1,37 +1,41 @@
 # Contributing to HoppyBrew
 
-Thank you for your interest in contributing to HoppyBrew! This document provides guidelines and best practices for contributing to this project.
+Thank you for wanting to help. **HoppyBrew is open source, but it does not take
+code from outside.** It has one maintainer, and people run it at home with their
+own data, so the project writes and checks the code itself. Pull requests are open
+to the project only. It says nothing about you or your code.
+
+What helps most needs no code at all.
+
+## How you can help
+
+- **Something is wrong:** [open an issue](https://github.com/hoppybrew/hoppybrew/issues/new/choose).
+  What you did, what you expected and what happened is worth more than a fix.
+- **You know how to fix it:** say so in the issue, in your own words: where it goes
+  wrong and what you would do. We write the change, and thank you in it.
+- **An idea:** open an issue, or start a
+  [discussion](https://github.com/hoppybrew/hoppybrew/discussions).
+- **A better translation:** open an issue with the text as it is now and as it should
+  be. You can send many at once. See [Translating HoppyBrew](docs/translating.md).
+- **A recipe:** press **Share** in the app, or see the
+  [recipe collection](https://github.com/hoppybrew/recipes).
+- **A security problem** never goes in an issue: see [SECURITY.md](SECURITY.md).
+
+## Your own version
+
+HoppyBrew is free software under the [AGPL-3.0](LICENSE). You may copy it, change it
+and run your own version. If others use your version, over a network too, the licence
+asks you to offer them its source.
+
+The rest of this page is for working on the code.
 
 ## Table of Contents
-- [Getting Started](#getting-started)
 - [Development Setup](#development-setup)
 - [Coding Standards](#coding-standards)
 - [Testing](#testing)
-- [Pull Request Process](#pull-request-process)
+- [Changes](#changes)
+- [Versioning & Releases](#versioning--releases)
 - [AI Agent Collaboration](#ai-agent-collaboration)
-
-## Getting Started
-
-**Start with an issue.** Pick an [open issue](https://github.com/hoppybrew/hoppybrew/issues)
-or open a new one, and wait for a reply before you write code. HoppyBrew has
-one maintainer who reads every line before it is merged, so a pull request
-that nobody asked for may be closed, however good it is.
-
-- Small fixes to typos and translations are welcome without an issue.
-- For a speed-up, show what is slow: a measurement before and after, with a
-  realistic amount of data.
-- Security problems do not go in an issue: see [SECURITY.md](SECURITY.md).
-
-Then:
-
-1. Fork the repository
-2. Clone your fork: `git clone https://github.com/YOUR_USERNAME/HoppyBrew.git`
-3. Create a new branch: `git checkout -b feature/your-feature-name`
-4. Make your changes
-5. Test your changes thoroughly
-6. Commit your changes with descriptive messages
-7. Push to your fork: `git push origin feature/your-feature-name`
-8. Create a Pull Request
 
 ## Development Setup
 
@@ -116,29 +120,12 @@ def test_feature_name(client, db_session):
 - Integration tests for complex workflows
 - E2E tests for critical user journeys
 
-## Pull Request Process
+## Changes
 
-1. **Before Submitting**
-   - Ensure all tests pass: `pytest -v`
-   - Run code formatters (Black for Python)
-   - Update documentation if needed
-   - Add/update tests for your changes
-
-2. **PR Description**
-   - Clearly describe what your PR does
-   - Reference any related issues (#issue-number)
-   - Include screenshots for UI changes
-   - List any breaking changes
-
-3. **Code Review**
-   - Address all review comments
-   - Keep the PR focused on a single feature/fix
-   - Rebase on main if needed to resolve conflicts
-
-4. **Merging**
-   - PRs require at least one approval
-   - All CI/CD checks must pass
-   - Squash commits when merging to keep history clean
+1. Start from an issue, and keep a pull request to one feature or fix.
+2. Add or change tests, and the documentation with them.
+3. Say what the change does, link the issue, and show screenshots of a changed page.
+4. All checks have to pass. Changes are squashed when they are merged.
 
 ## Versioning & Releases
 
@@ -170,7 +157,7 @@ This project supports multi-agent AI collaboration. If you're an AI agent:
 1. Review [`AGENTS.md`](AGENTS.md) for collaboration guidelines
 2. Check [`ROADMAP.md`](ROADMAP.md) for project direction
 3. Look at the open [GitHub issues](https://github.com/hoppybrew/hoppybrew/issues) for actionable tasks
-4. Follow the same coding standards as human contributors
+4. Follow the coding standards above
 5. Include detailed commit messages explaining your changes
 6. Run all tests before committing
 7. Document any assumptions or limitations in your implementation
@@ -179,8 +166,7 @@ This project supports multi-agent AI collaboration. If you're an AI agent:
 
 [Open an issue](https://github.com/hoppybrew/hoppybrew/issues/new/choose) and
 pick the form that fits: something is wrong, an idea, or the documentation. The
-form asks for what is needed. Before you start on a larger change, say so in an
-issue first, so that nobody does the same work twice.
+form asks for what is needed.
 
 Issues are public. A security problem somebody could use goes
 [here instead](SECURITY.md).
