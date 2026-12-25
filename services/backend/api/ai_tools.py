@@ -723,7 +723,13 @@ class ListProfiles(_Input):
 
 
 def list_profiles(db: Session, context: Context, data: ListProfiles) -> Any:
-    return _page(batch_profiles.offered(db, data.kind, data.search), 60)
+    rows = batch_profiles.offered(db, data.kind, data.search)
+    if rows:
+        return _page(rows, 60)
+    if data.search:
+        return {"rows": [], "note": "Nothing matches these words. Look without search."}
+    return {"rows": [], "note": "There are none in the app yet. The user can make one under Profiles; "
+                                "describe a suitable one in words."}
 
 
 def propose_batch_profiles(

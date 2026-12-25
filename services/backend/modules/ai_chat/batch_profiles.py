@@ -28,6 +28,10 @@ BEFORE_BREWED = ("planning", "brewing")
 WHILE_FERMENTING = BEFORE_BREWED + ("fermenting",)
 
 
+#: An empty profile; not offered.
+NO_STEPS = "no steps"
+
+
 class Refused(ValueError):
     """What the AI sent cannot be suggested. It is told why."""
 
@@ -44,7 +48,7 @@ def _mash_text(row: Any) -> str:
     steps = sorted(row.steps, key=lambda s: s.id)
     return "; ".join(
         f"{s.name or 'Step'}: {_number(s.step_temp)} °C, {_number(s.step_time)} min" for s in steps
-    ) or "no steps"
+    ) or NO_STEPS
 
 
 _IONS = (("Ca", "calcium"), ("Mg", "magnesium"), ("Na", "sodium"), ("Cl", "chloride"),
@@ -66,7 +70,7 @@ def _fermentation_text(row: Any) -> str:
         if step.pressure_psi:
             text += f", {_number(step.pressure_psi)} psi"
         texts.append(text)
-    return "; ".join(texts) or "no steps"
+    return "; ".join(texts) or NO_STEPS
 
 
 @dataclass(frozen=True)
@@ -102,6 +106,8 @@ def offered(db: Session, key: str, search: Optional[str] = None) -> List[Dict[st
     found: Dict[str, Any] = {}
     for row in query.order_by(kind.model.id):
         text = kind.text(row)
+        if text == NO_STEPS:
+            continue
         if text not in found or (_is_copy(found[text].name) and not _is_copy(row.name)):
             found[text] = row
     words = (search or "").lower().split()

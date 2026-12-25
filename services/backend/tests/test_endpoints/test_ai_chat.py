@@ -763,6 +763,19 @@ def test_the_ai_suggests_the_profiles_of_a_batch_and_a_click_applies_them(on, fa
     assert f"the profiles of batch {batch}" in asked and "Single step" in asked
 
 
+def test_an_app_without_profiles_says_so(on, fake, db_session):
+    db_session.add(models.MashProfiles(name="Empty"))
+    db_session.commit()
+    fake.says(
+        compatible(calls=[("list_profiles", {"kind": "mash"}), ("list_profiles", {"kind": "mash", "search": "x"})]),
+        compatible("There are none."),
+    )
+    events_of(ask(on))
+    none, no_match = [json.loads(m["content"]) for m in fake.posts[-1]["messages"][-2:]]
+    assert none["rows"] == [] and "none in the app yet" in none["note"]
+    assert no_match["rows"] == [] and "without search" in no_match["note"]
+
+
 def test_profiles_that_changed_in_the_meantime_are_not_applied(on, fake, db_session):
     rows = _profiles(db_session)
     batch = create_batch(on, db_session, status="planning")["id"]
