@@ -22,6 +22,11 @@ itself.
   suggests and why, and **Apply to this batch** sets them. Nothing changes before
   you press it.
 
+### Fixed
+
+- **Make it mine failed with an error for many recipes**: whenever a yeast without a
+  stated attenuation was among the possible replacements, such as for US-05.
+
 ## [2.15.0] - 2026-12-25
 
 Turn a recipe into one you can buy and brew.
