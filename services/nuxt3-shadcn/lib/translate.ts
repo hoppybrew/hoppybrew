@@ -63,6 +63,33 @@ export const storedLanguage = (): LanguageCode => {
   }
 }
 
+/**
+ * Remembers the choice and loads the page again: every text on it was looked
+ * up when it was drawn. Without storage nothing can be remembered.
+ */
+export const switchLanguage = (code: LanguageCode) => {
+  try {
+    localStorage.setItem(LANGUAGE_KEY, code)
+  } catch {
+    return
+  }
+  window.location.reload()
+}
+
+/**
+ * The browser's own language, for somebody who has not chosen one yet; null
+ * when they have, or when HoppyBrew does not have theirs.
+ */
+export const suggestedLanguage = (): LanguageCode | null => {
+  try {
+    if (localStorage.getItem(LANGUAGE_KEY) !== null) return null
+  } catch {
+    return null
+  }
+  const code = navigator.language?.slice(0, 2).toLowerCase()
+  return isLanguage(code) && code !== 'en' ? code : null
+}
+
 const asNumber = (value: unknown): number | null => {
   if (typeof value === 'number') return Number.isFinite(value) ? value : null
   if (typeof value !== 'string' || !/^\d+([.,]\d+)?$/.test(value.trim())) return null

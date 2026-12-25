@@ -30,7 +30,7 @@ from database import get_db
 from Database.Models.ai_chat import AISettings
 from Database.Models.app_settings import AppSettings
 from modules import backup as messages
-from modules import install_state
+from modules import first_run, install_state
 from modules.backup import BackupError, archive, folder, guard, restore
 from modules.schema_manager import _alembic_config, ensure_schema
 
@@ -508,6 +508,9 @@ def client(engine, uploads, monkeypatch):
     app.include_router(
         api.router, prefix="/api", dependencies=[Depends(auth.require_admin_if_auth_enabled)]
     )
+    app.include_router(
+        api.uploads, prefix="/api", dependencies=[Depends(api.admin_or_welcome_page)]
+    )
     app.add_middleware(guard.RestoreGate)
 
     def session():
@@ -598,6 +601,36 @@ def test_somebody_who_is_not_in_the_backup_is_told_who_is(client, engine, tmp_pa
     assert found["admins"] == ["boris"] and not found["you_stay"]
     assert client.post(f"{url}/restore").json() == {"you_stay": False}
     assert client.get("/api/backup").status_code == 401
+
+
+def test_the_welcome_page_restores_without_an_account(client, engine, tmp_path, uploads, monkeypatch):
+    backup = make(engine, tmp_path, uploads)
+    monkeypatch.setattr(settings, "SETUP_PAGE", True)
+    first_run.begin()
+    visitor = {"Authorization": f"Bearer {auth.create_access_token(first_run.RESTORE_PASS)}"}
+    # Not while there is an account.
+    refused = client.post("/api/backup/uploads", json={"size": 10}, headers=visitor)
+    assert refused.status_code == 401
+
+    with Session(engine) as db:
+        for table in reversed(models.Users.metadata.sorted_tables):
+            db.execute(table.delete())
+        db.commit()
+    client.headers.update(visitor)
+    url = send(client, backup.read_bytes())
+    found = client.get(url).json()
+    assert found["admins"] == ["anna"] and not found["you_stay"]
+    # Only this: the rest of the card is an administrator's.
+    assert client.get("/api/backup").status_code == 401
+    assert client.post("/api/backup", json={}).status_code == 401
+
+    answer = client.post(f"{url}/restore")
+    assert answer.json() == {"you_stay": False}
+    assert "Max-Age=0" in answer.headers["set-cookie"]
+    assert len(recipe_names(engine)) == 1
+    # Undoing it would leave an install without an account.
+    assert folder.read_state("previous") is None
+    assert client.post("/api/backup/uploads", json={"size": 10}).status_code == 401
 
 
 def test_limits_and_wrong_names(client, monkeypatch):

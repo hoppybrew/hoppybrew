@@ -56,12 +56,14 @@ from Database.Models.users import Users, UserRole
 from Database.Schemas.auth import MIN_PASSWORD_LENGTH
 from auth import get_password_hash
 from config import is_placeholder
+from modules import first_run
 
 # The states ``ensure_admin_account`` can report. Only ADMIN_MISSING is a
 # problem; it is the one that reaches /health.
 ADMIN_SEEDED = "seeded"
 ADMIN_GENERATED = "generated"
 ADMIN_RESET = "reset"
+ADMIN_WELCOME = "welcome"
 ADMIN_PRESENT = "present"
 ADMIN_MISSING = "missing"
 ADMIN_NOT_REQUIRED = "not_required"
@@ -260,8 +262,8 @@ def seed_or_reset_admin(db, settings, logger=None):
 def ensure_admin_account(db, settings, auth_enforced: bool, logger=None) -> str:
     """Seed or recover the admin if asked to, then report what is in the database.
 
-    Returns one of ``ADMIN_SEEDED``, ``ADMIN_RESET``, ``ADMIN_GENERATED``,
-    ``ADMIN_PRESENT``, ``ADMIN_MISSING`` or ``ADMIN_NOT_REQUIRED``.
+    Returns one of ``ADMIN_SEEDED``, ``ADMIN_RESET``, ``ADMIN_WELCOME``,
+    ``ADMIN_GENERATED``, ``ADMIN_PRESENT``, ``ADMIN_MISSING`` or ``ADMIN_NOT_REQUIRED``.
 
     The report is read off the database *after* the seed step rather than off
     the branch that ran, which is what makes "password set, but the configured
@@ -278,6 +280,13 @@ def ensure_admin_account(db, settings, auth_enforced: bool, logger=None) -> str:
     result = seed_or_reset_admin(db, settings, logger=logger)
     if result in (ADMIN_SEEDED, ADMIN_RESET):
         return result
+
+    if auth_enforced and getattr(settings, "SETUP_PAGE", False) and not first_run.has_accounts(db):
+        # Not in the log file, which the Activity Log shows.
+        text = first_run.banner(first_run.begin())
+        if logger:
+            logger.warning("%s", text, extra={"console_only": True})
+        return ADMIN_WELCOME
 
     generated = generate_first_admin(db, settings, auth_enforced, logger=logger)
     if generated is not None:

@@ -37,6 +37,7 @@ from sqlalchemy.orm import Session
 
 import config
 import Database.Models as models
+from api.endpoints.backup import admin_or_welcome_page
 from api.router import router as api_router
 from auth import (
     SAFE_METHODS,
@@ -144,16 +145,19 @@ ANY_ACTIVE_USER = {
 # And the video library's API key, channels and "Sync now" (#560), and the AI
 # chat's provider, key and limit. And backup and restore: the file holds
 # everybody's data, and a restore replaces the accounts.
-ADMIN_ONLY = {"backup", "logs", "video_library_admin", "ai_admin"}
+# The made-up brewery comes and goes with its accounts.
+ADMIN_ONLY = {"backup", "demo", "logs", "video_library_admin", "ai_admin"}
 
 # No router guard: public probes, or each endpoint checks for itself (users).
-NO_ROUTER_GUARD = {"health", "users", "device_ingest", "reauth"}
+NO_ROUTER_GUARD = {"health", "users", "device_ingest", "reauth", "setup"}
 
 GUARDS = {
     require_writer_unless_read: "read_write",
     require_writer: "write",
     require_active_user: "read",
     require_admin_if_auth_enabled: "admin",
+    # Lets the welcome page in too, while there is no account at all.
+    admin_or_welcome_page: "admin",
 }
 
 

@@ -6,23 +6,25 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Dict, List, Optional
 
-from fastapi import APIRouter, Depends, HTTPException, Query, Request
+from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response
 from fastapi.responses import FileResponse
 from pydantic import BaseModel, Field
 from sqlalchemy import text
 from sqlalchemy.orm import Session
 from starlette.concurrency import run_in_threadpool
 
-from auth import require_admin_if_auth_enabled
+from auth import clear_session_cookie, oauth2_scheme_optional, require_admin_if_auth_enabled
 from config import settings
 from database import get_db
 from Database.Models.users import Users
 from Database.Schemas.strict_input import WriteModel
 from modules import backup as messages
-from modules import install_state
+from modules import first_run, install_state
 from modules.backup import BackupError, archive, folder, guard, restore
 
 router = APIRouter()
+#: A file from the browser and its restore: also what the welcome page does.
+uploads = APIRouter()
 
 _ID = re.compile(r"[0-9a-f]{32}")
 
@@ -75,6 +77,15 @@ class RestoreResult(BaseModel):
     you_stay: bool
 
 
+async def admin_or_welcome_page(
+    token: Optional[str] = Depends(oauth2_scheme_optional), db: Session = Depends(get_db)
+) -> Optional[Users]:
+    """An admin; or nobody, on the welcome page of an install without accounts."""
+    if first_run.is_restore_pass(token) and first_run.is_open(db):
+        return None
+    return await require_admin_if_auth_enabled(token, db)
+
+
 def _refusal(error: BackupError) -> HTTPException:
     return HTTPException(status_code=error.status, detail=error.detail)
 
@@ -101,7 +112,9 @@ def _check(path: Path) -> archive.Contents:
 
 
 def _stays(user: Optional[Users], contents: archive.Contents) -> bool:
-    return user is None or user.username in contents.admins
+    if user is None:
+        return not settings.AUTH_ENABLED
+    return user.username in contents.admins
 
 
 @router.get("/backup", response_model=BackupStatus, summary="Backups: how things stand")
@@ -172,7 +185,7 @@ def download(name: str, db: Session = Depends(get_db)):
     )
 
 
-@router.post(
+@uploads.post(
     "/backup/uploads", response_model=UploadState, status_code=201, summary="Start an upload"
 )
 def start_upload(body: UploadRequest, db: Session = Depends(get_db)):
@@ -190,7 +203,7 @@ def start_upload(body: UploadRequest, db: Session = Depends(get_db)):
     return UploadState(id=name, received=0)
 
 
-@router.put(
+@uploads.put(
     "/backup/uploads/{name}", response_model=UploadState, summary="Send the next piece"
 )
 async def upload_piece(name: str, request: Request, offset: int = Query(ge=0)):
@@ -207,13 +220,13 @@ async def upload_piece(name: str, request: Request, offset: int = Query(ge=0)):
     return UploadState(id=name, received=path.stat().st_size)
 
 
-@router.get(
+@uploads.get(
     "/backup/uploads/{name}", response_model=BackupContents, summary="Look into a backup"
 )
 def look(
     name: str,
     db: Session = Depends(get_db),
-    user: Optional[Users] = Depends(require_admin_if_auth_enabled),
+    user: Optional[Users] = Depends(admin_or_welcome_page),
 ):
     """Check the whole file and say what is in it, and what is here now."""
     path = _file("incoming", name)
@@ -234,7 +247,7 @@ def look(
     )
 
 
-@router.delete("/backup/uploads/{name}", status_code=204, summary="Drop an uploaded backup")
+@uploads.delete("/backup/uploads/{name}", status_code=204, summary="Drop an uploaded backup")
 def drop_upload(name: str):
     folder.remove(_file("incoming", name))
 
@@ -246,19 +259,21 @@ def _run(db: Session, user: Optional[Users], contents: Optional[archive.Contents
     db.close()
     restore.run(engine, contents)
     if username is None:
-        return True
+        return not settings.AUTH_ENABLED
     with Session(engine) as fresh:
         found = fresh.query(Users).filter(Users.username == username).first()
         return bool(found and found.is_active and found.role.value == "admin")
 
 
-@router.post(
+@uploads.post(
     "/backup/uploads/{name}/restore", response_model=RestoreResult, summary="Restore a backup"
 )
 def restore_upload(
     name: str,
+    request: Request,
+    response: Response,
     db: Session = Depends(get_db),
-    user: Optional[Users] = Depends(require_admin_if_auth_enabled),
+    user: Optional[Users] = Depends(admin_or_welcome_page),
 ):
     """Replace everything with the backup. What was here is kept for the undo."""
     path = _file("incoming", name)
@@ -268,6 +283,11 @@ def restore_upload(
     except BackupError as error:
         raise _refusal(error) from None
     folder.remove(path)
+    if user is None and settings.AUTH_ENABLED:
+        # The welcome page. Nothing was here before, so there is nothing to
+        # undo: that would only leave an install without an account again.
+        folder.remove(folder.work("previous"))
+        clear_session_cookie(response, request)
     return RestoreResult(you_stay=stays)
 
 

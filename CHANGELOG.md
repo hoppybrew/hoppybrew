@@ -25,6 +25,18 @@ and do not link to issues here.
   anything changes, and you can undo a restore for 7 days. The keys for AI chat,
   YouTube and notifications are left out of the file. For administrators, on
   PostgreSQL. See [docs/backup.md](docs/backup.md).
+- **An easier installation.** One file, `compose.yaml`, with nothing to fill in. Open
+  HoppyBrew in the browser and choose your name and password there, or restore a backup
+  from another computer. The welcome page works only from your home network and only in the
+  first hour; otherwise it asks for a code from the computer HoppyBrew runs on. An install
+  you already have goes on as it is. See [docs/install.md](docs/install.md).
+- **HoppyBrew on a Raspberry Pi**, and on other computers with a 64-bit ARM processor.
+- **Look around first.** A new HoppyBrew can be filled with a made-up brewery, and emptied
+  again with one click on the dashboard (#100).
+- **A square for your phone.** **Getting started** shows HoppyBrew's address as a code for
+  the phone's camera.
+- `SECRET_KEY` and `DATABASE_PASSWORD` can come from files, with `SECRET_KEY_FILE` and
+  `DATABASE_PASSWORD_FILE`.
 
 ## [2.17.0] - 2026-12-25
 

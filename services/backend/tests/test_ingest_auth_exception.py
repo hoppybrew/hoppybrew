@@ -24,6 +24,7 @@ import main
 from api.endpoints.device_ingest import ISPINDEL_INGEST_PATH
 from api.endpoints.reauth import REAUTH_PATH
 from api.endpoints.csp_report import CSP_REPORT_PATH
+from api.endpoints.setup import SETUP_PATHS
 
 
 # Every path the ingest feature is allowed to open, and nothing else. One
@@ -41,6 +42,10 @@ REAUTH_PATHS = {f"/api{REAUTH_PATH}"}
 # Authorization header. See tests/test_csp_report.py for what the route keeps.
 CSP_REPORT_PATHS = {f"/api{CSP_REPORT_PATH}"}
 
+# The welcome page of a new install: see tests/test_endpoints/test_setup.py for
+# whom it lets in, and when.
+WELCOME_PATHS = {f"/api{path}" for path in SETUP_PATHS}
+
 ALWAYS_PUBLIC = {
     "/",
     "/health",
@@ -50,7 +55,7 @@ ALWAYS_PUBLIC = {
     # with an expired one. Guarded by the CSRF header instead; see
     # tests/test_auth_cookie.py.
     "/api/auth/logout",
-} | INGEST_PATHS | REAUTH_PATHS | CSP_REPORT_PATHS
+} | INGEST_PATHS | REAUTH_PATHS | CSP_REPORT_PATHS | WELCOME_PATHS
 
 # App-level routes, so they have no /api spelling.
 DOCS_PATHS = {
@@ -123,6 +128,11 @@ def test_the_csp_report_exception_is_one_path_and_no_more():
     before = ALWAYS_PUBLIC - CSP_REPORT_PATHS
     assert main._build_public_auth_paths(True) - before == CSP_REPORT_PATHS
     assert len(CSP_REPORT_PATHS) == 1
+
+
+def test_the_welcome_page_is_three_paths_and_no_more():
+    assert WELCOME_PATHS == {"/api/setup", "/api/setup/account", "/api/setup/restore"}
+    assert main._build_public_auth_paths(True) - (ALWAYS_PUBLIC - WELCOME_PATHS) == WELCOME_PATHS
 
 
 def test_the_root_spellings_are_neither_routes_nor_public(middleware_enforcing):

@@ -28,7 +28,8 @@ from auth import owner_id_of, require_active_user
 from database import get_db
 from logger_config import get_logger
 from modules import dashboard_summary as ds
-from modules import fermentation_plan, must, ntfy_notify
+from modules import fermentation_plan, first_run, install_state, must, ntfy_notify
+from seeds.demo import demo_present
 
 logger = get_logger(__name__)
 
@@ -284,5 +285,9 @@ def get_dashboard_summary(
         counts={
             "recipes": db.query(models.Recipes).count(),
             "batches": len(rows),
+        },
+        install={
+            "demo": demo_present(db),
+            "welcomed": install_state.get_marker(db, first_run.SETUP_DONE) is not None,
         },
     )

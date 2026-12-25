@@ -1,7 +1,7 @@
 name: Release Automation
 
 # Cuts the GitHub Release for a `v*` tag: checks that CHANGELOG.md has a
-# section for the version and that docker-compose.example.yml pins it, waits
+# section for the version and that the two compose files pin it, waits
 # for the image of that tag, packages the two source archives and three
 # CycloneDX SBOMs (frontend, backend, image; #359), generates the notes and
 # publishes the release.
@@ -175,16 +175,18 @@ jobs:
       # version. scripts/bump-version.sh writes it. The image it names is the
       # public one, ghcr.io/hoppybrew/hoppybrew, whichever registry this run
       # checks below.
-      - name: Verify docker-compose.example.yml pins this version
+      - name: Verify the compose files pin this version
         env:
           VERSION: ${{ steps.release.outputs.version }}
         run: |
-          if ! grep -qF "ghcr.io/hoppybrew/hoppybrew:\${HOPPYBREW_TAG:-${VERSION}}" docker-compose.example.yml; then
-            echo "::error::docker-compose.example.yml does not pin ghcr.io/hoppybrew/hoppybrew:${VERSION}; it has: $(grep -o '[^ ]*hoppybrew:[^ ]*' docker-compose.example.yml)."
-            echo "Run scripts/bump-version.sh (it updates the example), or set the default tag to ${VERSION} by hand."
-            exit 1
-          fi
-          echo "docker-compose.example.yml pins ${VERSION}."
+          for file in docker-compose.example.yml install/compose.yaml; do
+            if ! grep -qF "ghcr.io/hoppybrew/hoppybrew:\${HOPPYBREW_TAG:-${VERSION}}" "$file"; then
+              echo "::error::$file does not pin ghcr.io/hoppybrew/hoppybrew:${VERSION}; it has: $(grep -o '[^ ]*hoppybrew:[^ ]*' "$file")."
+              echo "Run scripts/bump-version.sh (it updates both), or set the default tag to ${VERSION} by hand."
+              exit 1
+            fi
+            echo "$file pins ${VERSION}."
+          done
 
   build-release-artifacts:
     name: Build Release Artifacts
@@ -198,7 +200,9 @@ jobs:
         run: |
           tar czf "backend-${GITHUB_SHA}.tar.gz" -C services/backend .
           tar czf "frontend-${GITHUB_SHA}.tar.gz" -C services/nuxt3-shadcn .
-          ls -l ./*.tar.gz
+          # What a new install downloads: .../releases/latest/download/compose.yaml
+          cp install/compose.yaml compose.yaml
+          ls -l ./*.tar.gz compose.yaml
 
       - name: Upload artifacts
         uses: actions/upload-artifact@v7
@@ -208,6 +212,7 @@ jobs:
           path: |
             backend-${{ github.sha }}.tar.gz
             frontend-${{ github.sha }}.tar.gz
+            compose.yaml
 
   # The image for the tag, published by docker-publish.yml for the same push.
   # Waits for that run (it builds, tests and smoke-tests the image, which takes
@@ -499,6 +504,7 @@ jobs:
           ls -l
           test -s "backend-${GITHUB_SHA}.tar.gz"
           test -s "frontend-${GITHUB_SHA}.tar.gz"
+          test -s compose.yaml
           for sbom in sbom-frontend.cdx.json sbom-backend.cdx.json sbom-image.cdx.json; do
             jq -e '.bomFormat == "CycloneDX" and (.components | length) > 0' "$sbom" >/dev/null \
               || { echo "::error::$sbom is not a CycloneDX SBOM with components."; exit 1; }
@@ -520,6 +526,7 @@ jobs:
           prerelease: ${{ contains(needs.validate-artifacts.outputs.version, '-') }}
           fail_on_unmatched_files: true
           files: |
+            compose.yaml
             backend-${{ github.sha }}.tar.gz
             frontend-${{ github.sha }}.tar.gz
             sbom-frontend.cdx.json

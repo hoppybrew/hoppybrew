@@ -1,6 +1,9 @@
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { authGuardTarget } from '@/composables/returnPath'
-import { inTime, SESSION_WAIT_MS } from '@/middleware/auth.global'
+import guard, { inTime, SESSION_WAIT_MS } from '@/middleware/auth.global'
+import { useSetup } from '@/composables/useSetup'
+import { reply, serve } from '../utils/aiChatApi'
+import { specGlobals } from '../utils/specGlobals'
 
 const route = (fullPath: string) => ({
   path: fullPath.split(/[?#]/, 1)[0],
@@ -39,6 +42,7 @@ describe('auth route guard', () => {
     expect(authGuardTarget(route('/dashboard'), true)).toBeNull()
     expect(authGuardTarget(route('/login'), false)).toBeNull()
     expect(authGuardTarget(route('/login?redirect=%2Fx'), true)).toEqual({ path: '/' })
+    expect(authGuardTarget(route('/welcome'), true)).toEqual({ path: '/' })
   })
 
   it('sends nobody anywhere when the session is unknown (#614)', () => {
@@ -71,5 +75,42 @@ describe('the wait for the session', () => {
 
   it('is over as soon as there is an answer', async () => {
     expect(await inTime(Promise.resolve('signed-in'))).toBe('signed-in')
+  })
+})
+
+describe('a new install', () => {
+  const goTo = vi.fn((path: string) => path)
+  let before: Record<string, unknown>
+
+  beforeEach(() => {
+    before = { navigateTo: specGlobals.navigateTo, useSetup: specGlobals.useSetup }
+    specGlobals.navigateTo = goTo as never
+    specGlobals.useSetup = useSetup
+    specGlobals.clearNuxtState?.()
+  })
+  afterEach(() => Object.assign(specGlobals, before))
+
+  /** Signed out, and what the server says about being new. */
+  const visit = (path: string, setup: () => Response) => {
+    serve({ 'GET /auth/me': () => reply({}, 401), 'GET /setup': setup })
+    return (guard as unknown as (to: unknown) => Promise<unknown>)(route(path))
+  }
+  const isNew = () => reply({ open: true, code: false })
+  const isNot = () => reply({ open: false, code: false })
+
+  it('sends its first visitor to the welcome page, from anywhere', async () => {
+    expect(await visit('/', isNew)).toBe('/welcome')
+    expect(await visit('/login', isNew)).toBe('/welcome')
+    expect(await visit('/welcome', isNew)).toBeUndefined()
+  })
+
+  it('is over once there is an account', async () => {
+    expect(await visit('/welcome', isNot)).toBe('/login')
+    expect(await visit('/login', isNot)).toBeUndefined()
+    expect(await visit('/recipes', isNot)).toBe('/login?redirect=%2Frecipes')
+  })
+
+  it('is not assumed when the server does not say so', async () => {
+    expect(await visit('/', () => reply({ detail: 'Not Found' }, 404))).toBe('/login?redirect=%2F')
   })
 })

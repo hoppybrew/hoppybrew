@@ -39,6 +39,7 @@ import PipelineBoard from '@/components/dashboard/PipelineBoard.vue'
 import KeyFigures from '@/components/dashboard/KeyFigures.vue'
 import SystemHealthFooter from '@/components/dashboard/SystemHealthFooter.vue'
 import GettingStartedCard from '@/components/dashboard/GettingStartedCard.vue'
+import MadeUpBreweryCard from '@/components/dashboard/MadeUpBreweryCard.vue'
 import {
   dismissGettingStarted,
   isGettingStartedDismissed,
@@ -88,7 +89,7 @@ const isEmptyInstall = computed(
 
 // The Getting started card: writers only (a viewer can do none of its steps),
 // on a new install, until hidden. Hidden is kept per account in this browser.
-const { user, loaded: userLoaded, readOnly, load: loadCurrentUser } = useCurrentUser()
+const { user, isAdmin, loaded: userLoaded, readOnly, load: loadCurrentUser } = useCurrentUser()
 const newInstall = computed(() => isNewInstall(summary.value?.counts))
 const account = computed(() => user.value?.id ?? null)
 const gettingStartedHidden = ref(false)
@@ -221,7 +222,15 @@ onBeforeUnmount(() => {
 
     <!-- Main Content -->
     <main v-else-if="summary" class="grid w-full gap-ha-md">
-      <GettingStartedCard v-if="showGettingStarted" @dismiss="hideGettingStarted" />
+      <MadeUpBreweryCard v-if="summary.install?.demo && isAdmin" @removed="load(false)" />
+
+      <GettingStartedCard
+        v-if="showGettingStarted"
+        :welcomed="summary.install?.welcomed"
+        :may-add-demo="isAdmin"
+        @dismiss="hideGettingStarted"
+        @added="load(false)"
+      />
 
       <Card v-if="showBrewfatherPrompt" class="border-primary/30 bg-primary/5">
         <CardHeader>

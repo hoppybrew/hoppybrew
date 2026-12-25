@@ -1,0 +1,71 @@
+# HoppyBrew: brewing software you run yourself. https://hoppybrew.eu
+#
+# Nothing to fill in. In the folder with this file:
+#
+#   docker compose up -d
+#
+# Then open http://localhost:3010 and choose your name and password. On a phone
+# or another computer in the house: http://<address of this computer>:3010
+#
+# Asked for a code? It is in the output of:  docker compose logs app
+# A newer version: replace this file with the new one, and run the first command
+# again. Take a backup first (Settings > Backup).
+#
+# Your data is in the volumes at the end of this file, not in this folder.
+# `docker compose down` keeps them; `docker compose down -v` deletes them.
+
+name: hoppybrew
+
+services:
+  app:
+    image: ghcr.io/hoppybrew/hoppybrew:${HOPPYBREW_TAG:-2.17.0}
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      # The whole house reaches it; sign-in guards it. Only this computer:
+      # change 0.0.0.0 to 127.0.0.1. Is 3010 taken? Change it to another number.
+      - "0.0.0.0:${HOPPYBREW_PORT:-3010}:8000"
+    environment:
+      DATABASE_HOST: db
+      DATABASE_PASSWORD_FILE: /secrets/database
+      SECRET_KEY_FILE: /secrets/sessions
+      HOPPYBREW_SETUP_PAGE: "true"
+      # More settings: https://github.com/hoppybrew/hoppybrew/blob/main/.env.example
+    volumes:
+      - files:/home/app/uploads
+      - secrets:/secrets:ro
+    restart: unless-stopped
+
+  db:
+    image: postgres:16-alpine
+    # Before the first start it makes up two long random codes: the database's
+    # password and the key that signs the sign-ins. They stay on this computer.
+    entrypoint:
+      - sh
+      - -c
+      - |
+        for name in database sessions; do
+          [ -s /secrets/$$name ] && continue
+          head -c 32 /dev/urandom | sha256sum | cut -d ' ' -f 1 > /secrets/$$name.new
+          mv /secrets/$$name.new /secrets/$$name
+        done
+        chmod 644 /secrets/database /secrets/sessions
+        exec docker-entrypoint.sh postgres
+    environment:
+      POSTGRES_DB: hoppybrew_db
+      POSTGRES_PASSWORD_FILE: /secrets/database
+    volumes:
+      - database:/var/lib/postgresql/data
+      - secrets:/secrets
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+volumes:
+  database:
+  files:
+  secrets:
