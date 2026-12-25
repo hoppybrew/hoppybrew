@@ -21,11 +21,11 @@ class BeerXMLExportError(Exception):
 GRAMS_PER_KILOGRAM = 1000.0
 
 
-def _hop_grams_to_kg(amount: Any) -> Any:
-    """Convert a canonical hop amount (grams) back to BeerXML kilograms (#113).
+def _grams_to_kg(amount: Any) -> Any:
+    """Convert grams back to BeerXML kilograms (#113, #153).
 
-    Hops are stored in grams; BeerXML AMOUNT must be kg, so divide on export to
-    keep round-trips valid.
+    Hops and weighed yeasts and miscs are stored in grams; BeerXML AMOUNT must
+    be kg, so divide on export to keep round-trips valid.
     """
     if amount is None:
         return None
@@ -67,7 +67,7 @@ def _export_hop(parent: ET.Element, hop: models.RecipeHop) -> None:
     _add_element(hop_elem, "VERSION", hop.version or 1)
     _add_element(hop_elem, "ALPHA", hop.alpha)
     # Stored canonically in grams; BeerXML AMOUNT is kilograms (#113).
-    _add_element(hop_elem, "AMOUNT", _hop_grams_to_kg(hop.amount))
+    _add_element(hop_elem, "AMOUNT", _grams_to_kg(hop.amount))
     _add_element(hop_elem, "USE", hop.use)
     _add_element(hop_elem, "TIME", hop.time)
     _add_element(hop_elem, "NOTES", hop.notes)
@@ -141,7 +141,11 @@ def _export_yeast(parent: ET.Element, yeast: models.RecipeYeast) -> None:
     _add_element(yeast_elem, "VERSION", yeast.version or 1)
     _add_element(yeast_elem, "TYPE", yeast.type)
     _add_element(yeast_elem, "FORM", yeast.form)
-    _add_element(yeast_elem, "AMOUNT", yeast.amount)
+    _add_element(
+        yeast_elem,
+        "AMOUNT",
+        _grams_to_kg(yeast.amount) if yeast.amount_is_weight else yeast.amount,
+    )
 
     if yeast.amount_is_weight is not None:
         _add_element(
@@ -183,7 +187,11 @@ def _export_misc(parent: ET.Element, misc: models.RecipeMisc) -> None:
     _add_element(misc_elem, "VERSION", misc.version or 1)
     _add_element(misc_elem, "TYPE", misc.type)
     _add_element(misc_elem, "USE", misc.use)
-    _add_element(misc_elem, "AMOUNT", misc.amount)
+    _add_element(
+        misc_elem,
+        "AMOUNT",
+        _grams_to_kg(misc.amount) if misc.amount_is_weight else misc.amount,
+    )
     _add_element(misc_elem, "TIME", misc.time)
 
     if misc.amount_is_weight is not None:

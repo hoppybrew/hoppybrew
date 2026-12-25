@@ -462,7 +462,6 @@ describe('useSupplierScraper', () => {
       'deleteProduct',
       'fetchProductPriceHistory',
       'findMatches',
-      'linkProduct',
       'matchAllProducts',
       'getMatchStatusColor',
       'getMatchStatusLabel',
@@ -507,7 +506,6 @@ describe('useSupplierScraper', () => {
       ['refreshProductDetails', () => s.refreshProductDetails(9)],
       ['fetchProductPriceHistory', () => s.fetchProductPriceHistory(9)],
       ['findMatches', () => s.findMatches(7, 9)],
-      ['linkProduct', () => s.linkProduct(7, 9, 'hop', 3)],
       ['matchAllProducts', () => s.matchAllProducts(7)],
       ['deleteProduct', () => s.deleteProduct(7)],
       ['deleteSupplier', () => s.deleteSupplier(7)],
@@ -540,7 +538,6 @@ describe('useSupplierScraper', () => {
       ['POST /api/suppliers/7/scrape', 400, { detail: 'No active scraper configuration found' }],
       ['POST /api/suppliers/7/import-csv', 413, null],
       ['GET /api/supplier-products/9', 404, null],
-      ['POST /api/suppliers/7/products/9/link', 500, null],
       ['DELETE /api/supplier-products/9', 409, { detail: 'In use' }],
     ] as const) {
       refusals.set(key, { status, body })
@@ -558,8 +555,6 @@ describe('useSupplierScraper', () => {
     out.scrape = await settle(() => s.triggerScrape(7))
     out.csv = await settle(() => s.importCsv(7, new File(['x'], 'big.csv')))
     out.product = await settle(() => s.getProduct(9))
-    out.link = await settle(() => s.linkProduct(7, 9, 'misc', 1, false))
-    out.linkError = s.error.value
     out.remove = await settle(() => s.deleteProduct(9))
     out.state = { loading: s.loading.value, error: s.error.value, stats: s.stats.value }
     out.logged = errors.mock.calls.map((c) => String(c[0]))

@@ -89,8 +89,8 @@ def list_stock_items(
     search: Optional[str] = None,
     low_stock_only: bool = False,
     active_only: bool = True,
-    limit: int = Query(100, le=500),
-    offset: int = 0,
+    limit: int = Query(100, ge=1, le=500),
+    offset: int = Query(0, ge=0),
     today: Optional[date] = Query(
         None,
         description="The brewer's local date (the browser sends it), for expiry; defaults to the server's date",
@@ -188,8 +188,8 @@ def list_transactions(
     batch_id: Optional[int] = None,
     from_date: Optional[date] = None,
     to_date: Optional[date] = None,
-    limit: int = Query(100, le=500),
-    offset: int = 0,
+    limit: int = Query(100, ge=1, le=500),
+    offset: int = Query(0, ge=0),
     db: Session = Depends(get_db),
 ):
     """List inventory transactions with filters."""

@@ -1,7 +1,7 @@
 """API endpoints for product matching"""
 
 from fastapi import APIRouter, HTTPException, Depends, Query
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Query as OrmQuery, Session
 from database import get_db
 import Database.Models.Suppliers as supplier_models
 from Database.Models.Ingredients.ingredient_library import (
@@ -27,6 +27,22 @@ _CATEGORY_MODELS = [
     (("yeast", "kvasnic"), LibraryYeast, "yeast"),
     (("misc", "spice"), LibraryMisc, "misc"),
 ]
+
+
+def _unlinked_products(db: Session, supplier_id: int) -> OrmQuery:
+    """A supplier's products with no library item, by either way of linking.
+
+    This module writes ``matched_item_id``; ``/supplier-products/{id}/link``
+    writes one of the ``library_*_id`` columns (#150).
+    """
+    product = supplier_models.SupplierProduct
+    return db.query(product).filter(
+        product.supplier_id == supplier_id,
+        product.matched_item_id.is_(None),
+        product.library_fermentable_id.is_(None),
+        product.library_hop_id.is_(None),
+        product.library_yeast_id.is_(None),
+    )
 
 
 def _find_best_match(product, db) -> Tuple[Optional[object], float, Optional[str]]:
@@ -166,6 +182,7 @@ def link_product(
     product.match_confidence = confidence
     product.matched_at = utc_now()
     product.manually_reviewed = True
+    product.match_status = "matched"
     db.commit()
     db.refresh(product)
 
@@ -202,6 +219,11 @@ def unlink_product(
     product.match_confidence = None
     product.matched_at = None
     product.manually_reviewed = False
+    # The other way of linking goes too, or the product would still be linked.
+    product.library_fermentable_id = None
+    product.library_hop_id = None
+    product.library_yeast_id = None
+    product.match_status = "pending"
     db.commit()
 
     return {"message": "Product unlinked successfully"}
@@ -217,10 +239,13 @@ def get_unmatched_products(
     """
     Get unmatched products for a supplier.
     """
-    products = db.query(supplier_models.SupplierProduct).filter(
-        supplier_models.SupplierProduct.supplier_id == supplier_id,
-        supplier_models.SupplierProduct.matched_item_id.is_(None)
-    ).offset(offset).limit(limit).all()
+    products = (
+        _unlinked_products(db, supplier_id)
+        .order_by(supplier_models.SupplierProduct.id)
+        .offset(offset)
+        .limit(limit)
+        .all()
+    )
 
     return [{
         "id": p.id,
@@ -270,10 +295,7 @@ def match_all_products(
     ``needs_review``), ``auto_linked``, ``needs_review`` and ``no_match``.
     """
     # Get all unmatched products
-    products = db.query(supplier_models.SupplierProduct).filter(
-        supplier_models.SupplierProduct.supplier_id == supplier_id,
-        supplier_models.SupplierProduct.matched_item_id.is_(None)
-    ).all()
+    products = _unlinked_products(db, supplier_id).all()
 
     results = {
         "total": len(products),

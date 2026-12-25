@@ -206,40 +206,6 @@ export function supplierProductRequests({
     }
   }
   
-  const linkProduct = async (
-    supplierId: number, 
-    productId: number, 
-    itemType: 'fermentable' | 'hop' | 'yeast' | 'misc',
-    itemId: number,
-    manuallyReviewed = true
-  ): Promise<SupplierProduct | null> => {
-    loading.value = true
-    error.value = null
-    try {
-      const response = await fetch(buildUrl(`/api/suppliers/${supplierId}/products/${productId}/link`), {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          item_type: itemType,
-          item_id: itemId,
-          manually_reviewed: manuallyReviewed,
-        }),
-      })
-      if (!response.ok) throw new Error(tx('Failed to link product'))
-      const updated = await response.json()
-      // Update local state
-      const index = products.value.findIndex(p => p.id === productId)
-      if (index !== -1) products.value[index] = updated
-      return updated
-    } catch (err) {
-      error.value = (err as Error).message
-      console.error('Error linking product:', err)
-      return null
-    } finally {
-      loading.value = false
-    }
-  }
-  
   /**
    * Match a supplier's unmatched products against the library. Resolves what
    * it did (`MatchAllResult`). `autoLinkThreshold` (0-100) is the confidence
@@ -269,7 +235,6 @@ export function supplierProductRequests({
     deleteProduct,
     fetchProductPriceHistory,
     findMatches,
-    linkProduct,
     matchAllProducts,
   }
 }

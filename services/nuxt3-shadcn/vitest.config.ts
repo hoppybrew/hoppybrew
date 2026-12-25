@@ -2,6 +2,10 @@ import { fileURLToPath, URL } from 'node:url'
 import { defineConfig } from 'vitest/config'
 import Vue from '@vitejs/plugin-vue'
 
+// The tests expect UTC, whatever the clock of the computer they run on (#152).
+// A test about another time zone sets its own.
+process.env.TZ = 'UTC'
+
 export default defineConfig({
   plugins: [Vue()],
   resolve: {

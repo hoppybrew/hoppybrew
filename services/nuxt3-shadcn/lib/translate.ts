@@ -109,9 +109,13 @@ const pick = (found: Translation, params: readonly unknown[]): string | undefine
  *
  * An English word with two meanings says which after `##`: `tx('Close##alike')`
  * shows "Close" and is another entry than the "Close" of a button.
+ *
+ * English may go on after a link with ", or", where another language goes on
+ * with a word; that word gets the space the comma did not need.
  */
 export const tx = (text: string, params: readonly unknown[] = []): string => {
-  const found = isTranslated(text) ? pick(catalogue[text]!, params) : undefined
+  let found = isTranslated(text) ? pick(catalogue[text]!, params) : undefined
+  if (found && /^[,.;:]/.test(text) && /^\p{L}/u.test(found)) found = ` ${found}`
   return (found ?? text.replace(/##.*$/, '')).replace(/\{(\d+)(:t)?\}/g, (whole, index: string, look?: string) => {
     if (Number(index) >= params.length) return whole
     const value = params[Number(index)]
