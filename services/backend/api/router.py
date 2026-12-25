@@ -66,6 +66,7 @@ from .endpoints import (
     ai_chat,
     journal,
     ai_admin,
+    backup,
 )
 
 # Router-level authorization (issues #217, #309).
@@ -83,7 +84,7 @@ from .endpoints import (
 #                  side (scraper configuration and types, product matching,
 #                  order attachments) and the import/refresh jobs. The product
 #                  catalogue is _READ_WRITE since #581, the suppliers since #767.
-#   _ADMIN      -> an admin for every method. The application log only: it
+#   _ADMIN      -> an admin for every method. The application log, for one: it
 #                  holds request paths, usernames and stack traces from every
 #                  session, which is not a brewer's to read, let alone a
 #                  viewer's.
@@ -304,3 +305,5 @@ router.include_router(ai_chat.router, tags=["AI chat"], dependencies=_READ)
 # The Tasting Journal: every row is the caller's own, so a viewer keeps one too.
 router.include_router(journal.router, tags=["Tasting Journal"], dependencies=_READ)
 router.include_router(ai_admin.router, tags=["AI chat"], dependencies=_ADMIN)
+# Everything in the install, accounts included, out of it and back in.
+router.include_router(backup.router, tags=["backup"], dependencies=_ADMIN)

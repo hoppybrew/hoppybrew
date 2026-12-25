@@ -138,6 +138,19 @@ export const SERVER_TEXTS: readonly string[] = [
   'Write a question first.',
   'The AI provider has changed. Look again at who receives your photos.',
   'Say first that your photos may go to {0}.',
+  // Backup and restore (modules/backup/)
+  'This file is damaged or incomplete. Nothing was changed.',
+  'This is not a HoppyBrew backup. Nothing was changed.',
+  'This backup has no administrator who could sign in. Nothing was changed.',
+  'This backup comes from a newer HoppyBrew ({0}). Nothing was changed. Update HoppyBrew first, then restore it.',
+  'The file is too large. The maximum size is {0} GB.',
+  'There is not enough free space on the server.',
+  'A backup or a restore is already running. Try again in a moment.',
+  'HoppyBrew is busy right now. Nothing was changed. Try again in a moment.',
+  'HoppyBrew is restoring a backup. Try again in a moment.',
+  'The backup could not be restored. Nothing was changed.',
+  'The uploaded file is gone. Choose it again.',
+  'There is no restore to undo.',
 ]
 
 const PLACE = /\{\d+(?::t)?\}/

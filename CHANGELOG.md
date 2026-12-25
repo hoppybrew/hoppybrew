@@ -20,6 +20,11 @@ and do not link to issues here.
 - **Find shops.** The Suppliers page offers a public list of shops for your country, with
   what a parcel costs where that is known. Tick the ones you want. The list is by name,
   and has no products or product prices. See [docs/shop-list.md](docs/shop-list.md).
+- **Backup and restore.** **Settings → Backup** downloads everything as one file, and
+  restores it on the same or another computer. You see what is in the file before
+  anything changes, and you can undo a restore for 7 days. The keys for AI chat,
+  YouTube and notifications are left out of the file. For administrators, on
+  PostgreSQL. See [docs/backup.md](docs/backup.md).
 
 ## [2.17.0] - 2026-12-25
 

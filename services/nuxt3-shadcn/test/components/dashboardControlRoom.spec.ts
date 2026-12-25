@@ -463,6 +463,7 @@ describe('the page', () => {
         '/ImportXML',
         '/batches/newBatch',
         '/beer-styles',
+        '/settings#backup',
       ])
       expect(card.find('a[href*="#try-it-with-demo-data"]').exists()).toBe(true)
       // Words between the links keep their spaces.

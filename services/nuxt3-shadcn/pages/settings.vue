@@ -57,6 +57,9 @@
         </AlertDescription>
       </Alert>
 
+      <!-- An admin's too: the file holds everybody's data and accounts. -->
+      <BackupCard v-if="userLoaded && (isAdmin || !currentUser)" />
+
       <!-- Version, licence, source and the donation link (#357). -->
       <AboutCard />
     </div>
@@ -104,6 +107,7 @@ import UserPreferencesCard from '@/components/settings/UserPreferencesCard.vue'
 import AccountCard from '@/components/settings/AccountCard.vue'
 import AiChatCard from '@/components/settings/AiChatCard.vue'
 import AboutCard from '@/components/settings/AboutCard.vue'
+import BackupCard from '@/components/settings/BackupCard.vue'
 import DevicesCard from '@/components/settings/DevicesCard.vue'
 import DeviceFormDialog from '@/components/settings/DeviceFormDialog.vue'
 import DeviceTokenDialog from '@/components/settings/DeviceTokenDialog.vue'
