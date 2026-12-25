@@ -47,7 +47,7 @@ const print = () => window.print()
 <template>
   <div class="mx-auto max-w-3xl space-y-6">
     <header class="space-y-4 print:hidden">
-      <NuxtLink to="/batches" class="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
+      <NuxtLink to="/batches" class="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground pointer-coarse:min-h-10">
         <Icon name="lucide:chevron-left" class="h-4 w-4" />
         Batches
       </NuxtLink>
