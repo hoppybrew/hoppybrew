@@ -8,14 +8,14 @@
 import { calendarDay } from '~/composables/calendarDay'
 import type { BatchTask, BatchTaskCreate } from '~/composables/useBatches'
 import { beverageTypeDefinition } from '~/lib/beverageTypes'
-import { uiLocale } from '@/lib/translate'
+import { tx, uiLocale } from '@/lib/translate'
 
 export const BATCH_MILESTONE_TYPES = [
-  { key: 'brew_day',   icon: 'mdi:fire',             label: 'Brew Day',   color: 'text-stage-brewing'  },
-  { key: 'dry_hop',    icon: 'mdi:leaf',              label: 'Dry Hop',    color: 'text-hop'  },
-  { key: 'cold_crash', icon: 'mdi:snowflake',         label: 'Cold Crash', color: 'text-stage-conditioning'   },
-  { key: 'keg_day',    icon: 'mdi:keg',               label: 'Keg Day',    color: 'text-stage-packaging' },
-  { key: 'ready',      icon: 'mdi:glass-mug-variant', label: 'Ready',      color: 'text-stage-complete' },
+  { key: 'brew_day',   icon: 'mdi:fire',             label: tx('Brew Day'),   color: 'text-stage-brewing'  },
+  { key: 'dry_hop',    icon: 'mdi:leaf',              label: tx('Dry Hop'),    color: 'text-hop'  },
+  { key: 'cold_crash', icon: 'mdi:snowflake',         label: tx('Cold Crash'), color: 'text-stage-conditioning'   },
+  { key: 'keg_day',    icon: 'mdi:keg',               label: tx('Keg Day'),    color: 'text-stage-packaging' },
+  { key: 'ready',      icon: 'mdi:glass-mug-variant', label: tx('Ready'),      color: 'text-stage-complete' },
 ]
 
 export function batchMilestoneIcon(type: string | null) {
@@ -26,7 +26,7 @@ export function batchMilestoneColor(type: string | null) {
 }
 /** The milestone button's tooltip. */
 export function batchMilestoneLabel(type: string | null) {
-  return BATCH_MILESTONE_TYPES.find(m => m.key === type)?.label ?? 'Milestone'
+  return BATCH_MILESTONE_TYPES.find(m => m.key === type)?.label ?? tx('Milestone')
 }
 
 /**

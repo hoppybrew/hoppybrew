@@ -426,6 +426,7 @@ import { useFermentationNotes } from '@/composables/useFermentationNotes'
 import { useFermentationReadingForm } from '@/composables/useFermentationReadingForm'
 import { conditioningMetricToggles, METRIC_TOGGLES } from '@/composables/fermentationTracker'
 import { useBeverageNoun } from '@/composables/useBeverageNoun'
+import { tx } from '@/lib/translate'
 
 // What the batch on screen makes, for the sentences below: "beer", "cider".
 const { noun } = useBeverageNoun()
@@ -583,7 +584,7 @@ const shownAnnotations = computed(() =>
   kegPhase.value ? page.notesSince(annotations.value) : annotations.value
 )
 const conditioningNotesHint =
-  'No notes since conditioning started. Click the chart where something happened to add one there.'
+  tx('No notes since conditioning started. Click the chart where something happened to add one there.')
 // Looking, not changing (a viewer, a finished batch): a click on the
 // conditioning chart opens nothing.
 const lookOnly = () => kegPhase.value && !page.canAct.value

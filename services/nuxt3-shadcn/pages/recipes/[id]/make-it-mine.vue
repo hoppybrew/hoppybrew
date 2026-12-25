@@ -59,7 +59,7 @@ const ai = useAiChat()
 /** Written, not sent: the brewer adds what matters to them first. */
 function askAi() {
   ai.newChat()
-  ai.draft.value = `Convert this recipe to ${choices.litres} litres with what I can buy. Keep the taste as close as you can.`
+  ai.draft.value = tx('Convert this recipe to {0} litres with what I can buy. Keep the taste as close as you can.', [choices.litres])
   ai.open.value = true
 }
 

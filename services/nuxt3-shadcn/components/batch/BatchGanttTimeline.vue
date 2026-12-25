@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { Batch } from '@/composables/useBatches'
 import { calendarDay } from '@/composables/calendarDay'
-import { uiLocale } from '@/lib/translate'
+import { tx, uiLocale } from '@/lib/translate'
 
 const props = defineProps<{
     batches: Batch[]
@@ -12,11 +12,11 @@ const router = useRouter()
 
 // ── Phase definitions (match calendar colours) ─────────────────────────────────
 const PHASES = [
-    { key: 'brew',  label: 'Brew Day',       startDay: 0,  endDay: 5,  bgClass: 'bg-stage-brewing' },
-    { key: 'ferm',  label: 'Fermentation',   startDay: 5,  endDay: 14, bgClass: 'bg-stage-fermenting' },
-    { key: 'crash', label: 'Cold Crash',     startDay: 14, endDay: 16, bgClass: 'bg-stage-conditioning/60' },
-    { key: 'cond',  label: 'Conditioning',   startDay: 16, endDay: 30, bgClass: 'bg-stage-conditioning' },
-    { key: 'ready', label: 'Ready to Drink', startDay: 30, endDay: 46, bgClass: 'bg-stage-complete' },
+    { key: 'brew',  label: tx('Brew Day'),       startDay: 0,  endDay: 5,  bgClass: 'bg-stage-brewing' },
+    { key: 'ferm',  label: tx('Fermentation'),   startDay: 5,  endDay: 14, bgClass: 'bg-stage-fermenting' },
+    { key: 'crash', label: tx('Cold Crash'),     startDay: 14, endDay: 16, bgClass: 'bg-stage-conditioning/60' },
+    { key: 'cond',  label: tx('Conditioning'),   startDay: 16, endDay: 30, bgClass: 'bg-stage-conditioning' },
+    { key: 'ready', label: tx('Ready to Drink'), startDay: 30, endDay: 46, bgClass: 'bg-stage-complete' },
 ]
 
 // ── Helpers ────────────────────────────────────────────────────────────────────

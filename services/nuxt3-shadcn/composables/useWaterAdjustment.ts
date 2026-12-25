@@ -17,6 +17,7 @@ import {
   computeWaterAdjustments,
   type WaterIonProfile,
 } from '@/composables/waterSalts'
+import { tx } from '@/lib/translate'
 
 // The grain bill for the mash pH estimate (#429). One number -- the weight --
 // used to stand in for it, which cannot tell a pilsner from a stout; mash pH
@@ -131,10 +132,10 @@ export function useWaterAdjustment(path: string) {
   const mashPH = computed(() => formatResult(mashPhResult.value?.estimated_ph, 2))
   const mashPhVerdict = computed(() => {
     const r = mashPhResult.value
-    if (!r) return mashGrist.value.length === 0 ? 'Add a malt' : ''
+    if (!r) return mashGrist.value.length === 0 ? tx('Add a malt') : ''
     return r.estimated_ph >= 5.2 && r.estimated_ph <= 5.6
-      ? 'In the 5.2-5.6 range'
-      : 'Outside 5.2-5.6'
+      ? tx('In the 5.2-5.6 range')
+      : tx('Outside 5.2-5.6')
   })
 
   return {

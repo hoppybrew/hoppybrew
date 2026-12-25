@@ -26,8 +26,31 @@ const filesIn = (path) => {
   )
 }
 
-/** Words the app looks up by value, as `{0:t}` in a translation. */
-const BY_VALUE = ['beer', 'cider']
+/**
+ * Words the app looks up by value: `{0:t}` in a translation, what a recipe
+ * stores as a word (an ingredient's type, form and use), the default schedule's
+ * tasks, and the names the server gives a figure.
+ */
+const BY_VALUE = `
+beer|cider|Fermenting|Archived|Packaging
+All Grain|Partial Mash|Extract|Infusion|Temperature|Decoction
+Grain|Sugar|Dry Extract|Adjunct|Juice|Pellet|Leaf|Plug|Cryo|Dry|Liquid|Slant|Culture
+Ale|Lager|Wheat|Wine|Champagne|Bittering|Aroma|Both
+Boil|First Wort|Whirlpool|Dry Hop|Mash|Primary|Secondary|Bottling|Must|Stabilise
+Spice|Fining|Water Agent|Water Treatment|Herb|Flavor|Nutrient|Enzyme|Stabiliser|Acid|Tannin|Other
+Preparation Day|Sanitation & Cleaning|Water Collection|Brew Day|Must Day|Cleanup Day|Cold Crash|Kegging Prep|Kegging Day|Conditioning|Ready to Drink
+Grain absorption and mash tun deadspace|Evaporation|Trub, chiller and hoses|Fermenter sludge and transfer
+Left in the kettle (trub and hops)|Left in the fermenter (yeast and sludge)|Chiller, hoses and transfer|Hoses and transfer to packaging
+Spilled (lifting the mash basket)|Boil-over|Spilled on the transfer|Spilled while packaging
+Original gravity|Final gravity|Apparent attenuation|Bitterness|Colour|Fermented ABV|Final ABV
+At the recipe's attenuation.|From the measured OG and ABV.|Assuming it ferments dry.|The gravity after back-sweetening.
+The recipe's FG: what its unfermentable sugar leaves.|No gravity was recorded before the back-sweetening.
+The fermented ABV, thinned by what the back-sweetening added.|To the gravity before back-sweetening.
+For the OG only: no volume recorded to compare.|For the post-boil volume against the planned one.
+For the volume into the fermenter against the batch size.
+`
+  .trim()
+  .split(/[|\n]/)
 
 /** The first argument of every tx() in a script, and what plural() counts. */
 const fromScript = (source, found) => {
@@ -69,6 +92,8 @@ export const collectTexts = () => {
       const [one, many] = [...call.matchAll(/'([^']+)'/g)].slice(-2).map((word) => word[1])
       found(`{0} ${many ?? `${one}s`}`)
     }
+    // And tx() written out there, for a word with a meaning after ##.
+    for (const [, text] of (descriptor.template?.content ?? '').matchAll(/(?<![$\w])tx\('([^'\\]+)'/g)) found(text)
     for (const script of [descriptor.script, descriptor.scriptSetup]) if (script) fromScript(script.content, found)
   }
   return texts

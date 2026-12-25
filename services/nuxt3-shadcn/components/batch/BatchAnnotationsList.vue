@@ -106,7 +106,7 @@ import {
   type AnnotationFilter,
   type BatchAnnotation,
 } from '@/composables/batchAnnotations'
-import { uiLocale } from '@/lib/translate'
+import { tx, uiLocale } from '@/lib/translate'
 
 const props = defineProps<{
   notes: BatchAnnotation[]
@@ -143,7 +143,7 @@ const fermenters = computed(() => {
   for (const id of Object.keys(props.deviceNames ?? {})) ids.add(Number(id))
   return [...ids]
     .sort((a, b) => a - b)
-    .map((id) => ({ key: `device-${id}`, name: props.deviceNames?.[String(id)] ?? `Device ${id}` }))
+    .map((id) => ({ key: `device-${id}`, name: props.deviceNames?.[String(id)] ?? tx('Device {0}', [id]) }))
 })
 
 const neutral = computed(() => (props.dark ? NEUTRAL_NOTE_COLOR.dark : NEUTRAL_NOTE_COLOR.light))
@@ -152,8 +152,8 @@ const colorOf = (note: BatchAnnotation) =>
 
 const fermenterOf = (note: BatchAnnotation) =>
   note.device_id == null
-    ? 'Whole batch'
-    : note.device_name ?? props.deviceNames?.[String(note.device_id)] ?? `Device ${note.device_id}`
+    ? tx('Whole batch')
+    : note.device_name ?? props.deviceNames?.[String(note.device_id)] ?? tx('Device {0}', [note.device_id])
 
 const stamp = (iso: string) =>
   new Date(iso).toLocaleString(uiLocale(), {

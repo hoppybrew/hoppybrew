@@ -293,13 +293,13 @@ export const BEVERAGE_TYPE_DEFINITIONS: Record<BeverageType, BeverageTypeDefinit
       },
     },
     brewDay: {
-      name: 'Brew Day',
-      inProgress: 'in Brew Day',
-      startLabel: 'Start Brew Day',
+      name: tx('Brew Day'),
+      inProgress: tx('in Brew Day'),
+      startLabel: tx('Start Brew Day'),
       planningHint:
-        'Finalise the recipe, equipment, water and schedule — then start brew day to advance the batch.',
-      sessionText: 'Active brewing session for',
-      notePlaceholder: 'Add brew day notes...',
+        tx('Finalise the recipe, equipment, water and schedule — then start brew day to advance the batch.'),
+      sessionText: tx('Active brewing session for'),
+      notePlaceholder: tx('Add brew day notes...'),
     },
     pitching: { calculator: true, note: null },
     // The guided brew day's own cards, so there is one list of them.
@@ -331,11 +331,11 @@ export const BEVERAGE_TYPE_DEFINITIONS: Record<BeverageType, BeverageTypeDefinit
       yeastTypes: YEAST_TYPES,
       // A juice is measured in litres, which a grain bill cannot hold.
       library: { fermentable: { except: ['Juice'] } },
-      fermentablesLabel: 'Fermentables',
-      miscsLabel: 'Miscellaneous',
+      fermentablesLabel: tx('Fermentables'),
+      miscsLabel: tx('Miscellaneous'),
       batchMisc: {
         title: tx('Miscellaneous'),
-        emptyText: 'No miscellaneous additions',
+        emptyText: tx('No miscellaneous additions'),
         types: BATCH_MISC_TYPES,
         uses: BATCH_MISC_USES,
         defaultType: 'Other',
@@ -381,31 +381,29 @@ export const BEVERAGE_TYPE_DEFINITIONS: Record<BeverageType, BeverageTypeDefinit
       },
     },
     brewDay: {
-      name: 'Must day',
-      inProgress: 'on its must day',
-      startLabel: 'Start must day',
+      name: tx('Must day'),
+      inProgress: tx('on its must day'),
+      startLabel: tx('Start must day'),
       planningHint:
-        'Finalise the juice, additives, yeast and schedule — then start must day to advance the batch.',
-      sessionText: 'Preparing the must for',
-      notePlaceholder: 'Add must day notes...',
+        tx('Finalise the juice, additives, yeast and schedule — then start must day to advance the batch.'),
+      sessionText: tx('Preparing the must for'),
+      notePlaceholder: tx('Add must day notes...'),
     },
     pitching: {
       calculator: false,
       note:
-        'One sachet of cider or wine yeast is made for up to about 23 L of juice: sprinkle it ' +
-        'on, no starter needed. Use two for more than that, or for a must above 1.080. Juice ' +
-        'is low in nutrients, so yeast nutrient helps it finish clean.',
+        tx('One sachet of cider or wine yeast is made for up to about 23 L of juice: sprinkle it on, no starter needed. Use two for more than that, or for a must above 1.080. Juice is low in nutrients, so yeast nutrient helps it finish clean.'),
     },
     steps: [
-      step('prepare_must', 'Prepare must', 'mdi:cup-water', 'brewing'),
-      step('treat_must', 'Treat must', 'mdi:pill', 'brewing', { optional: true, waitHours: 24 }),
-      step('pitch', 'Pitch yeast', 'mdi:flask', 'brewing'),
-      step('cleaning', 'Cleaning', 'mdi:broom', 'brewing'),
-      step('stabilise', 'Stabilise', 'mdi:shield-check', 'fermenting', {
+      step('prepare_must', tx('Prepare must'), 'mdi:cup-water', 'brewing'),
+      step('treat_must', tx('Treat must'), 'mdi:pill', 'brewing', { optional: true, waitHours: 24 }),
+      step('pitch', tx('Pitch yeast'), 'mdi:flask', 'brewing'),
+      step('cleaning', tx('Cleaning'), 'mdi:broom', 'brewing'),
+      step('stabilise', tx('Stabilise'), 'mdi:shield-check', 'fermenting', {
         optional: true,
         waitHours: 24,
       }),
-      step('back_sweeten', 'Back-sweeten', 'mdi:spoon-sugar', 'fermenting', { optional: true }),
+      step('back_sweeten', tx('Back-sweeten'), 'mdi:spoon-sugar', 'fermenting', { optional: true }),
     ],
     cleaningTasks: [
       { key: 'press', label: tx('Rinse the press, juicer or buckets before the juice dries on') },
@@ -432,13 +430,13 @@ export const BEVERAGE_TYPE_DEFINITIONS: Record<BeverageType, BeverageTypeDefinit
         fermentable: { only: ['Juice', 'Sugar'] },
         misc: { only: CIDER_MISC_TYPES },
       },
-      fermentablesLabel: 'Juice and sugars',
-      miscsLabel: 'Additives',
+      fermentablesLabel: tx('Juice and sugars'),
+      miscsLabel: tx('Additives'),
       // The same words as the recipe: an additive added on the batch reads
       // like one that came with the recipe.
       batchMisc: {
         title: tx('Additives'),
-        emptyText: 'No additives',
+        emptyText: tx('No additives'),
         types: CIDER_MISC_TYPES,
         uses: CIDER_MISC_USES,
         defaultType: 'Other',

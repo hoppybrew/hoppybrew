@@ -413,7 +413,7 @@ function enteredFields(): Record<string, unknown> {
 const styleId = ref<string>('')
 
 const isLoading = ref(false)
-const isLoadingTitle = ref('Loading...')
+const isLoadingTitle = ref(tx('Loading...'))
 const validationError = ref('')
 
 async function saveRecipe() {
@@ -429,7 +429,7 @@ async function saveRecipe() {
   }
   validationError.value = ''
   isLoading.value = true
-  isLoadingTitle.value = 'Saving...'
+  isLoadingTitle.value = tx('Saving...')
 
   // `style_id` only when one was picked. Left out rather than sent as null so
   // the key means "chosen" and nothing else.

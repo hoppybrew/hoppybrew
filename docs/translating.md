@@ -42,4 +42,7 @@ one part of the app still lacks.
   `tx('{0} of {1}', [done, all])`. Count with `plural(3, 'batch', 'batches')`.
 - **Never** wrap a value that is saved or compared, or something a brewer typed.
 - An English word with two meanings says which: `tx('Close##alike')`.
+- **Stored words** (an ingredient's type or use, a default task) stay English in the
+  database and are looked up where they are shown: `{{ tx(hop.use) }}`. List them in
+  `BY_VALUE` in `scripts/translations.mjs`.
 - Dates and prices take `uiLocale()` as their locale.

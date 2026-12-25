@@ -137,22 +137,22 @@ function handleEditBatch(batch: Batch) {
 }
 
 async function handleDeleteBatch(batch: Batch) {
-    if (!confirm('Are you sure you want to delete "' + batch.batch_name + '"?')) {
+    if (!confirm(tx('Are you sure you want to delete "{0}"?', [batch.batch_name]))) {
         return
     }
     const result = await remove(batch.id)
     if (result.error) {
-        alert('Failed to delete batch: ' + result.error.value)
+        alert(tx('Failed to delete batch: {0}', [result.error.value]))
     }
 }
 
 async function deleteBatch(id: string) {
-    if (!confirm('Are you sure you want to delete this batch?')) {
+    if (!confirm(tx('Are you sure you want to delete this batch?'))) {
         return
     }
     const result = await remove(id)
     if (result.error) {
-        alert('Failed to delete batch: ' + result.error.value)
+        alert(tx('Failed to delete batch: {0}', [result.error.value]))
     }
 }
 

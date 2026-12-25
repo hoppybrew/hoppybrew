@@ -227,6 +227,8 @@ import { onRefused } from '@/composables/useApi'
 import { useFermentationReadings, type FermentationReading } from '@/composables/useFermentationReadings'
 import { usePressureUnit } from '@/composables/usePressureUnit'
 import { formatPressureFromBar } from '~/lib/pressure'
+import { plural as countOf } from '@/lib/plural'
+import { tx } from '@/lib/translate'
 
 const props = defineProps<{
   batchId: number | string
@@ -327,7 +329,7 @@ const sourceKey = (r: FermentationReading) => (r.device_id == null ? 'manual' : 
 const sourceName = (key: string) => {
   if (key === 'manual') return MANUAL_SOURCE_NAME
   const id = key.replace('device-', '')
-  return props.deviceNames[id] || `Device ${id}`
+  return props.deviceNames[id] || tx('Device {0}', [id])
 }
 
 const colorFor = (r: FermentationReading) => props.colors?.[sourceKey(r)] ?? 'hsl(var(--neutral))'
@@ -434,7 +436,7 @@ function saved<T>(request: Promise<T>): Promise<T> {
   return request.catch(
     onRefused((error): never => {
       const detail = (error.body as { detail?: unknown } | null)?.detail
-      throw new Error(typeof detail === 'string' ? detail : 'The change was not saved')
+      throw new Error(typeof detail === 'string' ? detail : tx('The change was not saved'))
     })
   )
 }
@@ -446,13 +448,13 @@ const run = async (work: () => Promise<string>) => {
     message.value = await work()
     emit('changed')
   } catch (err) {
-    message.value = `Error: ${(err as Error).message}`
+    message.value = tx('Error: {0}', [(err as Error).message])
   } finally {
     busy.value = false
   }
 }
 
-const plural = (n: number) => `${n} reading${n === 1 ? '' : 's'}`
+const plural = (n: number) => countOf(n, 'reading')
 
 const setExcluded = (ids: number[], excluded: boolean) =>
   run(async () => {
@@ -463,12 +465,12 @@ const setExcluded = (ids: number[], excluded: boolean) =>
       })
     )
     return excluded
-      ? `${plural(result.count)} hidden from the chart.`
-      : `${plural(result.count)} back on the chart.`
+      ? tx('{0} hidden from the chart.', [plural(result.count)])
+      : tx('{0} back on the chart.', [plural(result.count)])
   })
 
 const deleteIds = (ids: number[]) => {
-  if (!confirm(`Delete ${plural(ids.length)} permanently? Hiding them from the chart can be undone; this cannot.`)) return
+  if (!confirm(tx('Delete {0} permanently? Hiding them from the chart can be undone; this cannot.', [plural(ids.length)]))) return
   return run(async () => {
     const result = await saved(
       deleteReadings(props.batchId, {
@@ -476,7 +478,7 @@ const deleteIds = (ids: number[]) => {
       })
     )
     selected.value = new Set()
-    return `${plural(result.count)} deleted.`
+    return tx('{0} deleted.', [plural(result.count)])
   })
 }
 
@@ -545,7 +547,7 @@ const excludeWindow = () => {
   const body = selection.body
   return run(async () => {
     const result = await saved(excludeReadings(props.batchId, body))
-    return `${plural(result.count)} hidden from the chart.`
+    return tx('{0} hidden from the chart.', [plural(result.count)])
   })
 }
 
