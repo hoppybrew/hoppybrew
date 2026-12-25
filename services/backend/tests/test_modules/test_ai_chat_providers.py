@@ -543,3 +543,28 @@ def test_no_tools_is_no_key_and_not_an_empty_list(fake, provider):
     fake.says(FAKES[provider]("{}"))
     run_round(about_a_picture(fake, provider))
     assert not {"tools", "tool_choice", "cache_control"} & set(fake.posts[0])
+
+
+def test_calls_without_a_number_stay_apart():
+    """Two whole calls in one piece, one in the next, and no ``index`` (#155)."""
+    talk = providers.CompatibleConversation(
+        providers.Connection(providers.COMPATIBLE, "http://server/v1", "m"), "", [], "Hi", []
+    )
+    talk._reset()
+
+    def piece(*calls):
+        talk._read({"choices": [{"delta": {"tool_calls": [
+            {"id": i, "function": {"name": name, "arguments": json.dumps({"q": i})}}
+            for i, name in calls
+        ]}}]})
+
+    piece(("a", "get_recipe"), ("b", "list_batches"))
+    piece(("c", "list_stock"))
+    talk._stop = "tool_calls"
+    talk._finish()
+
+    assert [(c.id, c.name, c.arguments, c.broken) for c in talk.calls] == [
+        ("a", "get_recipe", {"q": "a"}, False),
+        ("b", "list_batches", {"q": "b"}, False),
+        ("c", "list_stock", {"q": "c"}, False),
+    ]

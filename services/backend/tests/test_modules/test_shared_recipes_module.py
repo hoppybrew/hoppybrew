@@ -201,6 +201,21 @@ def test_the_last_copy_is_used_when_the_address_does_not_answer(site, clock):
     assert library.list_recipes()["status"] == "fresh"
 
 
+def test_while_somebody_else_asks_the_last_answer_counts(site, clock):
+    """Being refreshed is not "cannot be reached"; having failed is (#157)."""
+    library.list_recipes()
+    copy = library._copy_of(BASE + "index.json")
+    clock.now += library.FRESH_SECONDS + 1
+    with copy.lock:
+        assert library.list_recipes()["status"] == "fresh"
+
+    site.down = requests.ConnectionError()
+    assert library.list_recipes()["status"] == "cached"
+    clock.now += library.RETRY_SECONDS + 1
+    with copy.lock:
+        assert library.list_recipes()["status"] == "cached"
+
+
 def test_a_failure_is_not_repeated_on_every_click(site, clock):
     site.down = requests.ConnectionError()
     for _ in range(5):

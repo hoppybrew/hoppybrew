@@ -223,7 +223,9 @@ def run(engine, contents: Optional[archive.Contents] = None) -> None:
         state = folder.read_state("previous")
         if not state:
             raise BackupError(messages.NOTHING_TO_UNDO, 404)
-        contents = archive.read(folder.work("previous", "database.zip"))
+        contents = archive.read(
+            folder.work("previous", "database.zip"), unpacked_here=False
+        )
         incoming = folder.make("previous", "files")
         # Also when there were none before: then the backup's go away again.
         pictures = state["product_pictures"]

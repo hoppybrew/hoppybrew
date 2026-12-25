@@ -650,18 +650,18 @@ class CompatibleConversation(Conversation):
         choice = _dict(choices[0])
         self._stop = _text(choice.get("finish_reason")) or self._stop
         delta = _dict(choice.get("delta"))
-        for position, part in enumerate(_list(delta.get("tool_calls"))):
-            self._tool_part(position, _dict(part))
+        for part in _list(delta.get("tool_calls")):
+            self._tool_part(_dict(part))
         piece = self._piece(delta.get("content"))
         self._answer = self._grow(self._answer, piece, MAX_ANSWER_CHARS)
         return piece
 
-    def _tool_part(self, position, part):
+    def _tool_part(self, part):
         # Pieces of one call share an index; a server that leaves it out sends
         # each call whole.
         index = _count(part.get("index"))
         if index is None:
-            index = position + len(self._parts)
+            index = max(self._parts, default=-1) + 1
         if index not in self._parts and len(self._parts) >= MAX_TOOL_CALLS:
             raise AIError("bad_answer", "Too many tool calls at once.")
         call = self._parts.setdefault(index, {"id": "", "name": "", "arguments": ""})
