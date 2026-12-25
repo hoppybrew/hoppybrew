@@ -1715,8 +1715,6 @@ exports[`useSupplierScraper > handles a refusal the same way 1`] = `
     "rejected": "The file is too large for the server to accept. Try a smaller file.",
     "status": null,
   },
-  "link": null,
-  "linkError": "Failed to link product",
   "list": [],
   "listError": "Failed to fetch suppliers",
   "logged": [
@@ -1726,7 +1724,6 @@ exports[`useSupplierScraper > handles a refusal the same way 1`] = `
     "Error creating scraper config:",
     "Error saving scraper config:",
     "Error importing CSV:",
-    "Error linking product:",
   ],
   "one": null,
   "product": null,
@@ -1800,22 +1797,13 @@ exports[`useSupplierScraper > handles a refusal the same way 1`] = `
       "url": "/api/supplier-products/9",
     },
     {
-      "body": {
-        "item_id": 1,
-        "item_type": "misc",
-        "manually_reviewed": false,
-      },
-      "method": "POST",
-      "url": "/api/suppliers/7/products/9/link",
-    },
-    {
       "body": null,
       "method": "DELETE",
       "url": "/api/supplier-products/9",
     },
   ],
   "state": {
-    "error": "Failed to link product",
+    "error": null,
     "loading": false,
     "stats": {
       "activeSuppliers": 0,
@@ -2514,55 +2502,6 @@ exports[`useSupplierScraper > sends the same request from every function and lea
       "error": null,
       "loading": false,
       "products": [],
-      "scraperLogs": [],
-      "selectedSupplier": {
-        "id": 7,
-        "path": "/api/suppliers/7",
-        "pending_review_count": 1,
-        "total": 12,
-        "unmatched_count": 3,
-      },
-      "stats": {
-        "activeSuppliers": 0,
-        "pendingReview": 1,
-        "totalProducts": 12,
-        "totalSuppliers": 0,
-        "unmatchedProducts": 3,
-      },
-      "suppliers": [],
-    },
-  },
-  "linkProduct": {
-    "result": {
-      "id": 7,
-      "path": "/api/suppliers/7/products/9/link",
-      "pending_review_count": 1,
-      "total": 12,
-      "unmatched_count": 3,
-    },
-    "sent": [
-      {
-        "body": {
-          "item_id": 3,
-          "item_type": "hop",
-          "manually_reviewed": true,
-        },
-        "method": "POST",
-        "url": "/api/suppliers/7/products/9/link",
-      },
-    ],
-    "state": {
-      "error": null,
-      "loading": false,
-      "products": [
-        {
-          "id": 7,
-          "path": "/api/supplier-products",
-          "pending_review_count": 1,
-          "total": 12,
-          "unmatched_count": 3,
-        },
-      ],
       "scraperLogs": [],
       "selectedSupplier": {
         "id": 7,

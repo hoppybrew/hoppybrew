@@ -37,6 +37,12 @@ describe('tx', () => {
     expect(tx('About {0}', ['beer'])).toBe('O: beer')
   })
 
+  it('puts a space before a word where English goes on with a comma', () => {
+    setLanguage('sk', { ', or import yours from': 'alebo importuj svoje z', ', and': ', a' })
+    expect(tx(', or import yours from')).toBe(' alebo importuj svoje z')
+    expect(tx(', and')).toBe(', a')
+  })
+
   it('tells two meanings of a word apart', () => {
     expect(tx('Close##alike')).toBe('Close')
     setLanguage('sk', { Close: 'Zavrieť', 'Close##alike': 'Podobné' })

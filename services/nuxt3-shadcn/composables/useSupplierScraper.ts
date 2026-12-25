@@ -267,7 +267,6 @@ export const useSupplierScraper = () => {
     deleteProduct,
     fetchProductPriceHistory,
     findMatches,
-    linkProduct,
     matchAllProducts,
   } = supplierProductRequests({ buildUrl, products, loading, error, rememberProductTotals })
 
@@ -316,7 +315,6 @@ export const useSupplierScraper = () => {
     
     // Matching
     findMatches,
-    linkProduct,
     matchAllProducts,
     
     // Utilities

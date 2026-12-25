@@ -61,7 +61,8 @@ install: frontend-install
 # reads the root VERSION and test_frontend_api_contract reads the frontend
 # sources, so copying only services/backend fails both. node_modules, build
 # output and git metadata are left out of the copy. pip downloads are cached
-# in the hoppybrew-pip-cache volume.
+# in the hoppybrew-pip-cache volume. libpq5 is what psycopg needs and the slim
+# image lacks; the app's Dockerfile installs it too (#149).
 #
 # The frontend suite runs on the host after `yarn install --frozen-lockfile`
 # (as CI does); a node_modules older than the lockfile is the usual reason a
@@ -77,6 +78,7 @@ test-backend:
 	docker run --rm -v "$(CURDIR)":/src:ro -v hoppybrew-pip-cache:/root/.cache/pip \
 	  -e TESTING=1 -e TEST_DATABASE_URL=sqlite:///./tmp_test.db -e PYTHONPATH=/repo/services/backend \
 	  $(PY_IMAGE) sh -ec 'mkdir /repo; cd /src; tar $(TEST_COPY_EXCLUDES) -cf - . | tar -xf - -C /repo; \
+	    apt-get update -qq; apt-get install -y -qq --no-install-recommends libpq5 >/dev/null; \
 	    cd /repo/services/backend; pip install -q -r requirements.txt; \
 	    python -m flake8 .; \
 	    python -m pytest -q --cov=. --cov-report=term-missing --cov-fail-under=70'

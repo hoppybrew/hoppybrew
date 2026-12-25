@@ -4,7 +4,7 @@ import io
 import re
 
 from api.endpoints.recipes import _beerxml_hop_kg_to_grams
-from modules.beerxml_exporter import _hop_grams_to_kg
+from modules.beerxml_exporter import _grams_to_kg
 
 # Minimal importable BeerXML; hop AMOUNT is 0.0283 kg (≈ 1 oz ≈ 28.3 g).
 SAMPLE = b"""<?xml version="1.0" encoding="utf-8"?>
@@ -39,9 +39,9 @@ SAMPLE = b"""<?xml version="1.0" encoding="utf-8"?>
 def test_conversion_helpers_roundtrip():
     grams = _beerxml_hop_kg_to_grams(0.0283)
     assert round(grams, 1) == 28.3
-    assert round(_hop_grams_to_kg(grams), 4) == 0.0283
+    assert round(_grams_to_kg(grams), 4) == 0.0283
     assert _beerxml_hop_kg_to_grams(None) is None
-    assert _hop_grams_to_kg(None) is None
+    assert _grams_to_kg(None) is None
 
 
 def test_beerxml_import_normalizes_hops_to_grams(client):

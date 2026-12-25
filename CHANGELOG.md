@@ -38,6 +38,18 @@ and do not link to issues here.
 - `SECRET_KEY` and `DATABASE_PASSWORD` can come from files, with `SECRET_KEY_FILE` and
   `DATABASE_PASSWORD_FILE`.
 
+### Fixed
+
+- **BeerXML: weighed yeast and small additions.** They came in a thousand times too small,
+  and went out a thousand times too large for other brewing programs. Files made by an
+  older HoppyBrew are still read correctly where they can be told apart (#153).
+- Slovak and Czech: a missing space after some links.
+- A product you unlink counts as unlinked everywhere, and **Match All** leaves a product
+  alone that you linked yourself (#150).
+- For programs that use the API: `/recipes/hops`, `/recipes/miscs`, `/recipes/yeasts` and
+  `/recipes/fermentables` answer again (#151), and a negative page size or offset in the
+  stock lists is refused (#148).
+
 ## [2.17.0] - 2026-12-25
 
 ### Added

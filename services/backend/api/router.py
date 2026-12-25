@@ -111,6 +111,11 @@ _ADMIN = [Depends(require_admin_if_auth_enabled)]
 # create the router and include all the routers from the endpoints folder
 
 router = APIRouter()
+# Before the recipes: /recipes/hops would otherwise be read as a recipe's id (#151).
+router.include_router(hops.router, tags=["hops"], dependencies=_READ_WRITE)
+router.include_router(miscs.router, tags=["miscs"], dependencies=_READ_WRITE)
+router.include_router(yeasts.router, tags=["yeasts"], dependencies=_READ_WRITE)
+router.include_router(fermentables.router, tags=["fermentables"], dependencies=_READ_WRITE)
 router.include_router(recipes.router, tags=["recipes"], dependencies=_READ_WRITE)
 # Make it mine: anyone signed in looks at the plan, a writer saves.
 router.include_router(make_it_mine.router, tags=["recipes"], dependencies=_READ_WRITE)
@@ -119,10 +124,6 @@ router.include_router(batches.router, tags=["batches"], dependencies=_READ_WRITE
 router.include_router(
     shared_recipes.router, tags=["shared_recipes"], dependencies=_READ_WRITE
 )
-router.include_router(hops.router, tags=["hops"], dependencies=_READ_WRITE)
-router.include_router(miscs.router, tags=["miscs"], dependencies=_READ_WRITE)
-router.include_router(yeasts.router, tags=["yeasts"], dependencies=_READ_WRITE)
-router.include_router(fermentables.router, tags=["fermentables"], dependencies=_READ_WRITE)
 router.include_router(health.router, tags=["health"])  # public: monitoring probes
 router.include_router(logs.router, tags=["logs"], dependencies=_ADMIN)
 router.include_router(questions.router, tags=["questions"], dependencies=_WRITE)
