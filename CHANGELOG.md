@@ -12,6 +12,16 @@ and do not link to issues here.
 
 ## [Unreleased]
 
+**Database:** a new empty column, `ai_proposals.batch_id`. The upgrade adds it by
+itself.
+
+### Added
+
+- **The AI chat can choose the profiles of a batch.** Open the batch and ask for its
+  mash, target water or fermentation profile. A card shows which of your profiles it
+  suggests and why, and **Apply to this batch** sets them. Nothing changes before
+  you press it.
+
 ## [2.15.0] - 2026-12-25
 
 Turn a recipe into one you can buy and brew.
