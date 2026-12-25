@@ -22,6 +22,8 @@ A failing commit propagates unchanged, for the router to handle as before.
 
 from __future__ import annotations
 
+import re
+
 from logger_config import get_logger
 from typing import List, Optional
 
@@ -237,6 +239,30 @@ def beerxml_hop_kg_to_grams(amount: Optional[float]) -> Optional[float]:
         return float(amount) * GRAMS_PER_KILOGRAM
     except (TypeError, ValueError):
         return amount
+
+
+_SHOWN_GRAMS = re.compile(r"^\s*(\d+(?:[.,]\d+)?)\s*(?:g|grams?)\s*$", re.IGNORECASE)
+
+
+def beerxml_weighed_to_grams(row, *, already_grams_from: Optional[float] = None) -> Optional[float]:
+    """The AMOUNT of a BeerXML yeast or misc as the app keeps it (#153).
+
+    A weighed one is in kilograms in BeerXML and in grams here. One that is not
+    weighed (packs, litres) stays as it is.
+
+    HoppyBrew up to 2.17.0 wrote the grams themselves. Such a file is known by
+    its display text, which says the same number in grams, or by a weight of
+    ``already_grams_from`` or more, which no brewer means in kilograms.
+    """
+    amount = row.amount
+    if amount is None or not row.amount_is_weight:
+        return amount
+    if already_grams_from is not None and amount >= already_grams_from:
+        return amount
+    shown = _SHOWN_GRAMS.match(row.display_amount or "")
+    if amount and shown and abs(float(shown.group(1).replace(",", ".")) - amount) < 0.01 * amount:
+        return amount
+    return amount * GRAMS_PER_KILOGRAM
 
 
 # --------------------------------------------------------------------------
@@ -1538,7 +1564,8 @@ def import_beerxml(db: Session, content: bytes, owner_id: Optional[int]):
                     version=yeast.version,
                     type=yeast.type,
                     form=yeast.form,
-                    amount=yeast.amount,
+                    # A kilogram of yeast is no recipe: that is an old file in grams.
+                    amount=beerxml_weighed_to_grams(yeast, already_grams_from=1),
                     amount_is_weight=yeast.amount_is_weight,
                     laboratory=yeast.laboratory,
                     product_id=yeast.product_id,
@@ -1567,7 +1594,7 @@ def import_beerxml(db: Session, content: bytes, owner_id: Optional[int]):
                     version=misc.version,
                     type=misc.type,
                     use=misc.use,
-                    amount=misc.amount,
+                    amount=beerxml_weighed_to_grams(misc),
                     time=misc.time,
                     amount_is_weight=misc.amount_is_weight,
                     use_for=misc.use_for,

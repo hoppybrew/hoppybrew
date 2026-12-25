@@ -4283,7 +4283,6 @@
   "Failed to create product": "Produkt sa nepodarilo vytvoriť",
   "Failed to fetch price history": "Vývoj ceny sa nepodarilo načítať",
   "Failed to find matches": "Zhody sa nepodarilo nájsť",
-  "Failed to link product": "Produkt sa nepodarilo prepojiť",
   "Failed to fetch suppliers": "Dodávateľov sa nepodarilo načítať",
   "Failed to fetch supplier": "Dodávateľa sa nepodarilo načítať",
   "Failed to fetch scraper config": "Nastavenie načítavania sa nepodarilo načítať",

@@ -1428,6 +1428,10 @@ def unlink_from_library(db: Session, product_id: int) -> supplier_models.Supplie
     db_product.library_fermentable_id = None
     db_product.library_hop_id = None
     db_product.library_yeast_id = None
+    # A match made by Match All goes too, or the product would still be linked (#150).
+    db_product.matched_item_type = None
+    db_product.matched_item_id = None
+    db_product.matched_at = None
     db_product.match_confidence = None
     db_product.match_status = "pending"
     db_product.manually_reviewed = False
