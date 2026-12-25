@@ -71,9 +71,14 @@ describe.each(readdirSync('public/locales'))('%s', (file) => {
   })
 })
 
-it('speaks Slovak brewer to brewer: informal', () => {
-  const catalogue: Catalogue = JSON.parse(readFileSync('public/locales/sk.json', 'utf8'))
-  const formal = /(?<!\p{L})(vy|vás|vám|vami|váš\p{L}*|vaš\p{L}*|ste|môžete|chcete|máte|pridajte|vyberte|zadajte|skúste)(?!\p{L})/iu
+/** Words of the polite form, and "you did" with a gender in it. */
+const FORMAL: Record<string, RegExp> = {
+  sk: /(?<!\p{L})(vy|vás|vám|vami|váš\p{L}*|vaš\p{L}*|ste|môžete|chcete|máte|pridajte|vyberte|zadajte|skúste)(?!\p{L})/iu,
+  cs: /(?<!\p{L})(vy|vás|vám|vámi|váš|vaš\p{L}*|jste|můžete|chcete|máte|přidejte|vyberte|zadejte|zkuste)(?!\p{L})|(?<!\p{L})\p{L}+[lv]a? (jsi|sis|ses)(?!\p{L})/iu,
+}
+
+it.each(Object.entries(FORMAL))('speaks %s brewer to brewer: informal', (code, formal) => {
+  const catalogue: Catalogue = JSON.parse(readFileSync(`public/locales/${code}.json`, 'utf8'))
   const texts = Object.values(catalogue).flatMap((text) => (typeof text === 'string' ? [text] : Object.values(text)))
   expect(texts.filter((text) => formal.test(text))).toEqual([])
 })

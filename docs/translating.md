@@ -1,7 +1,7 @@
 # Translating HoppyBrew
 
-HoppyBrew is written in English and can show other languages. Slovak is the
-first one. A text without a translation is shown in English, so a language can
+HoppyBrew is written in English and can show other languages. Slovak and
+Czech are complete. A text without a translation is shown in English, so a language can
 be added bit by bit. Everybody picks their own in **Settings → Language**.
 
 ## Improve a language
@@ -22,7 +22,7 @@ the English text on the left, the translation on the right.
   of [`Intl.PluralRules`](https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Intl/PluralRules).
 - `{0:t}` translates the value as well, for a word such as "beer".
 - Do not change the English side: it is how the app finds the text.
-- HoppyBrew talks brewer to brewer. Use the informal form (Slovak: "ty"), and
+- HoppyBrew talks brewer to brewer. Use the informal form (Slovak and Czech: "ty"), and
   avoid wording that assumes the reader is a man or a woman.
 
 The flavour wheel has two extras, and neither is counted as missing:

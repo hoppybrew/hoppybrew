@@ -12,6 +12,7 @@ const codes = LANGUAGES.map((language) => language.code).filter((code) => code !
 /** A few words per language that somebody would type, and what they mean. */
 const TYPED: Record<string, Record<string, string>> = {
   sk: { mydlo: 'soapy', náplasť: 'plaster', kartón: 'cardboard', maslové: 'butter', ocot: 'vinegar' },
+  cs: { mýdlo: 'soapy', náplast: 'plaster', karton: 'cardboard', máslové: 'butter', letinka: 'skunk' },
 }
 
 describe.each(codes)('the flavour wheel in %s', (code) => {

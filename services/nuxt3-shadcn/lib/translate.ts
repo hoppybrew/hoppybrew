@@ -21,6 +21,7 @@ export type Catalogue = Record<string, Translation>
 export const LANGUAGES = [
   { code: 'en', name: 'English' },
   { code: 'sk', name: 'Slovenčina' },
+  { code: 'cs', name: 'Čeština' },
 ] as const
 export type LanguageCode = (typeof LANGUAGES)[number]['code']
 

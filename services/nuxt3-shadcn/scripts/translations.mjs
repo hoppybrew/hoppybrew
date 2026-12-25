@@ -95,8 +95,11 @@ export const OPTIONAL = new Set(
   ])
 )
 
-/** Every text of the app, with the files that show it. */
-export const collectTexts = () => {
+let collected = null
+/** Every text of the app, with the files that show it. Read once: the Vue parser keeps the tree this changes. */
+export const collectTexts = () => (collected ??= readTexts())
+
+const readTexts = () => {
   const texts = new Map(BY_VALUE.map((word) => [word, new Set()]))
   for (const text of textsOf(FLAVOUR_SOURCES, FLAVOUR_FIELDS)) texts.set(text, new Set(['lib/flavours/data.ts']))
   for (const text of textsOf(FINDER_CONTENT, FINDER_FIELDS)) texts.set(text, new Set(['lib/flavours/finder.ts']))

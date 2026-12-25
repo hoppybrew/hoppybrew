@@ -14,9 +14,9 @@ and do not link to issues here.
 
 ### Added
 
-- **HoppyBrew in Slovak.** Choose it in **Settings → Language**. The whole app is
-  translated, with the flavour wheel and its cards, and you can search the wheel in
-  Slovak. Recipes, notes, product names and the notifications on your phone stay in
+- **HoppyBrew in Slovak and Czech.** Choose your language in **Settings → Language**.
+  The whole app is translated, with the flavour wheel and its cards, and you can
+  search the wheel in your language too. Recipes, notes, product names and the notifications on your phone stay in
   the language they were written in. How to help or add a language is in
   [docs/translating.md](docs/translating.md).
 - **A yearly record to print.** **Batches → Yearly record** lists what you brewed in a
