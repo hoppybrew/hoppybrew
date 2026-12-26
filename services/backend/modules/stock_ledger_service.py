@@ -42,7 +42,8 @@ from Database.Schemas.strict_input import numeric_column_bound
 from Database.timestamps import utc_now
 from modules.batch_service import brewer_day
 from modules.vat_setting import stamp_install_rate
-from modules.wanted_item_cost import convert_units, estimate_wanted_cost
+from Services.currency_service import get_currency_service
+from modules.wanted_item_cost import convert_units, estimate_wanted_cost, price_in_eur
 
 
 class StockLedgerError(Exception):
@@ -1021,6 +1022,7 @@ def linked_product_summary(product: SupplierProduct) -> dict:
         "supplier_id": product.supplier_id,
         "price": _as_float(product.price),
         "currency": product.currency or "EUR",
+        "price_eur": price_in_eur(product),
         "package_size": product.package_size,
         "package_unit": product.package_unit,
         "package_size_value": _as_float(product.package_size_value),
@@ -1098,9 +1100,16 @@ def add_to_shopping_list(db: Session, item) -> WantedItem:
     """Add item to shopping list; ``item`` is a ``WantedItemCreate``.
 
     A row linked to a product and given no category takes the product's
-    (#719.10).
+    (#719.10). The estimate is kept in EUR (#198): one given in
+    ``estimated_currency`` is converted, and dropped when there is no rate.
     """
-    db_item = WantedItem(**item.model_dump())
+    values = item.model_dump(exclude={"estimated_currency"})
+    if values.get("estimated_cost") is not None and item.estimated_currency:
+        in_eur = get_currency_service().to_eur(
+            values["estimated_cost"], item.estimated_currency
+        )
+        values["estimated_cost"] = None if in_eur is None else _storable_cost(float(in_eur))
+    db_item = WantedItem(**values)
     if not db_item.category and db_item.product_id is not None:
         product = db.query(SupplierProduct).filter(
             SupplierProduct.id == db_item.product_id).first()
@@ -1125,6 +1134,7 @@ def add_product_to_shopping_list(
     if not product:
         raise ProductNotFound()
 
+    estimate = estimate_wanted_cost(product, quantity, "pkg")
     db_item = WantedItem(
         product_id=product_id,
         category=item_category_for_product(product.category),
@@ -1141,8 +1151,8 @@ def add_product_to_shopping_list(
         # where we intend to order it from (even before the item is marked "ordered").
         ordered_from_supplier_id=product.supplier_id,
         # ``is not None``: a product priced at 0 is estimated at 0 (#561).
-        estimated_cost=_storable_cost(float(product.price) * quantity)
-        if product.price is not None else None,
+        # In EUR, whatever the shop charges in (#198).
+        estimated_cost=None if estimate is None else _storable_cost(estimate),
     )
 
     db.add(db_item)

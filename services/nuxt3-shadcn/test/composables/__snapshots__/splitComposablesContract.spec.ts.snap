@@ -813,37 +813,6 @@ exports[`useBatches > sends the same request from every function and leaves the 
       "loading": false,
     },
   },
-  "startBatch": {
-    "result": {
-      "id": 99,
-    },
-    "sent": [
-      {
-        "body": {
-          "recipe_id": 1,
-        },
-        "method": "$fetch POST",
-        "url": "/batches",
-      },
-    ],
-    "state": {
-      "batches": [
-        {
-          "id": 7,
-          "path": "/batches/7/scale",
-          "pending_review_count": 1,
-          "total": 12,
-          "unmatched_count": 3,
-        },
-      ],
-      "currentBatch": {
-        "id": "7",
-        "status": "packaging",
-      },
-      "error": null,
-      "loading": false,
-    },
-  },
   "update": {
     "result": {
       "batch": {

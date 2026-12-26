@@ -18,7 +18,6 @@ import {
   recipeEditFormFrom,
   recipeEditPatch,
   recipeEditStyleId,
-  recipeStartBatchBody,
   recipeStockLinkPairs,
 } from '@/composables/recipeDetail'
 import { getBeerHexFromColor } from '@/lib/beerColor'
@@ -205,28 +204,6 @@ describe('recipeEditPatch', () => {
       fg: null,
       notes: '',
     })
-  })
-})
-
-describe('the batch Make it mine starts', () => {
-  it('creates batch 1 of the recipe, brewed today', () => {
-    const body = recipeStartBatchBody(RECIPE, '42', '2026-12-12')
-    expect(body).toEqual({
-      recipe_id: 42,
-      batch_name: 'Citrus IPA - Batch 1',
-      batch_number: 1,
-      batch_size: 21.5,
-      brewer: 'Alice',
-      brew_date: '2026-12-12',
-    })
-    expect(Object.keys(body)).toEqual([
-      'recipe_id', 'batch_name', 'batch_number', 'batch_size', 'brewer', 'brew_date',
-    ])
-  })
-
-  it('defaults the size to 20 and the brewer to an empty string', () => {
-    const bare = { name: 'Bare', batch_size: 0 } as Recipe
-    expect(recipeStartBatchBody(bare, '5', '2026-12-12')).toMatchObject({ batch_size: 20, brewer: '' })
   })
 })
 

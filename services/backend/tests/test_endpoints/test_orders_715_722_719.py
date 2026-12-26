@@ -24,6 +24,7 @@ import api.endpoints.order_attachments as order_attachments_module
 from Database.Models.order_attachments import OrderAttachment
 from Database.Models.stock_ledger import WantedItem
 from Database.Models.Suppliers.supplier import ScrapingSupplier, SupplierProduct
+from Services.currency_service import DEFAULT_RATES
 
 
 @pytest.fixture()
@@ -315,6 +316,7 @@ def test_rows_carry_their_linked_product(client, db_session):
         "supplier_id": shop.id,
         "price": 3490.0,
         "currency": "HUF",
+        "price_eur": pytest.approx(3490 * float(DEFAULT_RATES["HUF"])),
         "package_size": "5kg",
         "package_unit": "kg",
         "package_size_value": 5.0,

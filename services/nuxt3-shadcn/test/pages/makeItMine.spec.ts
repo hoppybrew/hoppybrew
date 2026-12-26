@@ -13,7 +13,6 @@ const chat = { enabled: ref(false), draft: ref(''), open: ref(false), newChat: v
 vi.mock('@/composables/useAiChat', () => ({ useAiChat: () => chat, useAiPage: () => {} }))
 
 const FIGURES = { og: 1.062, fg: 1.012, abv: 6.6, ibu: 24, srm: 18 }
-const startBatch = vi.fn(async (_body: unknown) => ({ id: 9 }))
 const push = vi.fn()
 const readOnly = ref(false)
 let plan: ReturnType<typeof examplePlan>
@@ -51,7 +50,6 @@ beforeEach(() => {
   specGlobals.useHead = vi.fn()
   vi.stubGlobal('useRoute', () => ({ params: { id: '7' }, query: {} }))
   vi.stubGlobal('useRouter', () => ({ push }))
-  vi.stubGlobal('useBatches', () => ({ startBatch }))
   vi.stubGlobal('useCurrentUser', () => ({ loaded: ref(true), readOnly, load: vi.fn() }))
   vi.stubGlobal('fetch', vi.fn(async (url: string, init: RequestInit = {}) => {
     const answer = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } })
@@ -129,10 +127,8 @@ describe('Make it mine', () => {
     expect(body.shopping.map((row: any) => row.category)).toContain('shipping')
     expect(by('mine-saved').text()).toContain('7 lines went on your shopping list. Nothing is ordered yet.')
 
-    await by('plan-brew').trigger('click')
-    await settle()
-    expect(startBatch.mock.calls[0][0]).toMatchObject({ recipe_id: 12 })
-    expect(push).toHaveBeenCalledWith('/batches/9')
+    // The new-batch form, as from any recipe: it finds the next number (#199).
+    expect(by('plan-brew').attributes('href')).toBe('/batches/newBatch?recipe=12')
   })
 
   it('says why it cannot be done, and what a refused save said', async () => {

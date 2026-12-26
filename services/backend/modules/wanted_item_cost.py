@@ -31,6 +31,8 @@ import math
 import re
 from typing import Optional
 
+from Services.currency_service import get_currency_service
+
 # Canonical unit -> (family, size in the family's base unit).
 _UNITS = {
     "mg": ("mass", 0.001),
@@ -114,13 +116,26 @@ def pack_size_in(product, unit: Optional[str]) -> Optional[float]:
     return convert_units(stored, stored_unit, unit)
 
 
-def estimate_wanted_cost(product, quantity, unit: Optional[str]) -> Optional[float]:
-    """The cost of ``quantity`` ``unit`` of ``product``, rounded to cents.
+def price_in_eur(product) -> Optional[float]:
+    """The pack price in EUR, unrounded: the shopping list adds up in EUR (#198).
 
-    ``None`` when the product has no price or the amount cannot be put in
-    terms of its packs.
+    ``None`` with no price, or in a currency there is no rate for.
     """
     price = _to_float(getattr(product, "price", None))
+    if price is None:
+        return None
+    return _to_float(
+        get_currency_service().to_eur(price, getattr(product, "currency", None))
+    )
+
+
+def estimate_wanted_cost(product, quantity, unit: Optional[str]) -> Optional[float]:
+    """The cost of ``quantity`` ``unit`` of ``product`` in EUR, rounded to cents.
+
+    ``None`` when the product has no price (``price_in_eur``) or the amount
+    cannot be put in terms of its packs.
+    """
+    price = price_in_eur(product)
     qty = _to_float(quantity)
     if price is None or qty is None:
         return None

@@ -24,7 +24,7 @@ import {
 } from '~/composables/supplierCost'
 import { productImageSrc } from '~/composables/productImage'
 import { inOrder, orderSupplierKey } from '~/composables/orderList'
-import { LEGACY_VAT_RATE, orderCostTotals, vatLabel } from '~/composables/orderTotals'
+import { formatMoney, LEGACY_VAT_RATE, orderCostTotals, vatLabel } from '~/composables/orderTotals'
 import { tx, uiLocale } from '@/lib/translate'
 
 export type ShoppingListGroupBy = 'status' | 'category' | 'supplier' | 'none'
@@ -119,6 +119,14 @@ export interface ShoppingListProduct extends PricedProduct {
   image_url?: string | null
   image_local_path?: string | null
   currency?: string | null
+  /** The price in EUR at the server's rate; null when it has none (#198). */
+  price_eur?: number | null
+}
+
+/** The product with its price in EUR, the list's currency; no price when that is not known. */
+const pricedInEuro = <P extends PricedProduct & Pick<ShoppingListProduct, 'currency' | 'price_eur'>>(p: P): P => {
+  const own = (p.currency || 'EUR').toUpperCase() === 'EUR' ? p.price : null
+  return { ...p, price: p.price_eur ?? own }
 }
 
 /** Euros the German way; nothing, NaN and 0 show as a dash. */
@@ -323,11 +331,12 @@ export function wantedItemLineCost(
   const p = productById.get(item.product_id)
   if (!p || p.price == null) return null
 
-  const total = estimateWantedCost(p, item.quantity, item.unit)
+  const total = estimateWantedCost(pricedInEuro(p), item.quantity, item.unit)
   if (total == null) return null
 
   const qty = parseFloat(String(item.quantity)) || 0
-  const price = formatShoppingListCurrency(Number(p.price))
+  // What the shop asks, in the shop's currency; the total is in euros.
+  const price = formatMoney(Number(p.price), (p.currency || 'EUR').toUpperCase())
   const unit = item.unit || ''
   const amount = `${qty}${unit ? ' ' + unit : ''}`
   if (countsPacks(unit)) return { total, display: `${price} × ${amount}` }
@@ -544,17 +553,14 @@ export function receiveAmountFor(
  */
 export function receiveCostFor(
   item: WantedItem,
-  product?: (PricedProduct & { currency?: string | null }) | null
+  product?: (PricedProduct & Pick<ShoppingListProduct, 'currency' | 'price_eur'>) | null
 ): { cost: number; estimated: boolean } {
   const ordered = Number(item.order_cost ?? 0)
   if (ordered > 0) return { cost: ordered, estimated: false }
   const expected = Number(item.estimated_cost ?? 0)
   if (expected > 0) return { cost: expected, estimated: true }
-  // The stock is valued in EUR, so a price in another currency says nothing here.
-  const inEuro = !product?.currency || product.currency === 'EUR'
-  const listed = product && product.price != null && inEuro
-    ? estimateWantedCost(product, item.quantity, item.unit)
-    : null
+  // The stock is valued in EUR.
+  const listed = product ? estimateWantedCost(pricedInEuro(product), item.quantity, item.unit) : null
   return listed != null && listed > 0 ? { cost: listed, estimated: true } : { cost: 0, estimated: false }
 }
 

@@ -341,7 +341,6 @@ describe('useBatches', () => {
       'reorderTasks',
       'fetchSchedule',
       'saveSchedule',
-      'startBatch',
       'createBatchFromForm',
       'saveBrewDayState',
     ])
@@ -381,7 +380,6 @@ describe('useBatches', () => {
       ['reorderTasks', () => b.reorderTasks(7, [3, 1, 2])],
       ['fetchSchedule', () => b.fetchSchedule(7)],
       ['saveSchedule', () => b.saveSchedule(7, [{ id: 1 }] as never)],
-      ['startBatch', () => b.startBatch({ recipe_id: 1 })],
       ['createBatchFromForm', () => b.createBatchFromForm({ recipe_id: 2 })],
       ['saveBrewDayState', () => b.saveBrewDayState(7, { step: 3 })],
       ['remove', () => b.remove('7')],
