@@ -10,6 +10,7 @@
 import { calendarDay } from '@/composables/calendarDay'
 import { useCurrency } from '@/composables/useCurrency'
 import { formatDate, formatDateTime } from '@/lib/dates'
+import { shownNumber } from '@/lib/numbers'
 import type {
   AdjustmentInput,
   CreateStockItem,
@@ -92,7 +93,7 @@ export const expiresSoon = (nearestExpiry: string, now = Date.now()) =>
 // Format helpers
 export const formatStockQuantity = (qty?: number, unit?: string) => {
   if (qty === undefined || qty === null) return '–'
-  return `${qty.toLocaleString()} ${unit || ''}`
+  return `${shownNumber(qty)} ${unit || ''}`
 }
 
 /** `useCurrency().formatPrice`: a price in its own currency, shown in the app's. */

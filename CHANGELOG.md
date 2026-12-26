@@ -148,10 +148,6 @@ itself.
 - **Make it mine failed with an error for many recipes**: whenever a yeast without a
   stated attenuation was among the possible replacements, such as for US-05 (#125).
 
-### Internal
-
-- Two frontend tests now also work on Windows (#117).
-
 ## [2.15.0] - 2026-12-25
 
 Turn a recipe into one you can buy and brew.

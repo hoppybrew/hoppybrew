@@ -62,4 +62,10 @@ describe('fromServer', () => {
     expect(fromServer('Cleanup Day is overdue')).toBe('Upratovanie: po termíne')
     expect(fromServer('4 stock items expiring within 30 days')).toBe('4 položky')
   })
+
+  it('leaves a name alone that happens to be a word of the server', () => {
+    setLanguage('cs', { Equipment: 'Vybavení', '{0} has stopped reporting': '{0} přestal hlásit' })
+    expect(fromServer('Equipment')).toBe('Vybavení')
+    expect(fromServer('Equipment has stopped reporting')).toBe('Equipment přestal hlásit')
+  })
 })

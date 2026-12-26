@@ -8,6 +8,9 @@
  */
 import { tx } from './translate'
 
+/** How long ago, which the server puts inside another sentence of its own. */
+const AGES: ReadonlySet<string> = new Set(['{0} min ago', '{0} h ago', '{0} days ago'])
+
 /** Longer ones first where two could match: the first match is used. */
 export const SERVER_TEXTS: readonly string[] = [
   // The dashboard's "Needs attention" (modules/dashboard_summary.py)
@@ -172,13 +175,22 @@ const patternsOf = () =>
     ),
   })))
 
+/**
+ * A value inside a sentence. Only an age is the server's own words ("Last
+ * reading 3 h ago."); anything else is a name or a number, and a device called
+ * "Other" keeps its name.
+ */
+const ageFromServer = (value: string): string => {
+  const isAge = value === 'never' || patternsOf().some(({ text, pattern }) => AGES.has(text) && pattern.test(value))
+  return isAge ? fromServer(value) : value
+}
+
 /** A sentence of the server's, in the chosen language; as it is when unknown. */
 export const fromServer = (said: string): string => {
   if (SERVER_TEXTS.includes(said)) return tx(said)
   for (const { text, pattern } of patternsOf()) {
     const values = pattern.exec(said)?.slice(1)
-    // A value can be a text of the server's too: "Last reading 3 h ago."
-    if (values) return tx(text, values.map(fromServer))
+    if (values) return tx(text, values.map(ageFromServer))
   }
   return said
 }
