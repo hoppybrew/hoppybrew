@@ -40,6 +40,11 @@ and do not link to issues here.
   marked as an estimate, instead of 0. Lines can still be received one by one (#129).
 - **Correct the time of a cider step.** **Change time** beside a recorded step moves its
   wait, its task and its mark on the timeline along (#109).
+- **Brew again.** A finished batch has a **Brew again** button. It shows what you changed from
+  the recipe last time, and the next batch starts from either: the recipe as it was, or a new
+  recipe with the amounts you really used. The equipment, mash, water, fermentation and yeast
+  settings come along. It replaces **Duplicate Batch** in the batch menu, which did not work
+  (#184).
 - `SECRET_KEY` and `DATABASE_PASSWORD` can come from files, with `SECRET_KEY_FILE` and
   `DATABASE_PASSWORD_FILE`.
 

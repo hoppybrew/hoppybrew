@@ -305,6 +305,34 @@ def copy_ingredients_to_batch(
     return added
 
 
+#: What a batch is set up with, besides its recipe. "Brew again" hands it on.
+PROFILE_FIELDS = (
+    "equipment_id",
+    "mash_profile_id",
+    "water_profile_id",
+    "source_water_profile_id",
+    "target_water_profile_id",
+    "fermentation_profile_id",
+    "yeast_calc_settings",
+)
+
+
+def with_profiles_of(batch, earlier: Optional["models.Batches"]):
+    """The request with what it does not mention taken from ``earlier``.
+
+    For a recipe made from a batch (``modules/brew_again.py``): its next brew
+    starts with the same profiles. A field that was sent stays as sent, also
+    an empty one.
+    """
+    if earlier is None:
+        return batch
+    return batch.model_copy(update={
+        field: getattr(earlier, field)
+        for field in PROFILE_FIELDS
+        if field not in batch.model_fields_set
+    })
+
+
 def create_batch(
     db: Session,
     batch,
@@ -382,6 +410,7 @@ def create_batch(
         raise RecipeNotFound()
     if recipe.is_batch:
         raise RecipeIsBrewedSnapshot()
+    batch = with_profiles_of(batch, recipe.made_from_batch)
     # Create a copy of the recipe with the is_batch flag set to true
 
     batch_recipe = models.Recipes(
@@ -1063,7 +1092,7 @@ def _same(column: str, snapshot_value, batch_value) -> bool:
     return snapshot_value == batch_value
 
 
-def _pair_rows(snapshot_rows, batch_rows, columns, identity):
+def pair_rows(snapshot_rows, batch_rows, columns, identity):
     """Match the batch's rows to the snapshot's: ``(pairs, added, removed)``.
 
     Rows pair only within one ingredient name (any case or spacing). Within a
@@ -1125,7 +1154,7 @@ def _update_row(snap, row, columns) -> set:
     return changed
 
 
-def _size_ratio(batch: "models.Batches", snapshot) -> float:
+def size_ratio(batch: "models.Batches", snapshot) -> float:
     """The batch's size over its snapshot's, or 1.0 when either has none."""
     batch_size = batch.batch_size
     planned_size = snapshot.batch_size
@@ -1134,7 +1163,7 @@ def _size_ratio(batch: "models.Batches", snapshot) -> float:
     return float(batch_size) / float(planned_size)
 
 
-def _follows_size(planned_amount, amount, ratio: float, decimals: int) -> bool:
+def follows_size(planned_amount, amount, ratio: float, decimals: int) -> bool:
     """Whether ``amount`` is ``planned_amount`` scaled by ``ratio`` (#604).
 
     To within the rounding ``scale_batch`` applies (``SCALED_KINDS``): 45 g
@@ -1154,7 +1183,7 @@ def refresh_brewed_snapshot(db: Session, batch: "models.Batches") -> bool:
     (``snapshot_refresh_due``); its commit writes this with the transition.
 
     Per ingredient kind, the batch's rows are matched to the snapshot's by
-    name (``_pair_rows``):
+    name (``pair_rows``):
 
     - a matched row keeps its id and every recipe-only column -- the stock
       link, stage, duration, version, hop oils, malt analysis, culture date
@@ -1183,7 +1212,7 @@ def refresh_brewed_snapshot(db: Session, batch: "models.Batches") -> bool:
     an unchanged IBU would only swap an imported figure for the app's own
     (the reason ``apply_scale`` does not recompute).
 
-    When the size differs, an amount is judged per litre (``_follows_size``):
+    When the size differs, an amount is judged per litre (``follows_size``):
     a hop scaled with the batch is the same beer, so it is no reason to
     recompute, and a hop left as it was in a bigger batch is one. So scaling
     alone keeps the stored figures, and a size changed without its amounts
@@ -1197,14 +1226,14 @@ def refresh_brewed_snapshot(db: Session, batch: "models.Batches") -> bool:
     )
 
     snapshot = batch.recipe
-    ratio = _size_ratio(batch, snapshot)
+    ratio = size_ratio(batch, snapshot)
     any_change = False
     hops_changed = fermentables_changed = False
     for attr, (batch_attr, columns, identity) in SNAPSHOT_KINDS.items():
         model_cls = RECIPE_INGREDIENTS[attr][0]
         snapshot_rows = getattr(snapshot, attr)
         batch_rows = _recipe_rows(batch, batch_attr)
-        pairs, added, removed = _pair_rows(
+        pairs, added, removed = pair_rows(
             snapshot_rows, batch_rows, columns, identity
         )
 
@@ -1219,7 +1248,7 @@ def refresh_brewed_snapshot(db: Session, batch: "models.Batches") -> bool:
             inputs |= row_changed - {"amount"}
             if ratio == 1.0:
                 inputs |= row_changed & {"amount"}
-            elif attr in SCALED_KINDS and not _follows_size(
+            elif attr in SCALED_KINDS and not follows_size(
                 planned_amount, row.amount, ratio, SCALED_KINDS[attr]
             ):
                 inputs.add("amount")
@@ -1641,7 +1670,7 @@ def unscaled_batch_candidates(db: Session) -> List[UnscaledBatch]:
     import (its snapshot is Brewfather's record), both sizes above 0 and
     different, and every malt and hop row with an amount, matched to the
     snapshot by name, holding exactly the snapshot's amount -- not the
-    amount scaled to the batch's size (``_follows_size``). A batch with no
+    amount scaled to the batch's size (``follows_size``). A batch with no
     row to compare is not listed.
     """
     found: List[UnscaledBatch] = []
@@ -1654,7 +1683,7 @@ def unscaled_batch_candidates(db: Session) -> List[UnscaledBatch]:
         if not _snapshot_is_the_batch_s_own(batch):
             continue
         snapshot = batch.recipe
-        ratio = _size_ratio(batch, snapshot)
+        ratio = size_ratio(batch, snapshot)
         if ratio == 1.0:
             continue
         compared = 0
@@ -1669,8 +1698,8 @@ def unscaled_batch_candidates(db: Session) -> List[UnscaledBatch]:
                 if key not in planned or not row.amount or not planned[key]:
                     continue
                 compared += 1
-                same = _follows_size(planned[key], row.amount, 1.0, decimals)
-                scaled = _follows_size(planned[key], row.amount, ratio, decimals)
+                same = follows_size(planned[key], row.amount, 1.0, decimals)
+                scaled = follows_size(planned[key], row.amount, ratio, decimals)
                 if not same or scaled:
                     unscaled = False
         if compared and unscaled:

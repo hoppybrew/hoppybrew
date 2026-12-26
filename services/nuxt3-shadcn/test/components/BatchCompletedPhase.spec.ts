@@ -242,3 +242,14 @@ describe('BatchCompletedPhase (T7d)', () => {
     expect(note).not.toContain('since')
   })
 })
+
+describe('Brew again (#184)', () => {
+  it('is offered for a batch that was brewed, and asks the page to open it', async () => {
+    const wrapper = mountCard({ id: 1, status: 'archived' })
+    await wrapper.get('[data-testid="brew-again"]').trigger('click')
+    expect(wrapper.emitted('brew-again')).toHaveLength(1)
+  })
+  it('is not there while the batch is only planned', () => {
+    expect(mountCard({ id: 1, status: 'planning' }).find('[data-testid="brew-again-card"]').exists()).toBe(false)
+  })
+})

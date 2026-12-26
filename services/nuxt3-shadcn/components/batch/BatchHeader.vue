@@ -126,9 +126,10 @@
               <Icon name="mdi:download" class="mr-2 h-4 w-4" />
               Export Data
             </DropdownMenuItem>
-            <DropdownMenuItem @click="$emit('duplicate')">
-              <Icon name="mdi:content-copy" class="mr-2 h-4 w-4" />
-              Duplicate Batch
+            <!-- From what was brewed, so not while it is only planned. -->
+            <DropdownMenuItem v-if="canWrite && batch.status !== 'planning'" @click="$emit('brew-again')">
+              <Icon name="mdi:refresh" class="mr-2 h-4 w-4" />
+              Brew again
             </DropdownMenuItem>
             <DropdownMenuItem @click="$emit('edit')">
               <Icon name="mdi:pencil" class="mr-2 h-4 w-4" />
@@ -193,7 +194,7 @@ const emit = defineEmits<{
   'open-notes': []
   'open-stock': []
   'edit': []
-  'duplicate': []
+  'brew-again': []
   'delete': []
   /** The owner changed; the page refetches rather than patching locally. */
   'owner-changed': []

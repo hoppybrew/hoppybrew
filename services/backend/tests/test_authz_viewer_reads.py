@@ -65,6 +65,7 @@ READABLE_BY_A_VIEWER = {
     "recipes",
     "make_it_mine",
     "batches",
+    "brew_again",
     "hops",
     "miscs",
     "yeasts",

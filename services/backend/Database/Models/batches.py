@@ -395,7 +395,9 @@ class Batches(Base):
         ForeignKey("recipes.id"),
         nullable=False,
     )
-    recipe = relationship("Recipes", back_populates="batches")
+    recipe = relationship(
+        "Recipes", foreign_keys=[recipe_id], back_populates="batches"
+    )
 
     # Who brewed this batch on this install (#444). See the long note on
     # ``Recipes.owner_id``: nullable for auth-off installs and for rows that

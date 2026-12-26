@@ -12,6 +12,7 @@ from .endpoints import (
     brewfather_import,
     recipes,
     batches,
+    brew_again,
     hops,
     miscs,
     yeasts,
@@ -120,6 +121,7 @@ router.include_router(recipes.router, tags=["recipes"], dependencies=_READ_WRITE
 # Make it mine: anyone signed in looks at the plan, a writer saves.
 router.include_router(make_it_mine.router, tags=["recipes"], dependencies=_READ_WRITE)
 router.include_router(batches.router, tags=["batches"], dependencies=_READ_WRITE)
+router.include_router(brew_again.router, tags=["batches"], dependencies=_READ_WRITE)
 # The public recipe collection: anyone signed in browses, a writer copies.
 router.include_router(
     shared_recipes.router, tags=["shared_recipes"], dependencies=_READ_WRITE

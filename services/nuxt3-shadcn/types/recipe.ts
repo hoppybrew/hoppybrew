@@ -173,6 +173,13 @@ export interface Recipe {
   shared_source?: SharedRecipeSource | null
   /** The recipe this one was made from with "Make it mine". Read-only. */
   made_from?: { id: number; name?: string | null } | null
+  /** The batch it was made from with "Brew again". Read-only. */
+  made_from_batch?: {
+    id: number
+    batch_name?: string | null
+    batch_number?: number | null
+    brew_date?: string | null
+  } | null
 }
 
 export interface RecipeCreate {

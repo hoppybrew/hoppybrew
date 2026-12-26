@@ -16,7 +16,7 @@
  */
 
 export const WRITE_SCHEMA_KEYS = {
-  // POST /batches (the duplicate-batch flow sends a whole batch otherwise)
+  // POST /batches (with "Brew again", the profiles of the earlier batch too)
   BatchCreate: [
     'recipe_id',
     'batch_name',

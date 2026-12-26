@@ -319,6 +319,10 @@ def with_relationships(query):
         joinedload(models.Recipes.made_from).load_only(
             models.Recipes.id, models.Recipes.name
         ),
+        joinedload(models.Recipes.made_from_batch).load_only(
+            models.Batches.id, models.Batches.batch_name,
+            models.Batches.batch_number, models.Batches.brew_date,
+        ),
         selectinload(models.Recipes.hops),
         selectinload(models.Recipes.fermentables),
         selectinload(models.Recipes.yeasts),
@@ -1114,6 +1118,7 @@ CLONE_SKIPPED_RECIPE_COLUMNS = frozenset({
     "origin_recipe_id",  # see clone_recipe's docstring
     # A copy is not "my version of" anything until the brewer makes it one.
     "made_from_recipe_id",
+    "made_from_batch_id",
     # The clone belongs to whoever cloned it, not to whoever owned the
     # original (#444). This has to be skipped explicitly: ``column_values``
     # copies every mapped column it is not told to leave out, so a new column
@@ -1174,10 +1179,17 @@ def clone_recipe(db: Session, recipe_id: int, owner_id: Optional[int]):
     what it must not.
     """
     original = get_recipe(db, recipe_id)
+    return copy_recipe(db, original, owner_id, name=free_clone_name(db, original.name or "Recipe"))
 
+
+def copy_recipe(db: Session, original: "models.Recipes", owner_id: Optional[int], **columns):
+    """``original`` as an ordinary recipe, with ``columns`` set. Does not commit.
+
+    Returns the flushed new row and how many ingredient rows it got.
+    """
     clone = models.Recipes(
         **column_values(original, CLONE_SKIPPED_RECIPE_COLUMNS),
-        name=free_clone_name(db, original.name or "Recipe"),
+        **columns,
         is_batch=False,
         origin_recipe_id=None,
         owner_id=owner_id,

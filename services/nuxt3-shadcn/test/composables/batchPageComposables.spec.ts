@@ -430,31 +430,6 @@ describe('useBatchDetail', () => {
     expect(detail.currentBatch.value?.batch_name).toBe('Renamed')
   })
 
-  it('Duplicate opens the new-batch form with only what a new batch takes', async () => {
-    vi.useFakeTimers({ toFake: ['Date'] })
-    vi.setSystemTime(new Date('2026-12-12T12:00:00Z'))
-    const detail = await setup()
-    await detail.duplicateBatch()
-
-    expect(push).toHaveBeenCalledTimes(1)
-    const target = push.mock.calls[0][0]
-    expect(target.path).toBe('/batches/newBatch')
-    const sent = JSON.parse(target.query.duplicate)
-    expect(sent).toMatchObject({
-      recipe_id: 3,
-      batch_name: 'Citrus IPA (Copy)',
-      batch_number: 13,
-      batch_size: 20,
-      brewer: 'Alice',
-      status: 'planning',
-      brew_date: '2026-12-12T12:00:00.000Z',
-    })
-    // Not the batch's own id, readings or its nested recipe.
-    expect(sent).not.toHaveProperty('id')
-    expect(sent).not.toHaveProperty('og')
-    expect(sent).not.toHaveProperty('recipe')
-  })
-
   it('the Schedule menu item shows the planning phase, where the Brew Schedule is (#637)', async () => {
     const detail = await setup()
     detail.viewingPhase.value = 'fermenting'

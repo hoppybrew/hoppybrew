@@ -13,6 +13,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import BeverageTypeBadge from '@/components/BeverageTypeBadge.vue'
 import RecipeStylePicker from '@/components/recipe/StylePicker.vue'
 import { RECIPE_DETAIL_TYPES, type RecipeEditForm } from '@/composables/recipeDetail'
+import { formatDate } from '@/lib/dates'
 import { DEFAULT_BEVERAGE_TYPE, beverageTypeDefinition, beverageTypeOf } from '@/lib/beverageTypes'
 import type { Recipe } from '@/types/recipe'
 import { tx } from '@/lib/translate'
@@ -60,6 +61,10 @@ const recipeTypes = RECIPE_DETAIL_TYPES
       <p v-if="recipe.made_from" class="text-sm text-muted-foreground" data-testid="recipe-made-from">
         Made from
         <NuxtLink :to="`/recipes/${recipe.made_from.id}`" class="text-foreground underline underline-offset-4">{{ recipe.made_from.name || 'another recipe' }}</NuxtLink>
+      </p>
+      <!-- Made with "Brew again" (#184): the batch its amounts and profiles are from -->
+      <p v-if="recipe.made_from_batch" class="text-sm text-muted-foreground" data-testid="recipe-made-from-batch">
+        <NuxtLink :to="`/batches/${recipe.made_from_batch.id}`" class="text-foreground underline underline-offset-4">From your batch #{{ recipe.made_from_batch.batch_number ?? recipe.made_from_batch.id }}</NuxtLink><template v-if="recipe.made_from_batch.brew_date">, brewed {{ formatDate(recipe.made_from_batch.brew_date) }}</template>
       </p>
       <!-- Who this recipe belongs to (#444). Not the same as `brewer`
            below, which is the BeerXML credit for whoever wrote it. -->
