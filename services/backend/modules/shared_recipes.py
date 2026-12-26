@@ -90,6 +90,7 @@ from modules.shared_recipe_format import (
     document_from_recipe,
     fingerprint,
     has_link,
+    is_unchanged,
     parse_document,
     recipe_from_document,
     shown_gravities,
@@ -1010,7 +1011,7 @@ def share_recipe(
             problems.append("Take the links out: shared recipes are plain text.")
     except InvalidSharedRecipe as exc:
         problems.extend(exc.problems)
-    if document is not None and source.get("fingerprint") == fingerprint(document):
+    if document is not None and is_unchanged(document, source.get("fingerprint")):
         raise SharingRefused(
             f"This is a copy of \"{source.get('name')}\" by {source.get('author')}, "
             "and it has not been changed, so it is in the shared recipes already."

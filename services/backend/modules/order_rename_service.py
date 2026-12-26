@@ -57,6 +57,16 @@ class AttachmentPathOutside(StockLedgerError):
         super().__init__("An attachment of this order is stored outside the upload folder")
 
 
+class AttachmentFileInTheWay(StockLedgerError):
+    """A file with an attachment's name is in the new folder already (#189)."""
+
+    def __init__(self, file_name: str, reference: str):
+        super().__init__(
+            f"The order was not renamed. Its attachment {file_name} cannot be "
+            f"moved, because {reference} already has a file with that name."
+        )
+
+
 def attachment_folder(order_reference: str) -> str:
     """The folder under ``orders/`` an order's files are stored in."""
     return "".join(c if c.isalnum() or c in "-_" else "_" for c in order_reference)
@@ -147,7 +157,9 @@ def rename_order(
                 logger.warning("Order attachment %s has no file at %s", attachment.id, source)
                 continue
             if target.exists():
-                raise FileExistsError(str(target))
+                raise AttachmentFileInTheWay(
+                    attachment.filename, new_reference
+                )
             target.parent.mkdir(parents=True, exist_ok=True)
             os.replace(source, target)
             moves.append((source, target))

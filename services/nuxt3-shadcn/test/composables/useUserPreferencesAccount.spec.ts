@@ -258,9 +258,9 @@ describe("a writer's failed save is shown and undone (#660 item 3)", () => {
     await vi.waitFor(() => expect(refuseFirst).toBeDefined())
 
     putAnswer = () => ({ status: 200, body: {} })
-    await save(BREWER, { gravityUnit: 'plato' })
+    const newer = save(BREWER, { gravityUnit: 'plato' })
     refuseFirst({ status: 500, body: {} })
-    await first
+    await Promise.all([first, newer])
 
     expect(state.preferences.value).toMatchObject({ currency: 'NOK', gravityUnit: 'plato' })
     expect(toast.error).toHaveBeenCalledTimes(1)
@@ -275,5 +275,74 @@ describe("a writer's failed save is shown and undone (#660 item 3)", () => {
     expect(puts()).toEqual([])
     expect(toast.error).not.toHaveBeenCalled()
     expect(state.preferences.value.currency).toBe('NOK')
+  })
+})
+
+/** An answer the test gives when it wants to. */
+const held = () => {
+  let give!: (answer: Answer) => void
+  const answer = new Promise<Answer>((resolve) => (give = resolve))
+  return { answer, give }
+}
+const settled = () => new Promise((resolve) => setTimeout(resolve, 0))
+
+describe('saves and loads that overlap', () => {
+  it('sends one save at a time, so the last choice is the one that stays (#186)', async () => {
+    await syncPreferences(state, BREWER, URL)
+    const first = held()
+    putAnswer = () => first.answer
+    const older = save(BREWER, { currency: 'SEK' })
+    const newer = save(BREWER, { currency: 'NOK' })
+    await settled()
+    expect(puts()).toHaveLength(1)
+
+    putAnswer = () => ({ status: 200, body: {} })
+    first.give({ status: 200, body: {} })
+    await Promise.all([older, newer])
+    expect(puts().map((c) => (c.body as UserPreferences).currency)).toEqual(['SEK', 'NOK'])
+    expect(cachedPreferencesFor(1).currency).toBe('NOK')
+    expect(state.install.value.currency).toBe('NOK')
+  })
+
+  it('goes back to the save before it when the last one is refused', async () => {
+    await syncPreferences(state, BREWER, URL)
+    const answers: Answer[] = [{ status: 200, body: {} }, { status: 500, body: { detail: 'No' } }]
+    putAnswer = () => answers.shift()!
+    await Promise.all([save(BREWER, { currency: 'SEK' }), save(BREWER, { currency: 'NOK' })])
+    expect(state.preferences.value.currency).toBe('SEK')
+    expect(toast.error).toHaveBeenCalledTimes(1)
+  })
+
+  it('does not send a waiting save once the account has signed out', async () => {
+    await syncPreferences(state, BREWER, URL)
+    const first = held()
+    putAnswer = () => first.answer
+    const older = save(BREWER, { currency: 'SEK' })
+    const newer = save(BREWER, { currency: 'NOK' })
+    await settled()
+    signOut()
+    first.give({ status: 200, body: {} })
+    await older
+    expect(await newer).toBeNull()
+    expect(puts()).toHaveLength(1)
+    expect(state.preferences.value).toEqual(DEFAULTS)
+  })
+
+  it('keeps a change made while the settings load, and the rest of the install (#187)', async () => {
+    const load = held()
+    getAnswer = () => load.answer
+    const loading = syncPreferences(state, BREWER, URL)
+    const saving = save(BREWER, { currency: 'NOK' })
+    await settled()
+    expect(state.preferences.value.currency).toBe('NOK')
+
+    load.give({ status: 200, body: { currency: 'SEK', gravityUnit: 'plato' } })
+    await Promise.all([loading, saving])
+    expect(state.preferences.value).toMatchObject({ currency: 'NOK', gravityUnit: 'plato' })
+    expect(cachedPreferencesFor(1)).toMatchObject({ currency: 'NOK', gravityUnit: 'plato' })
+    // Not this browser's defaults over what the install had.
+    expect(puts().map((c) => c.body)).toEqual([
+      { ...DEFAULTS, currency: 'NOK', gravityUnit: 'plato' },
+    ])
   })
 })

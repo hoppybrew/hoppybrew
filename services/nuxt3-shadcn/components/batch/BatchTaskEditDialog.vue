@@ -143,9 +143,13 @@
         </div>
       </div>
 
+      <p v-if="failed" role="alert" class="text-sm text-destructive" data-testid="task-edit-failed">
+        The task was not saved. Your changes are still here, so you can try again.
+      </p>
+
       <DialogFooter class="gap-2">
         <Button variant="outline" @click="$emit('update:open', false)">Cancel</Button>
-        <Button :disabled="!form.title.trim()" @click="save">Save</Button>
+        <Button :disabled="saving || !form.title.trim()" @click="save">Save</Button>
       </DialogFooter>
     </DialogContent>
   </Dialog>
@@ -186,6 +190,8 @@ const props = defineProps<{
   open: boolean
   task:  BatchTask | null
   tasks: BatchTask[]          // all tasks for this batch (for conflict display)
+  saving?: boolean            // the save is on its way
+  failed?: boolean            // the last save was refused
 }>()
 
 const emit = defineEmits<{
@@ -209,7 +215,10 @@ const today    = new Date(); today.setHours(0, 0, 0, 0)
 const calMonth = ref(today.getMonth())
 const calYear  = ref(today.getFullYear())
 
-watch(() => props.task, (t) => {
+// Also when it is opened again on the same task: what was typed and cancelled
+// is not brought back.
+watch([() => props.task, () => props.open], ([t, open], [before]) => {
+  if (!open && t === before) return
   form.value = t ? {
     title: t.title,
     scheduled_date: t.scheduled_date ?? null,
@@ -333,8 +342,8 @@ function formatSelectedDate() {
 // ── Save ───────────────────────────────────────────────────────────────────────
 
 function save() {
-  if (!form.value.title.trim()) return
+  if (props.saving || !form.value.title.trim()) return
+  // The page closes the dialog once the task is saved.
   emit('save', { ...form.value })
-  emit('update:open', false)
 }
 </script>

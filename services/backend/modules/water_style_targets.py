@@ -86,6 +86,19 @@ _KEYWORD_FAMILY: tuple[tuple[str, str], ...] = (
     ("imperial ipa", "hoppy_pale_ale"),
     ("ipa", "hoppy_pale_ale"),
     ("pale ale", "hoppy_pale_ale"),
+    # The colour before "lager" and "bitter", which beers of every colour are:
+    # a Dark Lager is a dark beer first, and Extra Special Bitter is ESB (#179).
+    ("stout", "malty_dark"),
+    ("porter", "malty_dark"),
+    ("schwarz", "malty_dark"),
+    ("dark", "malty_dark"),
+    ("brown", "malty_dark"),
+    # As a word: "Bamberg" has it inside.
+    (" amber", "balanced_amber"),
+    ("red ale", "balanced_amber"),
+    ("esb", "balanced_amber"),
+    ("extra special", "balanced_amber"),
+    ("strong bitter", "balanced_amber"),
     ("bitter", "hoppy_pale_ale"),
     ("pilsner", "soft_pale_lager"),
     ("pilsener", "soft_pale_lager"),
@@ -94,19 +107,12 @@ _KEYWORD_FAMILY: tuple[tuple[str, str], ...] = (
     ("helles", "soft_pale_lager"),
     ("kolsch", "soft_pale_lager"),
     ("kölsch", "soft_pale_lager"),
-    ("stout", "malty_dark"),
-    ("porter", "malty_dark"),
-    ("schwarz", "malty_dark"),
-    ("dark", "malty_dark"),
-    ("brown", "malty_dark"),
     ("hefe", "wheat"),
     ("weizen", "wheat"),
     ("weiss", "wheat"),
     ("wit", "wheat"),
     ("wheat", "wheat"),
-    ("amber", "balanced_amber"),
-    ("esb", "balanced_amber"),
-    ("red ale", "balanced_amber"),
+    ("rauch", "balanced_amber"),
 )
 
 
@@ -120,8 +126,10 @@ def resolve_style_family(style: Optional[str]) -> Optional[str]:
     # Exact family key match first (e.g. callers passing the key directly).
     if s in WATER_STYLE_TARGETS:
         return s
+    # A space in front, so that a keyword can ask for the start of a word.
+    words = " " + s.replace("-", " ")
     for keyword, family in _KEYWORD_FAMILY:
-        if keyword in s:
+        if keyword in words:
             return family
     return None
 

@@ -58,6 +58,7 @@ _HTTP_STATUS = {
     stock_ledger_service.BatchNotFound: 404,
     stock_ledger_service.WantedItemNotFound: 404,
     stock_ledger_service.CostTooLarge: 422,
+    stock_ledger_service.UnitNotCountable: 422,
     stock_ledger_service.NoAdjustmentNeeded: 400,
     stock_ledger_service.CountDateInFuture: 422,
     stock_ledger_service.CountedItemsNotFound: 404,

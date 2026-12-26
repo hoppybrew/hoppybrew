@@ -62,6 +62,7 @@ def _download_url(order_reference: str, attachment_id: int) -> str:
 _HTTP_STATUS = {
     order_rename_service.OrderNotFound: 404,
     order_rename_service.OrderReferenceEmpty: 422,
+    order_rename_service.AttachmentFileInTheWay: 409,
     order_rename_service.AttachmentPathOutside: 500,
 }
 

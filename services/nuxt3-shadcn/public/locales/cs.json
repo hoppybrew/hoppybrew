@@ -359,6 +359,7 @@
   "{0} from {1}": "{0} z položky {1}",
   "{0}, not from a stock item": "{0}, ne ze skladové položky",
   "Dry Hop": "Studené chmelení",
+  "The task was not saved. Your changes are still here, so you can try again.": "Úkol se neuložil. Tvoje změny tu zůstaly, takže to můžeš zkusit znovu.",
   "Edit Task": "Upravit úkol",
   "New Task": "Nový úkol",
   "Task name": "Název úkolu",

@@ -609,3 +609,115 @@ def test_a_second_receive_is_a_409_and_the_stock_is_not_doubled(client):
         f"/inventory/wanted/{wanted['id']}/ship", json={"tracking_number": "T"}
     )
     assert shipped.status_code == 409
+
+
+# ---------------------------------------------------------------------------
+# #177: every amount is written in the unit the item is counted in
+# ---------------------------------------------------------------------------
+def _item(client, item_id):
+    return client.get(f"/inventory/items/{item_id}").json()
+
+
+def test_a_purchase_in_grams_of_an_item_counted_in_kilograms(client):
+    item = _make_item(client)
+    bought = client.post(
+        "/inventory/transactions/purchase",
+        json={"stock_item_id": item["id"], "quantity": 500, "unit": "g", "unit_cost": 0.01},
+    )
+    assert bought.status_code == 200, bought.text
+    row = bought.json()
+    assert (row["quantity"], row["unit"]) == (0.5, "kg")
+    # The cost follows the amount: 0.01 per g is 10 per kg, and 5 in all.
+    assert (float(row["unit_cost"]), float(row["total_cost"])) == (10, 5)
+    assert _item(client, item["id"])["current_stock"] == 0.5
+    assert float(_item(client, item["id"])["average_cost"]) == 10
+
+
+def test_use_adjustment_and_the_generic_route_convert_too(client):
+    item = _make_item(client)
+    _add_txn(client, item["id"], 2000, "purchase", unit="g")
+    assert _balance(client, item["id"]) == 2
+    used = client.post(
+        "/inventory/transactions/use",
+        json={"stock_item_id": item["id"], "quantity": 250, "unit": "g"},
+    )
+    assert (used.json()["quantity"], used.json()["unit"]) == (-0.25, "kg")
+    adjusted = client.post(
+        "/inventory/transactions/adjust",
+        json={"stock_item_id": item["id"], "new_quantity": 1500, "unit": "g", "reason": "Counted"},
+    )
+    assert (adjusted.json()["quantity"], adjusted.json()["unit"]) == (-0.25, "kg")
+    assert _balance(client, item["id"]) == 1.5
+
+
+@pytest.mark.parametrize("path, body", [
+    ("transactions/purchase", {"quantity": 1, "unit_cost": 1}),
+    ("transactions/use", {"quantity": 1}),
+    ("transactions/adjust", {"new_quantity": 1, "reason": "Counted"}),
+    ("transactions", {"quantity": 1, "transaction_type": "purchase"}),
+])
+def test_a_unit_that_cannot_be_converted_is_refused(client, path, body):
+    item = _make_item(client)
+    refused = client.post(
+        f"/inventory/{path}", json={"stock_item_id": item["id"], "unit": "ml", **body}
+    )
+    assert refused.status_code == 422
+    assert "Pale Malt is counted in kg" in refused.json()["detail"]
+    assert client.get("/inventory/transactions").json() == []
+
+
+def _wanted(client, **fields):
+    return client.post(
+        "/inventory/wanted", json={"category": "fermentable", "quantity": 1, **fields}
+    ).json()
+
+
+def test_an_order_is_received_in_the_unit_of_its_stock_item(client):
+    item = _make_item(client)
+    wanted = _wanted(client, custom_name="Malt", stock_item_id=item["id"])
+    path = f"/inventory/wanted/{wanted['id']}/receive"
+
+    refused = client.post(path, json={"received_quantity": 1, "unit": "pkg", "unit_cost": 1})
+    assert refused.status_code == 422
+    assert client.get(f"/inventory/wanted/{wanted['id']}").json()["status"] != "received"
+
+    received = client.post(path, json={"received_quantity": 750, "unit": "g", "unit_cost": 0.002})
+    assert received.status_code == 200, received.text
+    assert _balance(client, item["id"]) == 0.75
+    # The order line keeps what was typed.
+    line = received.json()["item"]
+    assert (line["received_quantity"], line["received_unit"]) == (750, "g")
+
+
+# ---------------------------------------------------------------------------
+# #178: an amount bought, used or received is above zero
+# ---------------------------------------------------------------------------
+@pytest.mark.parametrize("amount", [-2, 0])
+def test_an_amount_of_nothing_or_less_is_refused(client, amount):
+    item = _make_item(client)
+    named = {"stock_item_id": item["id"], "unit": "kg"}
+    wanted = _wanted(client, custom_name="Malt")
+    answers = [
+        client.post(
+            "/inventory/transactions/purchase",
+            json={**named, "quantity": amount, "unit_cost": 1},
+        ),
+        client.post("/inventory/transactions/use", json={**named, "quantity": amount}),
+        client.post(
+            f"/inventory/wanted/{wanted['id']}/receive",
+            json={"received_quantity": amount, "unit": "kg", "unit_cost": 1},
+        ),
+    ]
+    assert [answer.status_code for answer in answers] == [422, 422, 422]
+    assert client.get("/inventory/transactions").json() == []
+    assert client.get(f"/inventory/wanted/{wanted['id']}").json()["received_quantity"] is None
+
+
+def test_an_item_can_be_adjusted_to_nothing_but_not_below(client):
+    item = _make_item(client)
+    _add_txn(client, item["id"], 2, "purchase")
+    body = {"stock_item_id": item["id"], "unit": "kg", "reason": "Counted"}
+    path = "/inventory/transactions/adjust"
+    assert client.post(path, json={**body, "new_quantity": -1}).status_code == 422
+    assert client.post(path, json={**body, "new_quantity": 0}).status_code == 200
+    assert _balance(client, item["id"]) == 0

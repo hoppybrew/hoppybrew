@@ -1,5 +1,7 @@
 """Tests for per-style recommended water ion ranges (issue #135)."""
 
+import pytest
+
 from modules.water_style_targets import (
     ION_KEYS,
     WATER_STYLE_TARGETS,
@@ -85,3 +87,22 @@ def test_style_targets_route_not_shadowed_by_profile_id(client):
     resp = client.get("/water-profiles/style-targets")
     assert resp.status_code == 200
     assert "families" in resp.json()
+
+
+@pytest.mark.parametrize("style, family", [
+    ("Dark Lager", "malty_dark"),
+    ("Czech Dark Lager", "malty_dark"),
+    ("International Amber Lager", "balanced_amber"),
+    ("International Pale Lager", "soft_pale_lager"),
+    ("Extra Special Bitter", "balanced_amber"),
+    ("Strong Bitter", "balanced_amber"),
+    ("ESB", "balanced_amber"),
+    ("Ordinary Bitter", "hoppy_pale_ale"),
+    ("Brown IPA", "hoppy_pale_ale"),
+    # "Bamberg" has "amber" inside.
+    ("Bamberg-Style Weiss Rauchbier", "wheat"),
+    ("Bamberg-Style Helles Rauchbier", "soft_pale_lager"),
+])
+def test_the_specific_name_wins_over_the_general_one(style, family):
+    """#179: "lager" and "bitter" were looked for before the beer's colour."""
+    assert resolve_style_family(style) == family

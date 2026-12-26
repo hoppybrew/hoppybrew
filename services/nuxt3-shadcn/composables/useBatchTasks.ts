@@ -40,6 +40,8 @@ export function useBatchTasks(options: BatchTasksOptions) {
   const seeding      = ref(false)
   const editingTask        = ref<BatchTask | null>(null)
   const showTaskEditDialog = ref(false)
+  /** The last save from the edit dialog was refused: it stays open and says so. */
+  const taskEditFailed     = ref(false)
 
   async function loadTasks() {
     tasksLoading.value = true
@@ -62,16 +64,30 @@ export function useBatchTasks(options: BatchTasksOptions) {
 
   function openTaskEdit(task: BatchTask) {
     editingTask.value = task
+    taskEditFailed.value = false
     showTaskEditDialog.value = true
   }
 
-  /** Save what the task edit dialog sends for the task it was opened on. */
+  /**
+   * Save what the task edit dialog sends for the task it was opened on. The
+   * dialog closes once it is saved; a refused save keeps it open with what
+   * was typed (#176).
+   */
   async function saveTaskFromDialog(data: BatchTaskUpdate) {
-    if (!editingTask.value) return
-    taskSavingId.value = editingTask.value.id
-    const updated = await updateTask(batchId, editingTask.value.id, data)
-    if (updated) replaceBatchTask(tasks.value, editingTask.value!.id, updated)
+    const task = editingTask.value
+    if (!task || taskSavingId.value === task.id) return
+    taskEditFailed.value = false
+    taskSavingId.value = task.id
+    const updated = await updateTask(batchId, task.id, data)
     taskSavingId.value = null
+    if (updated) replaceBatchTask(tasks.value, task.id, updated)
+    // Closed, or opened on another task, while this one was being saved.
+    if (editingTask.value?.id !== task.id) return
+    if (!updated) {
+      taskEditFailed.value = true
+      return
+    }
+    showTaskEditDialog.value = false
     editingTask.value = null
   }
 
@@ -121,6 +137,7 @@ export function useBatchTasks(options: BatchTasksOptions) {
     seeding,
     editingTask,
     showTaskEditDialog,
+    taskEditFailed,
     loadTasks,
     toggleTaskComplete,
     removeTask,
