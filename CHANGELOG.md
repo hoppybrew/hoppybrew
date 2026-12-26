@@ -55,6 +55,18 @@ and do not link to issues here.
 
 ### Changed
 
+- **Calmer batch cards.** The whole card opens the batch, so **View Details** is gone.
+  Deleting moved into a menu behind three dots, which also has **Brew again**. A batch an
+  import called "Batch" shows its recipe's name, and the search finds it by that name. The
+  tiles above the list have one for **Archived**.
+- **Plan a batch, instead of Brew.** The button on a recipe card made a batch at once, always
+  as number 1. **Plan a batch** opens the form with the recipe filled in, the next number and
+  your name, and the batch is made when you press **Create Batch**. It is in the menu of every
+  recipe in the list, and a button on the recipe's own page.
+- The recipe list no longer shows an average ABV.
+- **No more buttons that appear under the mouse.** In the recipe list, the ingredients, the
+  brew schedule and the fermentation chart they are always on screen. What you can press
+  lights up when you point at it.
 - **A calmer menu.** The line "Connected" at the bottom is gone: HoppyBrew still checks, and
   speaks up only when the server does not answer. The exact build moved from under the logo to
   **Settings → About**. **Support HoppyBrew** has its place at the bottom instead.

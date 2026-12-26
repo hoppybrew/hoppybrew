@@ -1,7 +1,7 @@
 /**
  * State and actions of the recipe page (pages/recipes/[id]/index.vue): the
  * recipe, view or edit mode with the edit form, the read-only brewed snapshot,
- * Start Batch, Clone, Delete, the owner, the scaling sheet, the image dialog
+ * Plan a batch, Clone, Delete, the owner, the scaling sheet, the image dialog
  * (useRecipeImageDialog) and the stock links (useRecipeStockLinks).
  *
  * Everything lives on the page, so nothing is lost when a card or a dialog
@@ -10,15 +10,12 @@
  */
 import { fromServer } from '@/lib/translateServer'
 import { computed, onMounted, ref } from 'vue'
-import { calendarDay } from '~/composables/calendarDay'
 import {
   brewedSnapshotBatchLabel,
   emptyRecipeEditForm,
   recipeEditFormFrom,
   recipeEditPatch,
   recipeEditStyleId,
-  recipeStartBatchBody,
-  recipeStartBatchPrefill,
   type RecipeEditForm,
 } from '~/composables/recipeDetail'
 import { useBatches } from '~/composables/useBatches'
@@ -43,7 +40,6 @@ export function useRecipeDetail() {
     linkIngredient,
     unlinkIngredient,
   } = useRecipes()
-  const { startBatch } = useBatches()
 
   const recipeId = route.params.id as string
   const recipe = ref<Recipe | null>(null)
@@ -78,7 +74,7 @@ export function useRecipeDetail() {
 
   // Who may change it (#638). A viewer reads a recipe and changes nothing:
   // the API refuses every write with a 403 (`require_writer_unless_read`), so
-  // the page does not offer them -- no actions menu (Start Batch, Edit, Clone,
+  // the page does not offer them -- no actions menu (Plan a batch, Edit, Clone,
   // Scale, Delete), no image change, no edit mode even from `?edit=1`.
   // `canWrite` waits for `/auth/me`, so a viewer is never shown the menu for a
   // moment; with auth off nobody is read-only (`isReadOnlyUser`).
@@ -213,36 +209,9 @@ export function useRecipeDetail() {
   }
 
   // Create batch directly and navigate to planning phase
-  async function startBatchFromRecipe() {
-    if (!recipe.value) return
-
-    try {
-      // Create batch directly via API
-      const createdBatch = await startBatch(
-        recipeStartBatchBody(recipe.value, recipeId, calendarDay(new Date())!)
-      )
-
-      // Navigate directly to batch detail (planning phase)
-      router.push(`/batches/${createdBatch.id}`)
-    } catch (error) {
-      console.error('Failed to create batch:', error)
-      // Refused for who is asking (a viewer's 403, an expired sign-in's 401):
-      // say so and stay. The new-batch form would only be refused again on
-      // its Save (#638: it used to open anyway).
-      const refused = error as { status?: number; statusCode?: number; data?: { detail?: unknown } }
-      const status = refused?.status ?? refused?.statusCode
-      if (status === 401 || status === 403) {
-        const detail = typeof refused.data?.detail === 'string' ? fromServer(refused.data.detail) : ''
-        toast?.error(detail ? tx('Could not start a batch: {0}', [detail]) : tx('Could not start a batch.'))
-        return
-      }
-      // Anything else (e.g. a size the API will not take): the form, filled
-      // in from the recipe, so it can be put right there.
-      router.push({
-        path: '/batches/newBatch',
-        query: { prefill: JSON.stringify(recipeStartBatchPrefill(recipe.value, recipeId)) },
-      })
-    }
+  /** The new-batch form with this recipe in it; nothing is made until it is saved there. */
+  function startBatchFromRecipe() {
+    router.push({ path: '/batches/newBatch', query: { recipe: recipeId } })
   }
 
   async function saveRecipeChanges() {

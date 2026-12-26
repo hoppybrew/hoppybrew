@@ -2,18 +2,19 @@
 import { plural } from '~/lib/plural'
 import { computed } from 'vue'
 import { Badge } from '@/components/ui/badge'
-import { Button } from '@/components/ui/button'
 import {
   Card,
   CardContent,
   CardDescription,
-  CardFooter,
   CardHeader,
   CardTitle,
 } from '@/components/ui/card'
 import type { Batch } from '@/composables/useBatches'
 import { batchLight } from '@/composables/beerLight'
 import { daysInCurrentPhase } from '@/composables/useBatchPhase'
+import BatchListMenu from '@/components/batch/BatchListMenu.vue'
+import { batchDisplayName, titleIsRecipeName } from '@/composables/useBatchLabel'
+import { tx } from '@/lib/translate'
 import BeverageTypeBadge from '@/components/BeverageTypeBadge.vue'
 import { batchStatusWord } from '@/composables/useStatusColors'
 
@@ -26,7 +27,7 @@ const props = defineProps<{
   showBeverageType?: boolean
 }>()
 
-const emit = defineEmits(['edit', 'delete', 'filter-status'])
+const emit = defineEmits(['brew-again', 'delete', 'filter-status'])
 
 const { getBatchStatusColor } = useStatusColors()
 const { formatDate } = useFormatters()
@@ -59,37 +60,46 @@ const daysInStage = computed(() => daysInCurrentPhase(props.batch))
  */
 const glassSrm = computed(() => props.batch.recipe?.est_color ?? null)
 
+// The name is the card's link, so it has to say which batch: an import calls them
+// all "Batch", and then it is the recipe's name, as on the batch's own page.
+const title = computed(() => batchDisplayName(props.batch) ?? tx('Batch'))
+const titleIsRecipe = computed(() => titleIsRecipeName(props.batch))
+
 // Format brew date
 const formattedBrewDate = computed(() => {
   const dateString = props.batch.brew_date || props.batch.created_at
   return formatDate(dateString)
 })
 
-function handleEdit() {
-  emit('edit', props.batch)
-}
-
 function handleStatusClick() {
   if (props.batch.status) emit('filter-status', props.batch.status)
-}
-
-function handleDelete() {
-  emit('delete', props.batch)
 }
 </script>
 
 <template>
-  <Card class="flex flex-col h-full">
+  <!-- The whole card opens the batch: the name's link is stretched over it, so
+       the keyboard and "open in a new tab" work too. What has a click of its
+       own (the status, the three dots) lies above it. -->
+  <Card
+    class="relative flex h-full flex-col transition-colors hover:border-primary has-[a:focus-visible]:ring-2 has-[a:focus-visible]:ring-ring">
     <CardHeader class="rounded-t-lg px-4 pt-4 pb-2" :style="batchLight(glassSrm, batch.status)">
       <div class="flex items-start justify-between gap-2 min-w-0">
         <div class="flex items-center gap-2 flex-1 min-w-0">
           <BeerGlass :srm="glassSrm" :size="40" class="shrink-0" />
           <div class="min-w-0 flex-1">
-            <CardTitle class="text-base line-clamp-2">{{
-              batch.batch_name
-            }}</CardTitle>
+            <CardTitle class="line-clamp-2 text-base">
+              <NuxtLink
+                :to="`/batches/${batch.id}`" data-testid="batch-card-link"
+                class="after:absolute after:inset-0 after:content-[''] focus-visible:outline-none">
+                {{ title }}
+              </NuxtLink>
+            </CardTitle>
             <CardDescription class="text-xs space-y-0.5">
-              <span v-if="batch.recipe?.name" class="block truncate">
+              <!-- Without the recipe when the name above already is the recipe's. -->
+              <span v-if="titleIsRecipe && batch.recipe?.style_name" class="block truncate">
+                {{ batch.recipe.style_name }}
+              </span>
+              <span v-else-if="batch.recipe?.name && !titleIsRecipe" class="block truncate">
                 {{ batch.recipe.name
                 }}<span v-if="batch.recipe?.style_name" class="text-muted-foreground/70">
                   · {{ batch.recipe.style_name }}</span>
@@ -102,11 +112,14 @@ function handleDelete() {
             </CardDescription>
           </div>
         </div>
+        <BatchListMenu
+          :batch="batch" class="relative z-10 -mr-2 -mt-2 self-start"
+          @brew-again="emit('brew-again', batch)" @delete="emit('delete', batch)" />
       </div>
       <div class="flex items-center gap-2 mt-2">
         <Badge
           :class="getBatchStatusColor(batch.status)"
-          class="text-xs cursor-pointer hover:opacity-80 transition-opacity"
+          class="relative z-10 text-xs cursor-pointer hover:opacity-80 transition-opacity"
           :title="batch.status ? `Filter by ${batchStatusWord(batch.status)}` : undefined"
           @click.stop="handleStatusClick"
         >
@@ -151,21 +164,5 @@ function handleDelete() {
         </div>
       </div>
     </CardContent>
-
-    <CardFooter class="flex gap-2 py-3 px-4 border-t">
-      <Button variant="ghost" size="sm" class="flex-1" @click="handleEdit">
-        <Icon name="mdi:eye" class="mr-1 h-4 w-4" />
-        View Details
-      </Button>
-      <Button
-:aria-label="`Delete ${batch.batch_name}`"
-        variant="outline"
-        size="sm"
-        class="text-destructive hover:text-destructive"
-        @click="handleDelete"
-      >
-        <Icon name="mdi:delete" class="h-4 w-4" />
-      </Button>
-    </CardFooter>
   </Card>
 </template>

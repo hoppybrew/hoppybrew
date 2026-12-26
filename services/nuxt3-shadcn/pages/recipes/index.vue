@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { plural } from '~/lib/plural'
-import { calendarDay } from '@/composables/calendarDay'
 /**
  * Recipes Library Page
  * 
@@ -20,7 +19,7 @@ import {
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { numberOrDash } from '@/composables/numberOrDash'
-import { averageRecipeAbv, recipeDisplayAbv } from '@/composables/recipeAbv'
+import { recipeDisplayAbv } from '@/composables/recipeAbv'
 import { storedColourIn } from '@/lib/colour'
 import { glassLight } from '@/composables/beerLight'
 import { getBeerHexFromColor } from '@/lib/beerColor'
@@ -46,17 +45,11 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select'
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu'
 import type { Recipe } from '@/composables/useRecipes'
 import { isRenderableImageUrl } from '@/composables/useRecipeImage'
 import { useBatches } from '@/composables/useBatches'
 import { useBeverageTypeFilter } from '@/composables/useBeverageTypeFilter'
+import RecipeListMenu from '@/components/recipe/RecipeListMenu.vue'
 import BeverageTypeBadge from '@/components/BeverageTypeBadge.vue'
 import { beverageTypeDefinition } from '@/lib/beverageTypes'
 import { tx } from '@/lib/translate'
@@ -69,7 +62,6 @@ const router = useRouter()
 // Colour in the brewer's EBC/SRM setting, as on the recipe page.
 const colourUnit = useColourUnit()
 const colourLabel = computed(() => colourUnitLabel(colourUnit.value))
-const { startBatch } = useBatches()
 const { recipes, loading, error, fetchAll, remove } = useRecipes()
 
 // Helper to get style name from style (which can be object or string)
@@ -133,15 +125,7 @@ const stats = computed(() => {
     allGrain: recipes.value.filter(r => r.type === 'All Grain').length,
     partialMash: recipes.value.filter(r => r.type === 'Partial Mash').length,
     extract: recipes.value.filter(r => r.type === 'Extract').length,
-    // Over the chosen beverage type only: a cider's ABV is not a beer's.
-    avgAbv: averageRecipeAbv(beverageFilter.apply(recipes.value)),
   }
-})
-
-// "Avg. ABV", and of which drink once the list is narrowed to one.
-const avgAbvLabel = computed(() => {
-  const chosen = beverageOptions.value.find((option) => option.value === selectedBeverage.value)
-  return chosen ? tx('Avg. ABV, {0}', [chosen.label.toLowerCase()]) : tx('Avg. ABV')
 })
 
 // Filtered and sorted recipes
@@ -213,10 +197,10 @@ const toggleSort = (field: typeof sortBy.value) => {
 }
 
 // Delete recipe
-async function deleteRecipe(id: string) {
-  if (!confirm(tx('Are you sure you want to delete this recipe?'))) return
+async function deleteRecipe(recipe: Recipe) {
+  if (!confirm(tx('Are you sure you want to delete "{0}"?', [recipe.name]))) return
   try {
-    const result = await remove(id)
+    const result = await remove(String(recipe.id))
     if (result.error) {
       alert(tx('Failed to delete recipe: {0}', [result.error.value]))
     } else {
@@ -243,25 +227,10 @@ function brewBlockedHint(recipe: Recipe): string {
   return definition.brewable ? '' : definition.brewHint
 }
 
-// Create batch directly and navigate to planning phase
-async function startBatchFromRecipe(recipe: Recipe) {
-  if (brewBlockedHint(recipe)) return
-  try {
-    const newBatch = {
-      recipe_id: Number(recipe.id),
-      batch_name: `${recipe.name} - Batch 1`,
-      batch_number: 1,
-      batch_size: recipe.batch_size || 20,
-      brewer: recipe.brewer || '',
-      brew_date: calendarDay(new Date())!,
-    }
-    
-    const createdBatch = await startBatch(newBatch)
-    
-    router.push(`/batches/${createdBatch.id}`)
-  } catch (error) {
-    console.error('Failed to create batch:', error)
-  }
+// Opens the new-batch form with this recipe filled in. Nothing is made until
+// the brewer presses Create Batch there.
+function planBatch(recipe: Recipe) {
+  router.push({ path: '/batches/newBatch', query: { recipe: String(recipe.id) } })
 }
 
 // Load recipes on mount
@@ -301,7 +270,7 @@ onMounted(async () => {
 
     <!-- Stats overview: the type tiles filter the list -->
     <template #stats>
-      <div class="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+      <div class="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <ListStatCard label="Total Recipes" :value="stats.total" icon="lucide:book-open" interactive
           :active="selectedType === 'all'" @select="clearFilters" />
         <ListStatCard label="All Grain" :value="stats.allGrain" icon="lucide:wheat"
@@ -313,8 +282,6 @@ onMounted(async () => {
         <ListStatCard label="Extract" :value="stats.extract" icon="lucide:flask-conical"
           tone="bg-water/15 text-water" interactive
           :active="selectedType === 'Extract'" @select="selectedType = 'Extract'" />
-        <ListStatCard :label="avgAbvLabel" :value="`${formatNumber(stats.avgAbv, 1)}%`" icon="lucide:percent"
-          tone="bg-yeast/15 text-yeast" />
       </div>
     </template>
 
@@ -438,7 +405,7 @@ onMounted(async () => {
             </TableRow>
           </TableHeader>
           <TableBody>
-            <TableRow v-for="recipe in filteredRecipes" :key="recipe.id" class="group hover:bg-muted/50">
+            <TableRow v-for="recipe in filteredRecipes" :key="recipe.id" class="hover:bg-muted/50">
               <TableCell class="w-16">
                 <!-- Show the recipe's image_url thumbnail when present and loadable.
                      Falls back to BeerGlass if image is missing or fails to
@@ -491,50 +458,10 @@ onMounted(async () => {
                 <span class="font-mono text-sm">{{ recipeVitals(recipe).og.value?.toFixed(3) ?? '—' }}</span>
               </TableCell>
               <TableCell>
-                <DropdownMenu>
-                  <DropdownMenuTrigger as-child>
-                    <Button :aria-label="`Actions: ${recipe.name}`" variant="ghost" size="icon" class="opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 pointer-coarse:opacity-100 transition-opacity">
-                      <Icon name="lucide:more-horizontal" class="w-4 h-4" />
-                    </Button>
-                  </DropdownMenuTrigger>
-                  <DropdownMenuContent align="end">
-                    <DropdownMenuItem @click="router.push(`/recipes/${recipe.id}`)">
-                      <Icon name="lucide:eye" class="w-4 h-4 mr-2" />
-                      View Details
-                    </DropdownMenuItem>
-                    <!-- Opens the recipe page's own edit mode (#419). This
-                         pointed at `/recipes/{id}/edit`, which rendered the
-                         detail page in *view* mode -- the editor there was a
-                         child route of a parent with no `<NuxtPage />` and
-                         never mounted, so this control did nothing useful. -->
-                    <DropdownMenuItem @click="router.push(`/recipes/${recipe.id}?edit=1`)">
-                      <Icon name="lucide:pencil" class="w-4 h-4 mr-2" />
-                      Edit Recipe
-                    </DropdownMenuItem>
-                    <DropdownMenuSeparator />
-                    <DropdownMenuItem
-                      v-if="brewBlockedHint(recipe)"
-                      disabled
-                      class="flex-col items-start gap-0.5"
-                      :data-testid="`start-batch-blocked-${recipe.id}`"
-                    >
-                      <span class="flex items-center">
-                        <Icon name="lucide:play" class="w-4 h-4 mr-2" />
-                        Start Batch
-                      </span>
-                      <span class="text-xs">{{ brewBlockedHint(recipe) }}</span>
-                    </DropdownMenuItem>
-                    <DropdownMenuItem v-else @click="startBatchFromRecipe(recipe)" class="text-good">
-                      <Icon name="lucide:play" class="w-4 h-4 mr-2" />
-                      Start Batch
-                    </DropdownMenuItem>
-                    <DropdownMenuSeparator />
-                    <DropdownMenuItem @click="deleteRecipe(String(recipe.id))" class="text-destructive">
-                      <Icon name="lucide:trash-2" class="w-4 h-4 mr-2" />
-                      Delete
-                    </DropdownMenuItem>
-                  </DropdownMenuContent>
-                </DropdownMenu>
+                <RecipeListMenu
+                  :recipe="recipe" :blocked="brewBlockedHint(recipe)"
+                  @plan="planBatch(recipe)" @edit="router.push(`/recipes/${recipe.id}?edit=1`)"
+                  @delete="deleteRecipe(recipe)" />
               </TableCell>
             </TableRow>
           </TableBody>
@@ -544,10 +471,15 @@ onMounted(async () => {
 
     <!-- Cards View -->
     <div v-else class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
-      <Card v-for="recipe in filteredRecipes" :key="recipe.id" class="group hover:shadow-md transition-shadow cursor-pointer" :style="glassLight(recipe.est_color)" @click="router.push(`/recipes/${recipe.id}`)">
+      <!-- The whole card opens the recipe: the name's link is stretched over it,
+           and the three dots lie above it. -->
+      <Card
+        v-for="recipe in filteredRecipes" :key="recipe.id"
+        class="relative transition-colors hover:border-primary has-[a:focus-visible]:ring-2 has-[a:focus-visible]:ring-ring"
+        :style="glassLight(recipe.est_color)" :data-testid="`recipe-card-${recipe.id}`">
         <CardHeader class="pb-3">
-          <div class="flex items-start justify-between">
-            <div class="flex items-center gap-3">
+          <div class="flex items-start justify-between gap-2">
+            <div class="flex min-w-0 items-center gap-3">
               <!-- Same image-vs-icon fallback as the table view above (issue #41). -->
               <div class="w-12 h-12 rounded-md overflow-hidden bg-muted flex items-center justify-center shrink-0">
                 <img
@@ -560,19 +492,29 @@ onMounted(async () => {
                 />
                 <BeerGlass v-else :fill-color="recipeDetailSrmColor(recipe.est_color)" :size="48" />
               </div>
-              <div>
-                <CardTitle class="text-lg line-clamp-1">{{ recipe.name }}</CardTitle>
+              <div class="min-w-0">
+                <CardTitle class="line-clamp-2 break-words text-lg leading-snug">
+                  <NuxtLink
+                    :to="`/recipes/${recipe.id}`"
+                    class="after:absolute after:inset-0 after:content-[''] focus-visible:outline-none">
+                    {{ recipe.name }}
+                  </NuxtLink>
+                </CardTitle>
                 <CardDescription v-if="recipe.style" class="text-sm">{{ getStyleName(recipe.style) }}</CardDescription>
                 <OwnerBadge :owner="recipe.owner" class="text-xs" />
               </div>
             </div>
-            <div class="flex shrink-0 flex-col items-end gap-1">
-              <Badge v-if="recipe.type" variant="outline" class="text-xs">{{ tx(recipe.type || '') }}</Badge>
-              <BeverageTypeBadge v-if="showBeverage" :type="recipe.beverage_type" />
-            </div>
+            <RecipeListMenu
+              class="relative z-10 -mr-2 -mt-2" :recipe="recipe" :blocked="brewBlockedHint(recipe)"
+              @plan="planBatch(recipe)" @edit="router.push(`/recipes/${recipe.id}?edit=1`)"
+              @delete="deleteRecipe(recipe)" />
           </div>
         </CardHeader>
-        <CardContent>
+        <CardContent class="space-y-4">
+          <div v-if="recipe.type || showBeverage" class="flex flex-wrap gap-1">
+            <Badge v-if="recipe.type" variant="outline" class="text-xs">{{ tx(recipe.type || '') }}</Badge>
+            <BeverageTypeBadge v-if="showBeverage" :type="recipe.beverage_type" />
+          </div>
           <div class="grid grid-cols-4 gap-2 text-center">
             <div>
               <p class="text-xs text-muted-foreground">ABV</p>
@@ -590,22 +532,6 @@ onMounted(async () => {
               <p class="text-xs text-muted-foreground">OG</p>
               <p class="font-semibold text-sm">{{ recipeVitals(recipe).og.value?.toFixed(3) ?? '—' }}</p>
             </div>
-          </div>
-          <div class="flex gap-2 mt-4 opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 pointer-coarse:opacity-100 transition-opacity">
-            <Button
-              variant="default" size="sm" class="flex-1"
-              :disabled="!!brewBlockedHint(recipe)"
-              :title="brewBlockedHint(recipe) || undefined"
-              :data-testid="`brew-${recipe.id}`"
-              @click.stop="startBatchFromRecipe(recipe)"
-            >
-              <Icon name="lucide:play" class="w-3 h-3 mr-1" />
-              Brew
-            </Button>
-            <!-- Same destination as the dropdown's "Edit Recipe" (#419). -->
-            <Button :aria-label="`Edit ${recipe.name}`" variant="outline" size="sm" @click.stop="router.push(`/recipes/${recipe.id}?edit=1`)">
-              <Icon name="lucide:pencil" class="w-3 h-3" />
-            </Button>
           </div>
         </CardContent>
       </Card>

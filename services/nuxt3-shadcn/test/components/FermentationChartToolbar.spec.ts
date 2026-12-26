@@ -42,13 +42,12 @@ describe('FermentationChartToolbar', () => {
     expect(wrapper.find('[aria-label="Fermenters"]').exists()).toBe(false)
   })
 
-  it('keeps Reset zoom laid out but hidden until there is a zoom', async () => {
+  it('keeps Reset zoom on screen, grey until there is a zoom', async () => {
     const wrapper = mount(FermentationChartToolbar, { props: props(), global })
     const reset = () => wrapper.get('[data-testid="reset-zoom"]')
-    expect(reset().classes()).toContain('invisible')
-    expect(reset().attributes('aria-hidden')).toBe('true')
+    expect(reset().attributes('disabled')).toBeDefined()
     await wrapper.setProps({ zoomed: true })
-    expect(reset().classes()).not.toContain('invisible')
+    expect(reset().attributes('disabled')).toBeUndefined()
     await reset().trigger('click')
     expect(wrapper.emitted('reset-zoom')).toHaveLength(1)
   })

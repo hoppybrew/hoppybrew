@@ -164,20 +164,20 @@ describe('chart toolbar', () => {
     const before = Date.now()
     await wrapper.find('[data-testid="range-24h"]').trigger('click')
     expect(windowOf(lastOptions()).min).toBeGreaterThanOrEqual(before - 24 * 3600e3 - 1000)
-    // Laid out but hidden, so its appearing cannot re-wrap the toolbar.
+    // Always there, grey while there is nothing to undo.
     const reset = () => wrapper.get('[data-testid="reset-zoom"]')
-    expect(reset().classes()).toContain('invisible')
+    expect(reset().attributes('disabled')).toBeDefined()
 
     // A drag across the chart (lib/echarts.ts reports the span dragged over).
     lastOptions().handlers.select({ min: 1000, max: 2000 }, fakeChart())
     await flushPromises()
     expect(windowOf(lastOptions()).min).toBe(1000)
     expect(windowOf(lastOptions()).max).toBe(2000)
-    expect(reset().classes()).not.toContain('invisible')
+    expect(reset().attributes('disabled')).toBeUndefined()
 
     await reset().trigger('click')
     expect(windowOf(lastOptions()).min).toBeGreaterThanOrEqual(before - 24 * 3600e3 - 1000)
-    expect(reset().classes()).toContain('invisible')
+    expect(reset().attributes('disabled')).toBeDefined()
     wrapper.unmount()
   })
 
@@ -187,7 +187,7 @@ describe('chart toolbar', () => {
     // Shift+drag (or the slider): the chart has moved; the page records it.
     lastOptions().handlers.datazoom({ min: 5000, max: 9000, start: 10, end: 20 }, fakeChart())
     await flushPromises()
-    expect(wrapper.get('[data-testid="reset-zoom"]').classes()).not.toContain('invisible')
+    expect(wrapper.get('[data-testid="reset-zoom"]').attributes('disabled')).toBeUndefined()
     // A redraw (a filter here) keeps the panned window rather than jumping back.
     chartSpy.mockClear()
     await wrapper.find('[data-testid="toggle-temperature"]').trigger('click')
@@ -196,13 +196,13 @@ describe('chart toolbar', () => {
     // A preset is a fresh start.
     await wrapper.find('[data-testid="range-24h"]').trigger('click')
     expect(windowOf(lastOptions()).max).toBeGreaterThan(9000)
-    expect(wrapper.get('[data-testid="reset-zoom"]').classes()).toContain('invisible')
+    expect(wrapper.get('[data-testid="reset-zoom"]').attributes('disabled')).toBeDefined()
 
     // Under "All", scrolling back over all the data is just "All" again.
     await wrapper.find('[data-testid="range-all"]').trigger('click')
     lastOptions().handlers.datazoom({ min: 0, max: 10, start: 0, end: 100 }, fakeChart())
     await flushPromises()
-    expect(wrapper.get('[data-testid="reset-zoom"]').classes()).toContain('invisible')
+    expect(wrapper.get('[data-testid="reset-zoom"]').attributes('disabled')).toBeDefined()
     wrapper.unmount()
   })
 

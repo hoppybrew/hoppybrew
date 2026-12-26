@@ -202,7 +202,7 @@ function phaseOpacity(phaseIdx: number, batchPhaseIdx: number): string {
                     <div class="space-y-1.5">
                         <div v-for="batch in sortedBatches" :key="batch.id"
                             :ref="el => rowRefs[String(batch.id)] = el as HTMLElement"
-                            class="flex items-center gap-0 group cursor-pointer rounded-md transition-colors hover:bg-muted/40"
+                            class="flex items-center gap-0 cursor-pointer rounded-md transition-colors hover:bg-muted/40"
                             :class="{
                                 'ring-2 ring-primary ring-offset-1': String(batch.id) === String(highlightedBatchId),
                             }"
@@ -212,7 +212,7 @@ function phaseOpacity(phaseIdx: number, batchPhaseIdx: number): string {
                             <div class="w-48 flex-shrink-0 px-2 py-1">
                                 <div class="flex items-center gap-1.5 min-w-0">
                                     <span class="text-sm font-medium truncate">{{ batch.batch_name }}</span>
-                                    <Icon name="lucide:external-link" class="w-3 h-3 text-muted-foreground opacity-0 group-hover:opacity-100 flex-shrink-0" />
+                                    <Icon name="lucide:external-link" class="w-3 h-3 text-muted-foreground flex-shrink-0" />
                                 </div>
                                 <div class="flex items-center gap-1.5 mt-0.5">
                                     <span class="text-xs text-muted-foreground capitalize">{{ batch.status }}</span>

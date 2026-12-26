@@ -135,7 +135,7 @@ export const recipeEditPatch = (form: RecipeEditForm, styleId: string) => ({
   notes: form.notes,
 })
 
-/** Body of the `POST /batches` that "Start Batch" sends. `today` is a calendar day. */
+/** Body of the `POST /batches` that Make it mine sends. `today` is a calendar day. */
 export const recipeStartBatchBody = (
   recipe: Pick<Recipe, 'name' | 'batch_size' | 'brewer'>,
   recipeId: string,
@@ -147,17 +147,6 @@ export const recipeStartBatchBody = (
   batch_size: recipe.batch_size || 20,
   brewer: recipe.brewer || '',
   brew_date: today,
-})
-
-/** What the new-batch form is pre-filled with when "Start Batch" is refused. */
-export const recipeStartBatchPrefill = (
-  recipe: Pick<Recipe, 'name' | 'batch_size' | 'brewer'>,
-  recipeId: string
-) => ({
-  recipe_id: recipeId,
-  recipe_name: recipe.name,
-  batch_size: recipe.batch_size || 20,
-  brewer: recipe.brewer || '',
 })
 
 /** An ingredient line as the stock links read it. */

@@ -28,7 +28,7 @@ vi.mock('@/composables/useRecipes', () => ({
   }),
 }))
 vi.mock('@/composables/useBatches', () => ({
-  useBatches: () => ({ createBatchFromForm }),
+  useBatches: () => ({ createBatchFromForm, batches: { value: [{ batch_number: 33 }, { batch_number: 1 }] }, fetchAll: async () => undefined }),
 }))
 
 

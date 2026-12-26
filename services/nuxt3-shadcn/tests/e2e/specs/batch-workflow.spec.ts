@@ -80,19 +80,24 @@ test.describe('Batch workflow', () => {
     ).toBeVisible()
   })
 
-  test('Start Batch on a recipe opens a new batch in planning', async ({
+  test('Plan a batch on a recipe fills the form, and Create Batch makes the batch', async ({
     page,
     api,
   }) => {
     const recipe = await createRecipe(api)
 
     await page.goto(`/recipes/${recipe.id}`)
-    await page.getByRole('button', { name: 'Recipe actions' }).click()
-    await page.getByRole('menuitem', { name: 'Start Batch' }).click()
+    await page.getByRole('button', { name: 'Plan a batch' }).click()
+
+    // Nothing is made yet: it is the form, with the recipe in it.
+    await expect(page).toHaveURL(/\/batches\/newBatch\?recipe=\d+$/)
+    await expect(page.getByLabel('Batch Name')).toHaveValue(recipe.name)
+    await page.getByLabel('Brewer').fill('E2E Brewer')
+    await page.getByRole('button', { name: 'Create Batch' }).click()
 
     await expect(page).toHaveURL(/\/batches\/\d+$/)
     await expect(
-      page.getByRole('heading', { name: `${recipe.name} - Batch 1`, level: 1 })
+      page.getByRole('heading', { name: recipe.name, level: 1 })
     ).toBeVisible()
     await expect(currentPhase(page)).toHaveText('Planning')
     // The recipe's ingredients came with it.
@@ -235,7 +240,8 @@ test.describe('Batch workflow', () => {
       page.getByRole('heading', { name: wanted.batch_name })
     ).toBeVisible()
 
-    await page.getByRole('button', { name: 'View Details' }).click()
+    // Anywhere on the card, here its last line.
+    await page.getByText('Brew Date:').click()
     await expect(page).toHaveURL(new RegExp(`/batches/${wanted.id}$`))
     await expect(
       page.getByRole('heading', { name: wanted.batch_name, level: 1 })
@@ -259,17 +265,12 @@ test.describe('Batch workflow', () => {
       expect(dialog.message()).toContain(batch.batch_name)
       return dialog.accept()
     })
-    // The delete button is an icon with no name: it is the one beside
-    // "View Details" in the only card the search has left.
+    // Behind the three dots of the only card the search has left.
+    await page.getByRole('button', { name: `Actions: ${batch.batch_name}` }).click()
     const deleted = page.waitForResponse(
       onApi(`/api/batches/${batch.id}`, 'DELETE')
     )
-    await page
-      .getByRole('button', { name: 'View Details' })
-      .locator('..')
-      .getByRole('button')
-      .last()
-      .click()
+    await page.getByRole('menuitem', { name: 'Delete Batch' }).click()
     expect((await deleted).ok()).toBe(true)
 
     await expect(page.getByPlaceholder('Search batches...')).toBeVisible()

@@ -2,6 +2,9 @@
   <div>
     <header class="mb-8">
       <h1 class="text-2xl font-semibold">Create New Batch</h1>
+      <p class="mt-1 text-muted-foreground">
+        Look it over and press Create Batch. It starts in Planning, and nothing is taken from your stock yet.
+      </p>
     </header>
     <!--
       The shared Input, Select and Label, like the other forms (#643). The
@@ -122,7 +125,8 @@
         <p class="mt-2 text-sm text-muted-foreground">You can change each of them in Planning.</p>
       </section>
       <p v-else-if="earlierProblem" class="mb-4 text-sm text-destructive" role="alert">{{ earlierProblem }}</p>
-      <div class="flex justify-end">
+      <div class="flex justify-end gap-2">
+        <Button type="button" variant="outline" data-testid="new-batch-cancel" @click="router.back()">Cancel</Button>
         <Button type="submit">Create Batch</Button>
       </div>
     </form>
@@ -151,6 +155,7 @@ import { pickWriteFields } from '@/composables/writePayload'
 import { useBrewAgain } from '@/composables/useBrewAgain'
 import { refusedAs } from '@/composables/useApi'
 import { useBatches } from '@/composables/useBatches'
+import { useCurrentUser } from '@/composables/useCurrentUser'
 import { useRecipes } from '@/composables/useRecipes'
 import { beverageTypeDefinition, beverageTypeOf } from '@/lib/beverageTypes'
 
@@ -210,32 +215,17 @@ const loading = ref(false)
 const router = useRouter()
 const route = useRoute()
 const { listRecipes } = useRecipes()
-const { createBatchFromForm } = useBatches()
+const { createBatchFromForm, batches, fetchAll: fetchBatches } = useBatches()
+const { user, load: loadUser } = useCurrentUser()
 
-// Check for prefill data from recipe page
-function applyPrefillData() {
-  const prefillParam = route.query.prefill as string
+// "Plan a batch" on a recipe: `?recipe=<recipe>`. The rest comes with it below.
+if (Number(route.query.recipe)) newBatch.value.recipe_id = Number(route.query.recipe) as unknown as string
 
-  if (prefillParam) {
-    try {
-      const prefillData = JSON.parse(prefillParam)
-      if (prefillData.recipe_id) {
-        newBatch.value.recipe_id = prefillData.recipe_id
-      }
-      if (prefillData.batch_size) {
-        newBatch.value.batch_size = prefillData.batch_size
-      }
-      if (prefillData.brewer) {
-        newBatch.value.brewer = prefillData.brewer
-      }
-      if (prefillData.recipe_name) {
-        // Auto-generate batch name from recipe name
-        newBatch.value.batch_name = `${prefillData.recipe_name} - Batch ${newBatch.value.batch_number}`
-      }
-    } catch (e) {
-      console.error('Failed to parse prefill data:', e)
-    }
-  }
+// The next number, as "Brew again" counts it. Left at 1 when the list cannot be read.
+async function suggestNumber() {
+  await fetchBatches()
+  if (route.query.again || Number(newBatch.value.batch_number) !== 1) return
+  newBatch.value.batch_number = Math.max(0, ...batches.value.map((batch) => Number(batch.batch_number) || 0)) + 1
 }
 
 /**
@@ -246,9 +236,8 @@ function applyPrefillData() {
 const earlier = ref<BrewAgain | null>(null)
 const earlierProblem = ref('')
 async function startFromEarlier() {
-  const { again, recipe } = route.query
+  const { again } = route.query
   if (!again) return
-  if (Number(recipe)) newBatch.value.recipe_id = Number(recipe) as unknown as string
   try {
     const found = await useBrewAgain().look(String(again))
     earlier.value = found
@@ -266,20 +255,24 @@ async function startFromEarlier() {
 /**
  * The size starts at the chosen recipe's (#628). It was 0 whatever the
  * recipe, and a batch made without touching it had no size -- nothing to
- * scale from later. A size the brewer typed is kept when the recipe changes;
- * the server scales the batch's amounts to it.
+ * scale from later. The name and the brewer start from the recipe too. What
+ * the brewer typed is kept when the recipe changes; the server scales the
+ * batch's amounts to the size.
  */
-const recipeSize = (id: string) =>
-  Number(recipes.value.find((r) => String(r.id) === String(id))?.batch_size) || 0
-watch(
-  () => newBatch.value.recipe_id,
-  (id, previous) => {
-    const current = Number(newBatch.value.batch_size) || 0
-    const untouched = current === 0 || current === recipeSize(previous ?? '')
-    const size = recipeSize(id)
-    if (untouched && size > 0) newBatch.value.batch_size = size
-  }
-)
+const recipeOf = (id: string) => recipes.value.find((r) => String(r.id) === String(id))
+const recipeSize = (id: string) => Number(recipeOf(id)?.batch_size) || 0
+const recipeBrewer = (id: string) => recipeOf(id)?.brewer ?? ''
+function fillFromRecipe(id: string, previous = '') {
+  const form = newBatch.value
+  const recipe = recipeOf(id)
+  if (!recipe) return
+  const current = Number(form.batch_size) || 0
+  const size = recipeSize(id)
+  if ((current === 0 || current === recipeSize(previous)) && size > 0) form.batch_size = size
+  if (!form.batch_name || form.batch_name === recipeOf(previous)?.name) form.batch_name = recipe.name
+  if (!form.brewer || form.brewer === recipeBrewer(previous)) form.brewer = recipeBrewer(id) || user.value?.full_name || ''
+}
+watch(() => newBatch.value.recipe_id, (id, previous) => fillFromRecipe(id, previous))
 
 // The recipe on the form is always one the picker offers. Arriving from a
 // recipe's "Brew this", the filter follows that recipe's type; narrowing the
@@ -303,6 +296,7 @@ async function fetchRecipes() {
     recipes.value = await listRecipes().catch(refusedAs(tx('Failed to fetch recipes')))
     // The address has the recipe's id as text; the picker wants the recipe's own.
     if (chosenRecipe.value) newBatch.value.recipe_id = chosenRecipe.value.id as string
+    fillFromRecipe(newBatch.value.recipe_id)
     showChosenRecipeType()
   } catch (error) {
     console.error(error)
@@ -324,8 +318,9 @@ async function createBatch() {
 }
 
 onMounted(() => {
+  loadUser()
   fetchRecipes()
-  applyPrefillData()
+  suggestNumber()
   startFromEarlier()
 })
 </script>

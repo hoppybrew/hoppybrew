@@ -25,7 +25,7 @@ defineProps<{
   /**
    * Why a batch cannot be started from this recipe, or '' when it can. A
    * beverage type whose batch screens do not exist yet says so here
-   * (`brewHint` in lib/beverageTypes.ts); "Start Batch" is then disabled
+   * (`brewHint` in lib/beverageTypes.ts); "Plan a batch" is then disabled
    * with this beside it.
    */
   brewBlockedHint?: string
@@ -72,6 +72,14 @@ to="/recipes"
       <!-- VIEW MODE: Edit, then the other actions in a three-dot menu,
            for a brewer or an admin only: each of them writes (#638) -->
       <template v-else-if="canWrite">
+        <!-- A snapshot is brewed already; a new batch starts from the recipe it
+             came from, linked in the banner (#552). -->
+        <Button
+          v-if="!isSnapshot && !brewBlockedHint" size="sm" data-testid="start-batch-action"
+          @click="emit('start-batch')">
+          <Icon name="lucide:clipboard-list" class="h-4 w-4 mr-2" />
+          Plan a batch
+        </Button>
         <Button
           v-if="!isSnapshot" variant="outline" size="sm"
           data-testid="edit-recipe-action" @click="emit('toggle-mode')">
@@ -89,23 +97,14 @@ to="/recipes"
           <DropdownMenuContent align="end" class="w-56">
             <DropdownMenuLabel>Recipe Actions</DropdownMenuLabel>
             <DropdownMenuSeparator />
-            <!-- A snapshot is brewed already; a new batch starts from the
-                 recipe it came from, linked in the banner (#552). -->
-            <template v-if="!isSnapshot">
-              <DropdownMenuItem
-                v-if="!brewBlockedHint" data-testid="start-batch-action" @click="emit('start-batch')">
-                <Icon name="lucide:play" class="mr-2 h-4 w-4" />
-                Start Batch
-              </DropdownMenuItem>
-              <DropdownMenuItem v-else disabled data-testid="start-batch-blocked" class="items-start">
-                <Icon name="lucide:play" class="mr-2 mt-0.5 h-4 w-4 shrink-0" />
-                <span>
-                  Start Batch
-                  <span class="block text-xs text-muted-foreground">{{ brewBlockedHint }}</span>
-                </span>
-              </DropdownMenuItem>
-              <DropdownMenuSeparator />
-            </template>
+            <DropdownMenuItem
+              v-if="brewBlockedHint && !isSnapshot" disabled data-testid="start-batch-blocked" class="items-start">
+              <Icon name="lucide:clipboard-list" class="mr-2 mt-0.5 h-4 w-4 shrink-0" />
+              <span>
+                Plan a batch
+                <span class="block text-xs text-muted-foreground">{{ brewBlockedHint }}</span>
+              </span>
+            </DropdownMenuItem>
             <DropdownMenuItem v-if="canMakeMine && !isSnapshot" data-testid="make-mine-action" @click="emit('make-mine')">
               <Icon name="lucide:wand-sparkles" class="mr-2 h-4 w-4" />
               Make it mine

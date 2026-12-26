@@ -7,10 +7,13 @@
  * - Search, filter, and sort functionality
  * - Table and card view modes
  */
+import { defineAsyncComponent } from 'vue'
 import type { Batch, BatchStatus } from '@/composables/useBatches'
 import { daysInCurrentPhase, phaseOfStatus } from '@/composables/useBatchPhase'
 import { plural } from '~/lib/plural'
 import { formatDate as formatAppDate } from '@/lib/dates'
+import BatchListMenu from '@/components/batch/BatchListMenu.vue'
+import { batchDisplayName, batchIdentity } from '@/composables/useBatchLabel'
 import ListPage from '@/components/list/ListPage.vue'
 import ListStatCard from '@/components/list/ListStatCard.vue'
 import ListToolbar from '@/components/list/ListToolbar.vue'
@@ -19,6 +22,8 @@ import { useBeverageTypeFilter } from '@/composables/useBeverageTypeFilter'
 import BeverageTypeBadge from '@/components/BeverageTypeBadge.vue'
 import { tx } from '@/lib/translate'
 import { batchStatusWord } from '@/composables/useStatusColors'
+
+const BrewAgainDialog = defineAsyncComponent(() => import('@/components/batch/BrewAgainDialog.vue'))
 
 definePageMeta({
     layout: 'default',
@@ -88,12 +93,13 @@ const stats = computed(() => {
 
 // The status tiles of the stats row, in workflow order. Each one filters the
 // list to its status; the Total tile after them clears the filter.
-const statusTiles: { status: Exclude<BatchStatus, 'archived'>; label: string; icon: string; tone: string }[] = [
+const statusTiles: { status: BatchStatus; label: string; icon: string; tone: string }[] = [
     { status: 'planning', label: tx('Planning'), icon: 'lucide:clipboard-list', tone: 'bg-stage-planning/15 text-stage-planning' },
     { status: 'brewing', label: tx('Brewing'), icon: 'lucide:flame', tone: 'bg-stage-brewing/15 text-stage-brewing' },
     { status: 'fermenting', label: tx('Fermenting'), icon: 'lucide:test-tubes', tone: 'bg-stage-fermenting/15 text-stage-fermenting' },
     { status: 'conditioning', label: tx('Conditioning'), icon: 'lucide:snowflake', tone: 'bg-stage-conditioning/15 text-stage-conditioning' },
     { status: 'complete', label: tx('Complete'), icon: 'lucide:check-circle', tone: 'bg-stage-complete/15 text-stage-complete' },
+    { status: 'archived', label: tx('Archived'), icon: 'lucide:archive', tone: 'bg-neutral/15 text-neutral' },
 ]
 
 // Filtered and sorted batches
@@ -107,7 +113,7 @@ const filteredBatches = computed(() => {
     if (searchQuery.value) {
         const query = searchQuery.value.toLowerCase()
         result = result.filter(batch =>
-            batch.batch_name.toLowerCase().includes(query)
+            [batch.batch_name, batch.recipe?.name].some(name => name?.toLowerCase().includes(query))
         )
     }
 
@@ -115,7 +121,7 @@ const filteredBatches = computed(() => {
         let comparison = 0
 
         if (sortBy.value === 'name') {
-            comparison = a.batch_name.localeCompare(b.batch_name)
+            comparison = shownName(a).localeCompare(shownName(b))
         } else if (sortBy.value === 'date') {
             const dateA = new Date(a.brew_date || a.created_at).getTime()
             const dateB = new Date(b.brew_date || b.created_at).getTime()
@@ -132,25 +138,18 @@ const filteredBatches = computed(() => {
     return result
 })
 
-function handleEditBatch(batch: Batch) {
-    router.push('/batches/' + batch.id)
+/** As the list shows it: the recipe's name for a batch an import called "Batch". */
+function shownName(batch: Batch) {
+    return batchDisplayName(batch) ?? tx('Batch')
 }
 
+const brewAgain = ref<Batch | null>(null)
+
 async function handleDeleteBatch(batch: Batch) {
-    if (!confirm(tx('Are you sure you want to delete "{0}"?', [batch.batch_name]))) {
+    if (!confirm(tx('Are you sure you want to delete "{0}"?', [batchIdentity(batch) ?? tx('Batch')]))) {
         return
     }
     const result = await remove(batch.id)
-    if (result.error) {
-        alert(tx('Failed to delete batch: {0}', [result.error.value]))
-    }
-}
-
-async function deleteBatch(id: string) {
-    if (!confirm(tx('Are you sure you want to delete this batch?'))) {
-        return
-    }
-    const result = await remove(id)
     if (result.error) {
         alert(tx('Failed to delete batch: {0}', [result.error.value]))
     }
@@ -217,12 +216,14 @@ onMounted(async () => {
 
         <!-- Stats overview: each status tile filters the list (click again to clear) -->
         <template #stats>
-            <div class="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+            <!-- Seven tiles: one row when they fit, else Total fills up the last one. -->
+            <div class="grid grid-cols-2 gap-3 sm:grid-cols-4 min-[1400px]:grid-cols-7">
                 <ListStatCard v-for="tile in statusTiles" :key="tile.status" :label="tile.label"
                     :value="stats[tile.status]" :icon="tile.icon" :tone="tile.tone" interactive
                     :active="filterStatus === tile.status"
                     @select="filterStatus = filterStatus === tile.status ? 'all' : tile.status" />
-                <ListStatCard label="Total" :value="stats.total" icon="lucide:beer" interactive
+                <ListStatCard class="col-span-2 min-[1400px]:col-span-1"
+                    label="Total" :value="stats.total" icon="lucide:beer" interactive
                     :active="filterStatus === 'all'" @select="filterStatus = 'all'" />
             </div>
         </template>
@@ -307,7 +308,9 @@ onMounted(async () => {
                                 class="cursor-pointer hover:bg-muted/50"
                                 @click="navigateTo('/batches/' + batch.id)">
                                 <TableCell class="font-medium">
-                                    {{ batch.batch_name }}
+                                    <NuxtLink :to="`/batches/${batch.id}`" class="hover:text-primary hover:underline pointer-coarse:inline-flex pointer-coarse:min-h-10 pointer-coarse:items-center" @click.stop>
+                                        {{ shownName(batch) }}
+                                    </NuxtLink>
                                     <BeverageTypeBadge v-if="showBeverage" :type="batch.beverage_type" class="ml-1 font-normal" />
                                     <!-- Who brewed it on this install (#444). -->
                                     <OwnerBadge :owner="batch.owner" class="text-xs block font-normal" />
@@ -332,14 +335,8 @@ onMounted(async () => {
                                 <TableCell>{{ batch.fg?.toFixed(3) || '-' }}</TableCell>
                                 <TableCell>{{ batch.abv?.toFixed(1) || '-' }}%</TableCell>
                                 <TableCell class="text-right" @click.stop>
-                                    <Button :aria-label="`Edit ${batch.batch_name}`" variant="ghost" size="sm" @click="navigateTo('/batches/' + batch.id)">
-                                        <Icon name="lucide:pencil" class="h-4 w-4" />
-                                    </Button>
-                                    <Button
-:aria-label="`Delete ${batch.batch_name}`" variant="ghost" size="sm" class="text-destructive"
-                                        @click="deleteBatch(batch.id)">
-                                        <Icon name="lucide:trash-2" class="h-4 w-4" />
-                                    </Button>
+                                    <BatchListMenu
+                                        :batch="batch" @brew-again="brewAgain = batch" @delete="handleDeleteBatch(batch)" />
                                 </TableCell>
                             </TableRow>
                         </TableBody>
@@ -351,8 +348,14 @@ onMounted(async () => {
             <div v-else class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
                 <BatchCard v-for="batch in filteredBatches" :key="batch.id" :batch="batch"
                     :show-beverage-type="showBeverage"
-                    @edit="handleEditBatch" @delete="handleDeleteBatch"
+                    @brew-again="brewAgain = $event" @delete="handleDeleteBatch"
                     @filter-status="filterStatus = $event" />
             </div>
+
+        <template #dialogs>
+            <BrewAgainDialog
+                v-if="brewAgain" :open="true" :batch="brewAgain"
+                @update:open="(open: boolean) => { if (!open) brewAgain = null }" />
+        </template>
     </ListPage>
 </template>

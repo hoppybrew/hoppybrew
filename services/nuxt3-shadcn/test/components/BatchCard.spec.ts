@@ -1,4 +1,4 @@
-import { mount } from '@vue/test-utils'
+import { flushPromises, mount } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import BatchCard from '@/components/BatchCard.vue'
 import type { Batch } from '@/composables/useBatches'
@@ -18,6 +18,13 @@ describe('BatchCard.vue', () => {
     created_at: '2024-11-01',
     updated_at: '2024-11-01',
   }
+
+  const role = (name: string | null) => {
+    useState<unknown>('current-user', () => null).value = name ? { id: 1, username: 'u', role: name } : null
+    useState<boolean>('current-user-loaded', () => false).value = true
+  }
+  // Known from the start, so no card asks the server who it is.
+  beforeEach(() => role('brewer'))
 
   it('renders batch information correctly', () => {
     const wrapper = mount(BatchCard, {
@@ -133,27 +140,70 @@ describe('BatchCard.vue', () => {
     expect(wrapper.text()).toContain('complete')
   })
 
-  it('emits edit when view clicked', async () => {
-    const wrapper = mount(BatchCard, {
-      props: {
-        batch: mockBatch,
-      },
+  const card = (batch: Partial<Batch> = {}) =>
+    mount(BatchCard, {
+      props: { batch: { ...mockBatch, ...batch } as Batch },
+      global: { stubs: { NuxtLink: { props: ['to'], template: '<a :href="to"><slot /></a>' } } },
+      attachTo: document.body,
     })
+  const inMenu = (id: string) => document.body.querySelector<HTMLElement>(`[data-testid="batch-menu-${id}"]`)
+  const openMenu = async (wrapper: ReturnType<typeof card>) => {
+    await wrapper.get('[data-testid="batch-menu"]').trigger('keydown', { key: 'Enter' })
+    await flushPromises()
+  }
 
-    const buttons = wrapper.findAll('button')
-    await buttons[0].trigger('click')
-    expect(wrapper.emitted()).toHaveProperty('edit')
+  it('is one link to the batch, with no button for it', () => {
+    const wrapper = card()
+    const name = wrapper.get('[data-testid="batch-card-link"]')
+    expect(name.text()).toBe('Test Batch IPA')
+    expect(name.attributes('href')).toBe('/batches/1')
+    expect(wrapper.text()).not.toContain('View Details')
+    wrapper.unmount()
   })
 
-  it('emits delete when delete clicked', async () => {
-    const wrapper = mount(BatchCard, {
-      props: {
-        batch: mockBatch,
-      },
-    })
+  it('goes by its recipe when an import called it "Batch"', () => {
+    const recipe = { id: 10, name: 'Corner Table Bitter', style_name: 'Best Bitter' }
+    const wrapper = card({ batch_name: 'Batch', recipe } as unknown as Partial<Batch>)
+    expect(wrapper.get('[data-testid="batch-card-link"]').text()).toBe('Corner Table Bitter')
+    // Said once, with the style still there.
+    expect(wrapper.text().split('Corner Table Bitter')).toHaveLength(2)
+    expect(wrapper.text()).toContain('Best Bitter')
+    wrapper.unmount()
+  })
 
-    const buttons = wrapper.findAll('button')
-    await buttons[1].trigger('click')
-    expect(wrapper.emitted()).toHaveProperty('delete')
+  it('keeps delete inside the three dots', async () => {
+    const wrapper = card()
+    expect(wrapper.findAll('button')).toHaveLength(1)
+    expect(inMenu('delete')).toBeNull()
+
+    await openMenu(wrapper)
+    expect(wrapper.emitted('delete')).toBeUndefined()
+    inMenu('delete')!.click()
+    await flushPromises()
+    expect(wrapper.emitted('delete')).toEqual([[expect.objectContaining({ id: '1' })]])
+    wrapper.unmount()
+  })
+
+  it('offers "Brew again" for what was brewed, not for a plan', async () => {
+    const brewed = card()
+    await openMenu(brewed)
+    inMenu('brew-again')!.click()
+    await flushPromises()
+    expect(brewed.emitted('brew-again')).toHaveLength(1)
+    brewed.unmount()
+
+    const planned = card({ status: 'planning' })
+    await openMenu(planned)
+    expect(inMenu('delete')).not.toBeNull()
+    expect(inMenu('brew-again')).toBeNull()
+    planned.unmount()
+  })
+
+  it('has no menu for a viewer, who can still open the batch', () => {
+    role('viewer')
+    const wrapper = card()
+    expect(wrapper.find('[data-testid="batch-menu"]').exists()).toBe(false)
+    expect(wrapper.get('[data-testid="batch-card-link"]').attributes('href')).toBe('/batches/1')
+    wrapper.unmount()
   })
 })

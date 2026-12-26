@@ -60,7 +60,7 @@ const figures = computed(() => {
     class="block h-full rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
     :data-testid="`shared-recipe-${recipe.slug}`"
   >
-    <Card class="flex h-full flex-col transition-shadow hover:shadow-md" :style="hasColour ? glassLight(srm) : undefined">
+    <Card class="flex h-full flex-col transition-colors hover:border-primary" :style="hasColour ? glassLight(srm) : undefined">
       <CardHeader class="pb-3">
         <div class="flex items-start gap-3">
           <div class="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-md bg-muted">

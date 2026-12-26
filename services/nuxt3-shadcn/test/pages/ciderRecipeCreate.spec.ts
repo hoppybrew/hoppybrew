@@ -56,6 +56,9 @@ beforeEach(() => {
   routeQuery.value = {}
   localStorage.clear()
   specGlobals.clearNuxtState?.()
+  // A brewer, already known: no `/auth/me`, and the list offers its actions.
+  specGlobals.useState('current-user', () => null).value = { id: 1, username: 'u', role: 'brewer' }
+  specGlobals.useState('current-user-loaded', () => false).value = true
   useViewMode('recipes-beverage-type', 'all').value = 'all'
   useViewMode('recipes', 'table').value = 'table'
   useViewMode('new-batch-beverage-type', 'all').value = 'all'
@@ -223,52 +226,39 @@ async function openList() {
   return wrapper
 }
 
-// `startBatch` posts through Nuxt's `$fetch`.
-const startBatchRequest = vi.fn(async (_url: string, _options: { method: string; body: string }) => ({ id: 5 }))
-const batchPosts = () =>
-  startBatchRequest.mock.calls.map(([url, options]) => ({ url, body: JSON.parse(options.body) }))
-
 describe('the recipe list', () => {
   beforeEach(() => {
-    startBatchRequest.mockClear()
-    vi.stubGlobal('$fetch', startBatchRequest)
     recipes = [
       { id: 1, name: 'House Pale', type: 'All Grain', batch_size: 20, beverage_type: 'beer' },
       { id: 2, name: 'Dry House Cider', type: null, batch_size: 20, beverage_type: 'cider' },
     ]
   })
 
-  it('starts a batch from a cider row like from a beer row', async () => {
+  const openedForm = (id: number) => ({ path: '/batches/newBatch', query: { recipe: String(id) } })
+
+  it('plans a batch from a cider row like from a beer row', async () => {
     const list = await openList()
     // Nothing is blocked, and nothing says "later".
-    expect(list.find('[data-testid="start-batch-blocked-1"]').exists()).toBe(false)
-    expect(list.find('[data-testid="start-batch-blocked-2"]').exists()).toBe(false)
+    expect(list.find('[data-testid="plan-batch-blocked-1"]').exists()).toBe(false)
+    expect(list.find('[data-testid="plan-batch-blocked-2"]').exists()).toBe(false)
     expect(list.text()).not.toContain('next release')
 
-    const start = list.findAll('.menu-item').filter((item) => item.text() === 'Start Batch')
-    expect(start).toHaveLength(2)
-    const ciderRow = list.findAll('tr').find((tr) => tr.text().includes('Dry House Cider'))!
-    await ciderRow.findAll('.menu-item').find((item) => item.text() === 'Start Batch')!.trigger('click')
-    await flushPromises()
-    expect(batchPosts()).toHaveLength(1)
-    // The recipe is all the request names: the batch takes its type from it.
-    expect(batchPosts()[0].body).toMatchObject({ recipe_id: 2 })
-    expect(batchPosts()[0].body).not.toHaveProperty('beverage_type')
+    await list.get('[data-testid="plan-batch-2"]').trigger('click')
+    expect(router.push).toHaveBeenLastCalledWith(openedForm(2))
+    // It opens the form. The batch is made there, not by this click.
+    expect(sent.filter((r) => r.method !== 'GET')).toEqual([])
   })
 
-  it('brews from a cider card', async () => {
+  it('has the same on a card, always on screen', async () => {
     useViewMode<'table' | 'cards'>('recipes', 'table').value = 'cards'
     const list = await openList()
-    for (const id of ['brew-1', 'brew-2']) {
-      const brew = list.get(`[data-testid="${id}"]`)
-      expect(brew.attributes('disabled')).toBeUndefined()
-      expect(brew.attributes('title')).toBeUndefined()
-    }
+    const card = list.get('[data-testid="recipe-card-2"]')
+    expect(card.get('a').attributes('href')).toBe('/recipes/2')
+    expect(card.html()).not.toContain('opacity-0')
 
-    await list.get('[data-testid="brew-2"]').trigger('click')
-    await flushPromises()
-    expect(batchPosts()).toHaveLength(1)
-    expect(batchPosts()[0].body).toMatchObject({ recipe_id: 2 })
+    await card.get('[data-testid="plan-batch-2"]').trigger('click')
+    expect(router.push).toHaveBeenLastCalledWith(openedForm(2))
+    expect(sent.filter((r) => r.method !== 'GET')).toEqual([])
   })
 
   it('shows no empty method badge for a recipe without a method', async () => {
@@ -343,9 +333,9 @@ describe('the new-batch form', () => {
   it('remembers the drink, and follows the recipe it was opened for', async () => {
     recipes = MIXED
     useViewMode<'all' | 'beer' | 'cider'>('new-batch-beverage-type', 'all').value = 'beer'
-    routeQuery.value = { prefill: JSON.stringify({ recipe_id: 2, recipe_name: 'Dry House Cider' }) }
+    routeQuery.value = { recipe: '2' }
     const form = await openNewBatch()
-    // Opened from the cider's "Brew this": the picker shows ciders, not the
+    // Opened from the cider's "Plan a batch": the picker shows ciders, not the
     // remembered beers, so the chosen recipe is one it offers.
     expect(choice(form, 'cider').attributes('aria-pressed')).toBe('true')
     expect(options(form)).toEqual(['Dry House Cider'])
@@ -359,7 +349,7 @@ describe('the new-batch form', () => {
 
   it('posts the recipe and no type: the batch takes it from the recipe', async () => {
     recipes = MIXED
-    routeQuery.value = { prefill: JSON.stringify({ recipe_id: 2, recipe_name: 'Dry House Cider' }) }
+    routeQuery.value = { recipe: '2' }
     const form = await openNewBatch()
     await form.get('form').trigger('submit')
     await flushPromises()

@@ -88,7 +88,7 @@ const subtasksOf       = (parentId: number) => batchSubtasksOf(props.tasks, pare
         <template v-for="task in topLevelTasks" :key="task.id">
           <!-- ── Parent task row ── -->
           <div
-            class="group flex items-center gap-2 rounded-lg px-2 py-1.5 hover:bg-muted/40 transition-colors"
+            data-testid="schedule-task-row" class="flex items-center gap-2 rounded-lg px-2 py-1.5 hover:bg-muted/40 transition-colors"
             :class="task.completed_at ? 'opacity-60' : ''"
           >
             <button :aria-label="`Done: ${tx(task.title)}`" :aria-pressed="!!task.completed_at" :disabled="readOnly" class="flex-shrink-0" @click="emit('toggle', task)">
@@ -116,20 +116,20 @@ const subtasksOf       = (parentId: number) => batchSubtasksOf(props.tasks, pare
             <!-- Add sub-task, edit, delete: not for a viewer -->
             <template v-if="!readOnly">
             <button
-              class="opacity-0 group-hover:opacity-60 group-focus-within:opacity-60 pointer-coarse:opacity-60 hover:!opacity-100 focus-visible:!opacity-100 transition-opacity p-1 rounded"
+              class="text-muted-foreground hover:text-foreground transition-colors p-1 rounded"
               title="Add sub-task"
               @click="addingSubtaskFor = task.id; newSubtaskTitle = ''">
               <Icon name="lucide:plus" class="w-3.5 h-3.5" />
             </button>
             <button
-              class="opacity-0 group-hover:opacity-60 group-focus-within:opacity-60 pointer-coarse:opacity-60 hover:!opacity-100 focus-visible:!opacity-100 transition-opacity p-1 rounded"
+              class="text-muted-foreground hover:text-foreground transition-colors p-1 rounded"
               title="Edit" @click="emit('edit', task)">
               <Icon name="lucide:pencil" class="w-3.5 h-3.5" />
             </button>
             <Icon v-if="taskSavingId === task.id" name="lucide:loader-circle" class="w-3 h-3 animate-spin text-muted-foreground flex-shrink-0" />
             <button
 v-else :aria-label="`Delete ${tx(task.title)}`"
-              title="Delete" class="opacity-0 group-hover:opacity-60 group-focus-within:opacity-60 pointer-coarse:opacity-60 hover:!opacity-100 focus-visible:!opacity-100 hover:text-destructive transition-opacity p-1 rounded"
+              title="Delete" class="text-muted-foreground hover:text-destructive transition-colors p-1 rounded"
               @click="emit('remove', task)">
               <Icon name="lucide:trash" class="w-3.5 h-3.5" />
             </button>
@@ -140,7 +140,7 @@ v-else :aria-label="`Delete ${tx(task.title)}`"
           <div v-if="subtasksOf(task.id).length > 0 || addingSubtaskFor === task.id" class="ml-7 border-l border-border/50 pl-3 space-y-0.5 mb-1">
             <div
               v-for="sub in subtasksOf(task.id)" :key="sub.id"
-              class="group flex items-center gap-2 rounded-lg px-2 py-1 hover:bg-muted/30 transition-colors"
+              data-testid="schedule-task-row" class="flex items-center gap-2 rounded-lg px-2 py-1 hover:bg-muted/30 transition-colors"
               :class="sub.completed_at ? 'opacity-60' : ''"
             >
               <button :aria-label="`Done: ${sub.title}`" :aria-pressed="!!sub.completed_at" :disabled="readOnly" class="flex-shrink-0" @click="emit('toggle', sub)">
@@ -157,14 +157,14 @@ v-else :aria-label="`Delete ${tx(task.title)}`"
               </span>
               <template v-if="!readOnly">
               <button
-                class="opacity-0 group-hover:opacity-60 group-focus-within:opacity-60 pointer-coarse:opacity-60 hover:!opacity-100 focus-visible:!opacity-100 transition-opacity p-1 rounded"
+                class="text-muted-foreground hover:text-foreground transition-colors p-1 rounded"
                 title="Edit" @click="emit('edit', sub)">
                 <Icon name="lucide:pencil" class="w-3 h-3" />
               </button>
               <Icon v-if="taskSavingId === sub.id" name="lucide:loader-circle" class="w-3 h-3 animate-spin text-muted-foreground flex-shrink-0" />
               <button
 v-else :aria-label="`Delete ${sub.title}`"
-                title="Delete" class="opacity-0 group-hover:opacity-60 group-focus-within:opacity-60 pointer-coarse:opacity-60 hover:!opacity-100 focus-visible:!opacity-100 hover:text-destructive transition-opacity p-1 rounded"
+                title="Delete" class="text-muted-foreground hover:text-destructive transition-colors p-1 rounded"
                 @click="emit('remove', sub)">
                 <Icon name="lucide:trash" class="w-3 h-3" />
               </button>

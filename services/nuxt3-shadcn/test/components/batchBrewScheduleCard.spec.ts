@@ -51,7 +51,7 @@ const mountCard = (props: Record<string, unknown> = {}) =>
 
 const buttonWith = (wrapper: VueWrapper, text: string) =>
   wrapper.findAll('button').find((b) => b.text().trim() === text)!
-const rows = (wrapper: VueWrapper) => wrapper.findAll('div.group')
+const rows = (wrapper: VueWrapper) => wrapper.findAll('[data-testid="schedule-task-row"]')
 const icons = (wrapper: VueWrapper) => wrapper.findAll('[data-icon]').map((i) => i.attributes('data-icon'))
 
 describe('BatchBrewScheduleCard', () => {
@@ -68,7 +68,7 @@ describe('BatchBrewScheduleCard', () => {
     ])
     // The two sub-tasks sit in the indented block under Brew Day.
     const nested = wrapper.find('div.ml-7')
-    expect(nested.findAll('div.group')).toHaveLength(2)
+    expect(nested.findAll('[data-testid="schedule-task-row"]')).toHaveLength(2)
   })
 
   it('prints the duration and the day, and strikes through what is done', () => {
