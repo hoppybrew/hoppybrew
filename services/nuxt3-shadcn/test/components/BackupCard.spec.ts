@@ -130,6 +130,28 @@ describe('restoring a backup', () => {
     expect(api.calls()).not.toContain(RESTORE)
   })
 
+  it('checks the file again after a full disk, without sending it again (#170)', async () => {
+    let full = true
+    const { api, choose, find, text, press } = await card(status(), {
+      [LOOK]: () => full
+        ? reply({ detail: 'There is not enough free space on the server.' }, 507)
+        : reply(inside()),
+    })
+    await choose()
+    expect(text('backup-error')).toBe('There is not enough free space on the server.')
+    full = false
+    await press('backup-look-again')
+    expect(text('restore-counts')).toContain('Batches34')
+    expect(find('backup-look-again')).toBeNull()
+    expect(api.bodies(UPLOAD)).toHaveLength(1)
+  })
+
+  it('does not offer that for a file that was refused', async () => {
+    const { choose, find } = await card(status(), { [LOOK]: () => reply({ detail: 'Damaged.' }, 422) })
+    await choose()
+    expect(find('backup-look-again')).toBeNull()
+  })
+
   it('restores after the tick, and starts the app again', async () => {
     const { api, choose, press } = await card(status(), { [RESTORE]: () => reply({ you_stay: true }) })
     await choose()

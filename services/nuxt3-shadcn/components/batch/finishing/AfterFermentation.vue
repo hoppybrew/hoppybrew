@@ -130,6 +130,12 @@ async function backSweeten(measurements: BackSweetenMeasurements) {
   })
   if (saved) changed()
 }
+/** Another moment for a recorded step; its wait keeps its length and ends accordingly. */
+async function changeTime(key: string, doneAt: string) {
+  const waitEnds = waitEndsOn(doneAt, recordOf(key)?.wait_hours)
+  const saved = await record({ step_key: key, done_at: doneAt, ...(waitEnds ? { wait_ends_on: waitEnds } : {}) })
+  if (saved) changed()
+}
 async function takeBack(key: string) {
   if (await undo(key)) changed()
 }
@@ -235,6 +241,7 @@ watch(
         :read-only="readOnly"
         @record="stabilise"
         @undo="takeBack(step.key)"
+        @change-time="(at) => changeTime(step.key, at)"
         @refetch="emit('changed')"
       />
       <BackSweetenStep
@@ -252,6 +259,7 @@ watch(
         :read-only="readOnly"
         @record="backSweeten"
         @undo="takeBack(step.key)"
+        @change-time="(at) => changeTime(step.key, at)"
         @refetch="emit('changed')"
       />
       <p v-else class="text-sm text-muted-foreground">Nothing to record at this step yet.</p>

@@ -64,6 +64,12 @@
       </template>
 
       <p v-if="error" class="text-sm text-destructive" role="alert" data-testid="welcome-error">{{ error }}</p>
+      <Button
+        v-if="lookAgain && step === 'restore'" type="button" variant="outline" class="h-11 w-full"
+        :disabled="!!busy" data-testid="welcome-look-again" @click="look"
+      >
+        Check the file again
+      </Button>
 
       <div class="space-y-2 border-t border-border pt-4 text-sm text-muted-foreground">
         <template v-if="step === 'start'">
@@ -98,7 +104,7 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import LanguageSelect from '@/components/LanguageSelect.vue'
 import BackupRestoreDialog from '@/components/settings/BackupRestoreDialog.vue'
-import { useBackup, type BackupContents } from '@/composables/useBackup'
+import { canLookAgain, useBackup, type BackupContents } from '@/composables/useBackup'
 import { useSetup } from '@/composables/useSetup'
 import { COOKIE_REFUSED_MESSAGE } from '@/composables/useAuth'
 import { errorMessage } from '@/lib/errors'
@@ -190,6 +196,7 @@ async function start() {
 const picker = ref<HTMLInputElement | null>(null)
 const share = ref(0)
 const upload = ref('')
+const lookAgain = ref(false)
 const found = ref<BackupContents | null>(null)
 const restoreError = ref('')
 const chooseText = computed(() => {
@@ -204,17 +211,33 @@ async function chosen(event: Event) {
   if (!file) return
   busy.value = 'upload'
   share.value = 0
+  lookAgain.value = false
   error.value = restoreError.value = ''
   try {
     await setup.allowRestore(theCode())
     upload.value = await backup.upload(file, (done) => { share.value = done })
-    busy.value = 'look'
-    found.value = await backup.look(upload.value)
   } catch (e) {
     await failed(e, tx('The file could not be uploaded. Nothing was changed.'))
+    return
   } finally {
     busy.value = ''
     input.value = ''
+  }
+  await look()
+}
+
+/** What is in the file that was sent; again, after there was no room to unpack it. */
+async function look() {
+  busy.value = 'look'
+  error.value = ''
+  lookAgain.value = false
+  try {
+    found.value = await backup.look(upload.value)
+  } catch (e) {
+    lookAgain.value = canLookAgain(e)
+    await failed(e, tx('The file could not be uploaded. Nothing was changed.'))
+  } finally {
+    busy.value = ''
   }
 }
 

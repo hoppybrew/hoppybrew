@@ -351,6 +351,28 @@ def test_clear_then_apply_restores_what_the_device_sent(client, db_session, floa
     assert "calibrated" not in reading.raw
 
 
+def test_clear_then_apply_leaves_no_gravity_the_device_never_sent(client, db_session, floating):
+    """#174: a gravity that came only from the calibration stayed after it."""
+    _, device_id, token = floating
+    client.put(
+        f"/devices/{device_id}/calibration",
+        json={"points": [{"angle": TILT_A, "gravity_sg": 1.060}]},
+    )
+    body = _body(token, TILT_A)
+    del body["gravity"]
+    stored = client.post(INGEST, json=body).json()
+    assert stored["gravity"] == pytest.approx(1.060, abs=1e-4)
+
+    client.delete(f"/devices/{device_id}/calibration")
+    url = f"/devices/{device_id}/calibration/apply"
+    assert client.post(url).json()["skipped"] == 0
+    reading = db_session.get(models.FermentationReadings, stored["reading_id"])
+    db_session.refresh(reading)
+    assert reading.gravity is None and "calibrated" not in reading.raw
+    # Nothing left to take back.
+    assert client.post(url).json()["skipped"] == 1
+
+
 def test_apply_to_an_unknown_batch_is_404(client, floating):
     _, device_id, _ = floating
     resp = client.post(f"/devices/{device_id}/calibration/apply", json={"batch_id": 99999})

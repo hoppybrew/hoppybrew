@@ -26,6 +26,9 @@ export interface BackupContents {
 export const PIECE = 4 * 1024 * 1024
 const TRIES = 4
 
+/** Refused for a full disk only: the server still has the file, and can look again (#170). */
+export const canLookAgain = (error: unknown) => error instanceof ApiError && error.status === 507
+
 export function useBackup() {
   const { buildUrl } = useApiConfig()
   const json = (body: unknown): RequestInit => ({

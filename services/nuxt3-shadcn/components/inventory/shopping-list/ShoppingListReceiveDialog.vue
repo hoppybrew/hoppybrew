@@ -21,7 +21,7 @@ import { Label } from '@/components/ui/label'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Textarea } from '@/components/ui/textarea'
 import type { ReceiveOrderInput, WantedItem } from '~/composables/useInventoryLedger'
-import { SHOPPING_LIST_UNITS as units, wantedItemName as getItemName } from '@/composables/shoppingList'
+import { SHOPPING_LIST_UNITS as units, receiveCostFor, wantedItemName as getItemName } from '@/composables/shoppingList'
 
 defineProps<{ item: WantedItem | null }>()
 
@@ -61,6 +61,9 @@ const emit = defineEmits<{ save: [] }>()
                 <div>
                     <Label>Unit Cost (€) *</Label>
                     <Input v-model.number="receiveForm.unit_cost" type="number" min="0" step="0.01" />
+                    <p v-if="item && receiveCostFor(item, item.linked_product).estimated" class="mt-1 text-xs text-muted-foreground" data-testid="receive-cost-estimated">
+                        Estimated from the shop's price. Correct it when the invoice says otherwise.
+                    </p>
                 </div>
                 <div>
                     <Label>Lot Number</Label>

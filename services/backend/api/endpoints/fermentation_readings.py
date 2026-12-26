@@ -21,6 +21,22 @@ router = APIRouter()
 logger = get_logger(__name__)
 
 
+def _commit_reading(db: Session) -> None:
+    """Commit a new or changed reading; 409 when its fermenter has one at that time.
+
+    One reading per device per second (the ingest idempotency index) also
+    covers a manual reading filed under that device's fermenter.
+    """
+    try:
+        db.commit()
+    except IntegrityError:
+        db.rollback()
+        raise HTTPException(
+            status_code=409,
+            detail="That fermenter already has a reading at this exact time",
+        ) from None
+
+
 @router.post(
     "/batches/{batch_id}/fermentation/readings",
     response_model=schemas.FermentationReading,
@@ -80,16 +96,7 @@ def create_fermentation_reading(
     )
 
     db.add(db_reading)
-    try:
-        db.commit()
-    except IntegrityError:
-        # One reading per device per second (the ingest idempotency index)
-        # also covers a manual reading filed under that device's fermenter.
-        db.rollback()
-        raise HTTPException(
-            status_code=409,
-            detail="That fermenter already has a reading at this exact time",
-        )
+    _commit_reading(db)
     db.refresh(db_reading)
 
     return db_reading
@@ -169,7 +176,7 @@ def update_fermentation_reading(
     for key, value in reading.model_dump(exclude_unset=True).items():
         setattr(db_reading, key, value)
 
-    db.commit()
+    _commit_reading(db)
     db.refresh(db_reading)
 
     return db_reading
@@ -408,7 +415,10 @@ def _select_readings(db: Session, batch_id: int, selection: schemas.ReadingSelec
             status_code=422,
             detail="Select readings by id, or give both start and end of a time window",
         )
-    if selection.end < selection.start:
+    # A bound without a zone is UTC, as in the readings list; compared as they
+    # came, one with a zone and one without were a 500 (#173).
+    start, end = as_utc(selection.start), as_utc(selection.end)
+    if end < start:
         raise HTTPException(status_code=422, detail="The window ends before it starts")
     if selection.device_id is not None and selection.manual_only:
         raise HTTPException(
@@ -416,8 +426,8 @@ def _select_readings(db: Session, batch_id: int, selection: schemas.ReadingSelec
             detail="Choose a fermenter or readings without one, not both",
         )
     query = query.filter(
-        models.FermentationReadings.timestamp >= selection.start,
-        models.FermentationReadings.timestamp <= selection.end,
+        models.FermentationReadings.timestamp >= start,
+        models.FermentationReadings.timestamp <= end,
     )
     if selection.device_id is not None:
         query = query.filter(models.FermentationReadings.device_id == selection.device_id)

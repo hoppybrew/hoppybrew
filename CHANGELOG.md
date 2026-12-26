@@ -35,6 +35,11 @@ and do not link to issues here.
   again with one click on the dashboard (#100).
 - **A square for your phone.** **Getting started** shows HoppyBrew's address as a code for
   the phone's camera.
+- **Receive a whole order at once.** **Receive all** on the order page takes every open line
+  into stock with the ordered quantities. A line with no invoice price gets the shop's price,
+  marked as an estimate, instead of 0. Lines can still be received one by one (#129).
+- **Correct the time of a cider step.** **Change time** beside a recorded step moves its
+  wait, its task and its mark on the timeline along (#109).
 - `SECRET_KEY` and `DATABASE_PASSWORD` can come from files, with `SECRET_KEY_FILE` and
   `DATABASE_PASSWORD_FILE`.
 
@@ -50,6 +55,14 @@ and do not link to issues here.
   Recipes you have already imported are not changed; the numbers in them are right, only
   the unit is wrong (#166).
 - Scaling a recipe keeps the unit of an addition counted in pieces or teaspoons.
+- **An iSpindel moved to another batch:** its first reading there is stored, also when it
+  comes soon after the last one of the batch before (#169).
+- Backup: a full disk no longer throws away the file you sent; **Check the file again** goes
+  on with it (#170). A backup can be downloaded for an hour, also after making another (#171).
+- Fermentation readings: moving one onto the time of another says so, instead of an error
+  (#172), and hiding a time window works when only one of its times names a time zone (#173).
+- Removing a calibration also removes the gravity of readings that had none of their own (#174).
+- Packaging: **Not carbonated** clears the suggested ready date (#175).
 - Slovak and Czech: a missing space after some links.
 - A product you unlink counts as unlinked everywhere, and **Match All** leaves a product
   alone that you linked yourself (#150).

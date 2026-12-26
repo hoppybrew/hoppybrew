@@ -27,6 +27,7 @@ import { computed, onMounted, ref, watch } from 'vue'
 import type { WantedItem, WantedItemUpdateInput, MarkAsShippedInput, ReceiveOrderInput } from '~/composables/useInventoryLedger'
 import {
     ORDER_PREV_STATUS,
+    isNonStockLine,
     orderItemName,
     orderShipDialogText,
     orderStatusOf,
@@ -39,7 +40,7 @@ import {
     parseOrderSupplierQuery,
     type OrderSupplierKey,
 } from '~/composables/orderList'
-import { emptyReceiveForm, linkedProductImageMap, receiveFormFor } from '~/composables/shoppingList'
+import { emptyReceiveForm, linkedProductImageMap, receiveAllLine, receiveFormFor, type ReceiveAllLine } from '~/composables/shoppingList'
 import { errorMessage } from '~/lib/errors'
 import { plural } from '~/lib/plural'
 import { orderCostTotals, type OrderCostRow } from '~/composables/orderTotals'
@@ -213,6 +214,46 @@ export function useOrderDetail() {
             await loadData()
             toast?.success(tx('Item received and inventory updated'))
         } catch (e) { toast?.error(errorMessage(e, tx('Failed'))) }
+    }
+
+    // ── Receive all (#129) ───────────────────────────────────────────────────────
+    const showReceiveAllDialog = ref(false)
+    const receivingAll = ref(false)
+    /** The lines as the dialog shows them, and as they are sent. */
+    const receiveAllLines = ref<ReceiveAllLine[]>([])
+    const receivableItems = computed(() => items.value.filter(i => i.status === 'ordered' || i.status === 'shipped'))
+
+    const openReceiveAllDialog = () => {
+        receiveAllLines.value = receivableItems.value.map(i => receiveAllLine(i, !isNonStockLine(i)))
+        showReceiveAllDialog.value = true
+    }
+
+    // One line after the other: two of the same product would otherwise race
+    // to make its stock item. A refused line stays open and the others go on.
+    const handleReceiveAll = async () => {
+        if (receivingAll.value) return
+        receivingAll.value = true
+        let received = 0
+        const refused: string[] = []
+        try {
+            for (const line of receiveAllLines.value) {
+                try {
+                    if (line.form) await inventoryLedger.receiveOrder(line.id, line.form)
+                    else await inventoryLedger.receiveWithoutStock(line.id)
+                    received += 1
+                } catch (e) {
+                    refused.push(`${line.name}: ${errorMessage(e, tx('Failed'))}`)
+                }
+            }
+            showReceiveAllDialog.value = false
+            if (received) toast?.success(tx('{0} received', [plural(received, 'item')]))
+            for (const reason of refused) toast?.error(reason)
+            await loadData()
+        } catch (e) {
+            toast?.error(errorMessage(e, tx('Failed to load order')))
+        } finally {
+            receivingAll.value = false
+        }
     }
 
     // ── A line that is not goods, and Delete (#701) ───────────────────────────────
@@ -399,6 +440,12 @@ export function useOrderDetail() {
         receiveForm,
         openReceiveDialog,
         handleReceive,
+        showReceiveAllDialog,
+        receivingAll,
+        receiveAllLines,
+        receivableItems,
+        openReceiveAllDialog,
+        handleReceiveAll,
         revertItem,
         markLineReceived,
         deleteRow,
