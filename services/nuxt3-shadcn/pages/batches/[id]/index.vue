@@ -87,6 +87,8 @@
                 v-model:open="showTaskEditDialog"
                 :task="editingTask"
                 :tasks="tasks"
+                :saving="editingTask !== null && taskSavingId === editingTask.id"
+                :failed="taskEditFailed"
                 @save="saveTaskFromDialog"
               />
             </template>
@@ -321,6 +323,7 @@ const {
   seeding,
   editingTask,
   showTaskEditDialog,
+  taskEditFailed,
   loadTasks,
   toggleTaskComplete,
   removeTask,

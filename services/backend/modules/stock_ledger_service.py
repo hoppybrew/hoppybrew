@@ -42,7 +42,7 @@ from Database.Schemas.strict_input import numeric_column_bound
 from Database.timestamps import utc_now
 from modules.batch_service import brewer_day
 from modules.vat_setting import stamp_install_rate
-from modules.wanted_item_cost import estimate_wanted_cost
+from modules.wanted_item_cost import convert_units, estimate_wanted_cost
 
 
 class StockLedgerError(Exception):
@@ -85,6 +85,17 @@ class CostTooLarge(StockLedgerError):
         super().__init__(
             "Quantity times unit cost is too large to store. "
             "Check both numbers."
+        )
+
+
+class UnitNotCountable(StockLedgerError):
+    """An amount in a unit its stock item cannot be counted in (#177)."""
+
+    def __init__(self, item: StockItem, unit: Optional[str]):
+        super().__init__(
+            f"{item.name} is counted in {item.default_unit}, and an amount in "
+            f"{unit} cannot be converted to that. Enter the amount in "
+            f"{item.default_unit}."
         )
 
 
@@ -217,6 +228,37 @@ def _storable_cost(cost: float) -> float:
     return cost
 
 
+def _in_item_unit(item: StockItem, quantity: float, unit: Optional[str]) -> float:
+    """``quantity`` of ``unit`` in the unit ``item`` is counted in (#177).
+
+    A balance is the plain sum of the item's transactions, so every one of
+    them is written in ``item.default_unit``: 500 g of an item counted in kg
+    is 0.5. Raises ``UnitNotCountable`` when there is no conversion (ml to g,
+    a pack to g), before anything is written.
+    """
+    converted = convert_units(quantity, unit, item.default_unit)
+    if converted is None:
+        raise UnitNotCountable(item, unit)
+    return converted
+
+
+def _per_item_unit(item: StockItem, unit_cost, unit: Optional[str]):
+    """``unit_cost`` per ``unit`` as the cost per unit ``item`` is counted in.
+
+    0.01 per g is 10 per kg. The amount and its cost are converted together,
+    or the average cost would be of another unit than the balance it values.
+    """
+    if unit_cost is None:
+        return None
+    size = _in_item_unit(item, 1.0, unit)
+    if size == 1.0:
+        return unit_cost
+    cost = (Decimal(str(unit_cost)) / Decimal(str(size))).quantize(_UNIT_COST_PLACES)
+    if abs(cost) >= _UNIT_COST_LIMIT:
+        raise CostTooLarge()
+    return cost
+
+
 def _money(value) -> Decimal:
     """A stored cost as a ``Decimal``; NULL counts as nothing (#316).
 
@@ -248,6 +290,8 @@ _PRICED_PURCHASE = sa.and_(
 # (#607). At the four places it had, a sack's cost per gram (38.90 over
 # 25 000 g, 0.001556) averaged out at 0.0016 and the sack was valued at 40.00.
 _UNIT_COST_PLACES = Decimal("0.00000001")
+# NUMERIC(14, 8) keeps six digits before the point.
+_UNIT_COST_LIMIT = Decimal("1000000")
 
 
 def _weighted_cost(cost_sum, quantity) -> Optional[Decimal]:
@@ -637,6 +681,10 @@ def create_transaction(db: Session, transaction) -> StockTransaction:
             abs(data['quantity']) * float(data['unit_cost'])
         )
 
+    data['unit_cost'] = _per_item_unit(item, data.get('unit_cost'), data['unit'])
+    data['quantity'] = _in_item_unit(item, data['quantity'], data['unit'])
+    data['unit'] = item.default_unit
+
     if not data.get('transaction_date'):
         data['transaction_date'] = utc_now()
 
@@ -662,14 +710,14 @@ def record_purchase(db: Session, purchase) -> StockTransaction:
         if supplier:
             supplier_name = supplier.name
 
-    total_cost = _storable_cost(abs(purchase.quantity) * float(purchase.unit_cost))
+    total_cost = _storable_cost(purchase.quantity * float(purchase.unit_cost))
 
     db_trans = StockTransaction(
         stock_item_id=purchase.stock_item_id,
         transaction_type="purchase",
-        quantity=abs(purchase.quantity),  # Always positive for purchases
-        unit=purchase.unit,
-        unit_cost=purchase.unit_cost,
+        quantity=_in_item_unit(item, purchase.quantity, purchase.unit),
+        unit=item.default_unit,
+        unit_cost=_per_item_unit(item, purchase.unit_cost, purchase.unit),
         total_cost=total_cost,
         currency=purchase.currency,
         supplier_id=purchase.supplier_id,
@@ -705,8 +753,9 @@ def record_usage(db: Session, usage) -> StockTransaction:
     db_trans = StockTransaction(
         stock_item_id=usage.stock_item_id,
         transaction_type="use",
-        quantity=-abs(usage.quantity),  # Negative for usage
-        unit=usage.unit,
+        # Negative for usage
+        quantity=-_in_item_unit(item, usage.quantity, usage.unit),
+        unit=item.default_unit,
         batch_id=usage.batch_id,
         lot_number=usage.lot_number,
         transaction_date=utc_now(),
@@ -733,7 +782,8 @@ def record_adjustment(db: Session, adjustment) -> StockTransaction:
     # Calculate delta, rounded as the stock count rounds it: the balance is a
     # float sum, so "no change" can come out as 1e-16 and was written as a
     # transaction (#561).
-    delta = round(adjustment.new_quantity - current, _COUNT_DECIMALS)
+    counted = _in_item_unit(item, adjustment.new_quantity, adjustment.unit)
+    delta = round(counted - current, _COUNT_DECIMALS)
 
     if delta == 0:
         raise NoAdjustmentNeeded()
@@ -744,12 +794,12 @@ def record_adjustment(db: Session, adjustment) -> StockTransaction:
         stock_item_id=adjustment.stock_item_id,
         transaction_type=transaction_type,
         quantity=delta,
-        unit=adjustment.unit,
+        unit=item.default_unit,
         location=adjustment.location,
         transaction_date=utc_now(),
         notes=(
             f"Adjustment: {adjustment.reason}. Previous: {current}, "
-            f"New: {adjustment.new_quantity}. {adjustment.notes or ''}"
+            f"New: {counted}. {adjustment.notes or ''}"
         ),
     )
 
@@ -1470,15 +1520,19 @@ def receive_order(db: Session, item_id: int, receive_info) -> dict:
 
     # Create purchase transaction
     total_cost = _storable_cost(
-        abs(receive_info.received_quantity) * float(receive_info.unit_cost)
+        receive_info.received_quantity * float(receive_info.unit_cost)
     )
 
     transaction = StockTransaction(
         stock_item_id=stock_item.id,
         transaction_type="purchase",
-        quantity=abs(receive_info.received_quantity),
-        unit=receive_info.unit,
-        unit_cost=receive_info.unit_cost,
+        quantity=_in_item_unit(
+            stock_item, receive_info.received_quantity, receive_info.unit
+        ),
+        unit=stock_item.default_unit,
+        unit_cost=_per_item_unit(
+            stock_item, receive_info.unit_cost, receive_info.unit
+        ),
         total_cost=total_cost,
         currency="EUR",
         supplier_id=wanted.ordered_from_supplier_id,

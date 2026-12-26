@@ -78,6 +78,25 @@ and do not link to issues here.
 - For programs that use the API: `/recipes/hops`, `/recipes/miscs`, `/recipes/yeasts` and
   `/recipes/fermentables` answer again (#151), and a negative page size or offset in the
   stock lists is refused (#148).
+- **Stock is counted in one unit.** 500 g bought of a malt counted in kg added 500 kg; it
+  now adds 0.5 kg, with the price converted too. A unit that cannot be converted, such as
+  ml for a malt, is refused with a clear message (#177).
+- An amount bought, used or received must be above zero. A minus sign was dropped without a
+  word (#178).
+- **The water suggested for a Dark Lager** is that for dark beers and not for pale lagers.
+  Amber lagers and Extra Special Bitter get the right one too (#179).
+- **A task keeps what you typed when it cannot be saved.** The window closed and the changes
+  were gone (#176).
+- A fermentation profile needs a name, and spaces around it are removed (#180).
+- A copy of a shared recipe with another boil size, carbonation or method counts as your own
+  version, so you can share it (#181).
+- A dry hop timed in minutes in a shared recipe became as many days (#182).
+- **Settings keep your last choice** when you change two quickly (#186), or change one while
+  the page is still loading (#187).
+- Dashboard: a fermentation step without a ramp has its own temperature target from its first
+  moment (#188).
+- Renaming an order says so when a file of the same name is in the way, instead of an error
+  (#189).
 
 ## [2.17.0] - 2026-12-25
 

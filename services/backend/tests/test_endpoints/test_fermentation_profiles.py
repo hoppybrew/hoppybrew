@@ -612,3 +612,19 @@ def test_the_update_net_answers_409_if_the_pre_check_is_bypassed(
         client.post("/fermentation-profiles", json={"name": "After"}).status_code
         == 201
     )
+
+
+def test_a_profile_name_is_trimmed_and_required(client):
+    """#180: as a mash profile's (#611)."""
+    made = client.post("/fermentation-profiles", json={"name": "  Ale  "})
+    assert (made.status_code, made.json()["name"]) == (201, "Ale")
+    path = f"/fermentation-profiles/{made.json()['id']}"
+
+    # The same name with a space behind it is the same name.
+    assert client.post("/fermentation-profiles", json={"name": "Ale "}).status_code == 409
+    for blank in ("", "   "):
+        assert client.post("/fermentation-profiles", json={"name": blank}).status_code == 422
+        assert client.put(path, json={"name": blank}).status_code == 422
+    assert client.put(path, json={"name": None}).status_code == 422
+    assert client.put(path, json={"name": " Lager "}).json()["name"] == "Lager"
+    assert client.put(path, json={"description": "Cold"}).json()["name"] == "Lager"

@@ -619,3 +619,57 @@ def test_dates_that_cannot_be_read_leave_the_rating(client, site, dates):
     site.files["index.json"]["recipes"][0]["rating"] = {"average": 5, "count": 1, "dates": dates}
     items = client.get("/shared-recipes").json()["items"]
     assert {"average": 5, "count": 1} in [i["rating"] for i in items]
+
+
+# --- what makes a copy another recipe (#181), and a dry hop in minutes (#182)
+
+
+@pytest.mark.parametrize("change", [
+    {"boil_size": 31.0}, {"carbonation_used": "2.9 volumes CO2"}, {"type": "Extract"},
+])
+def test_a_copy_changed_in_one_brewing_field_can_be_shared(client, site, change):
+    recipe = copy(client, "backyard-pale-ale")
+    body = {"author": "Me", "description": "D"}
+    assert client.post(f"/recipes/{recipe['id']}/share", json=body).status_code == 409
+    changed = client.patch(f"/recipes/{recipe['id']}", json=change)
+    assert changed.status_code == 200, changed.text
+    assert client.post(f"/recipes/{recipe['id']}/share", json=body).status_code == 200
+
+
+def test_a_copy_made_before_is_still_known_as_unchanged(client, site, db_session):
+    """Its fingerprint is of the older, shorter list of fields."""
+    recipe = copy(client, "backyard-pale-ale")
+    row = db_session.get(models.Recipes, recipe["id"])
+    document = library.get_recipe("backyard-pale-ale").recipe
+    source = dict(row.shared_source)
+    now = source["fingerprint"]
+    body = fmt.recipe_from_document(document)
+    exported = fmt.document_from_recipe(
+        SimpleNamespace(
+            **{name: getattr(body, name) for name in type(body).model_fields},
+            equipment=None, style=None, shared_source=source,
+        ),
+        author="A", description="D", brewed=False, today=date(2000, 1, 1),
+    )
+    old = fmt._hash_of(exported, fmt._BREWING_KEYS_1)
+    assert now == fmt.fingerprint(exported) and now.startswith("2:")
+    assert fmt.is_unchanged(exported, old) and not fmt.is_unchanged(exported, None)
+
+    row.shared_source = {**source, "fingerprint": old}
+    db_session.commit()
+    share_it = {"author": "Me", "description": "D"}
+    assert client.post(f"/recipes/{recipe['id']}/share", json=share_it).status_code == 409
+
+
+@pytest.mark.parametrize("minutes, days, shown", [
+    (60, 0.0417, "1 hour"), (720, 0.5, "12 hours"), (1440, 1, "1 day"),
+])
+def test_a_dry_hop_timed_in_minutes_becomes_days(minutes, days, shown):
+    hop = fmt.SharedHop(name="Citra", amount_g=50, use="Dry Hop", time_min=minutes)
+    row = fmt._hop_row(hop)
+    assert (row["time"], row["display_time"]) == (days, shown)
+    again = fmt._hop_doc(SimpleNamespace(**row), with_notes=False)
+    assert again["days"] == days and "time_min" not in again
+    # Any other hop is timed in minutes and stays so.
+    boil = fmt._hop_row(fmt.SharedHop(name="Citra", amount_g=50, use="Boil", time_min=60))
+    assert (boil["time"], boil["display_time"]) == (60, None)

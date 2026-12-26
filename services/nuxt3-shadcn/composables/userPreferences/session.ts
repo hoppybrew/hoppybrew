@@ -45,6 +45,17 @@ let syncedFor: PreferencesAccount | undefined
 // arrives after the account changed, or after a newer save, is not applied.
 let syncRun = 0
 let saveRun = 0
+// The load on its way, with what the screen showed when it started: what is
+// different by the time it answers was changed meanwhile, and stays (#187).
+let loading: { base: UserPreferences; done: Promise<void> } | null = null
+// One save at a time, in the order they were made. `PUT /settings` replaces
+// the whole document, so an older one arriving last would win (#186).
+let saves: Promise<unknown> = Promise.resolve()
+
+const changedSince = (base: UserPreferences, now: UserPreferences): Partial<UserPreferences> =>
+  Object.fromEntries(
+    Object.entries(now).filter(([key, value]) => value !== base[key as keyof UserPreferences])
+  )
 
 /** The account the shared state was loaded for, `undefined` until it is. */
 export const preferencesLoadedFor = (): PreferencesAccount | undefined => syncedFor
@@ -54,6 +65,9 @@ export const resetPreferencesState = (state: PreferencesState): void => {
   syncedFor = undefined
   syncRun++
   saveRun++
+  loading = null
+  // A save that never answers does not hold up the next account's.
+  saves = Promise.resolve()
   state.preferences.value = { ...DEFAULT_PREFERENCES }
   state.install.value = {}
 }
@@ -80,17 +94,26 @@ export const syncPreferences = async (
   } catch { /* storage unavailable */ }
   const local = cachedPreferencesFor(account)
   const own = keepsPreferencesLocal(current) ? ownChoicesFor(account) : {}
-  state.preferences.value = mergedPreferences(local, {}, own)
-  try {
-    const server = (await fetchInstallPreferences(url)) || {}
-    if (run !== syncRun) return
-    state.install.value = server
-    state.preferences.value = mergedPreferences(local, server, own)
-    writeAccountCopy(STORAGE_KEY, account, state.preferences.value)
-  } catch (e) {
-    // Offline or backend unavailable — keep this account's local copy.
-    console.warn('Could not sync preferences from server; using local copy.', e)
+  const base = mergedPreferences(local, {}, own)
+  state.preferences.value = { ...base }
+  const load = async () => {
+    try {
+      const server = (await fetchInstallPreferences(url)) || {}
+      if (run !== syncRun) return
+      const confirmed = mergedPreferences(local, server, own)
+      const changed = changedSince(base, state.preferences.value)
+      state.install.value = server
+      state.preferences.value = { ...confirmed, ...changed }
+      writeAccountCopy(STORAGE_KEY, account, confirmed)
+    } catch (e) {
+      // Offline or backend unavailable — keep this account's local copy.
+      console.warn('Could not sync preferences from server; using local copy.', e)
+    }
   }
+  const started = { base, done: load() }
+  loading = started
+  await started.done
+  if (loading === started) loading = null
 }
 
 /**
@@ -99,6 +122,10 @@ export const syncPreferences = async (
  * same) and says so; a viewer's never leaves the browser. Nothing is kept
  * or sent unless the state was loaded for `current`, so units loaded for
  * someone else can never be saved as theirs.
+ *
+ * It waits for the save before it, and for a load on its way: the whole
+ * document is sent, so before the load answers it would put this browser's
+ * old copy of every other setting on the server.
  */
 export const savePreferencesFor = async (
   state: PreferencesState,
@@ -112,17 +139,40 @@ export const savePreferencesFor = async (
     return null
   }
   const run = ++saveRun
-  const result = await persistPreferences(snapshot, {
-    url,
-    localOnly: keepsPreferencesLocal(current),
-    install: state.install.value,
-    account,
-  })
+  const load = loading
+  const localOnly = keepsPreferencesLocal(current)
+  const before = saves
+  const save = async () => {
+    await before
+    await load?.done
+    // Signed out, or somebody else signed in, while it waited.
+    if (syncedFor !== account) return null
+    const kept = load
+      ? {
+          ...mergedPreferences(
+            cachedPreferencesFor(account),
+            state.install.value,
+            localOnly ? ownChoicesFor(account) : {}
+          ),
+          ...changedSince(load.base, snapshot),
+        }
+      : snapshot
+    const result = await persistPreferences(kept, {
+      url,
+      localOnly,
+      install: state.install.value,
+      account,
+    })
+    // What the server has now, also when a newer save is waiting.
+    if (result.where === 'server' && syncedFor === account) state.install.value = kept
+    return result
+  }
+  const saving = save()
+  saves = saving.catch(() => undefined)
+  const result = await saving
+  if (!result) return null
   // A newer save, a sign-out or another account has taken over the screen.
   const latest = run === saveRun && syncedFor === account
-  if (result.where === 'server' && latest) {
-    state.install.value = snapshot
-  }
   if (result.where === 'failed') {
     if (latest) {
       state.preferences.value = mergedPreferences(

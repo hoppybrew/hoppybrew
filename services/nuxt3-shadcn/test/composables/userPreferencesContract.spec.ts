@@ -251,16 +251,17 @@ describe('useUserPreferences module contract', () => {
     steps.push(['brewer refused', await savePreferencesFor(state, { ...state.preferences.value }, BREWER, { url: URL, toast })])
     steps.push(snap('brewer refused'))
 
-    // Overtaken: a newer save answers first.
+    // Overtaken: a newer save is waiting for this one's answer (#186).
     let release: (a: Answer) => void = () => {}
     answers.PUT = [() => new Promise<Answer>((resolve) => (release = resolve)), () => ({ status: 200 })]
     state.preferences.value = { ...state.preferences.value, currency: 'SEK' }
     const first = savePreferencesFor(state, { ...state.preferences.value }, BREWER, { url: URL, toast })
     state.preferences.value = { ...state.preferences.value, currency: 'NOK' }
     const second = savePreferencesFor(state, { ...state.preferences.value }, BREWER, { url: URL, toast })
-    await second
+    await vi.waitFor(() => expect(answers.PUT).toHaveLength(1))
     release({ status: 500, body: { detail: 'Down' } })
     steps.push(['overtaken', await first])
+    await second
     steps.push(snap('older save failed after a newer one'))
 
     // Signed out while the load is out: its answer is dropped.

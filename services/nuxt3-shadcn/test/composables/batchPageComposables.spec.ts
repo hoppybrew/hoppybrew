@@ -174,8 +174,27 @@ describe('useBatchTasks', () => {
     await list.saveTaskFromDialog({ title: 'Renamed', duration_days: 2 })
     expect(updateTask).toHaveBeenCalledWith('7', 2, { title: 'Renamed', duration_days: 2 })
     expect(list.tasks.value[1]).toMatchObject({ id: 2, title: 'Renamed', duration_days: 2 })
+    expect(list.showTaskEditDialog.value).toBe(false)
     expect(list.editingTask.value).toBeNull()
     expect(list.taskSavingId.value).toBeNull()
+  })
+
+  it('keeps the edit dialog open when the save is refused, and closes it on the next try (#176)', async () => {
+    const list = setup()
+    await list.loadTasks()
+    list.openTaskEdit(list.tasks.value[1])
+    updateTask.mockResolvedValueOnce(null)
+    await list.saveTaskFromDialog({ title: 'Renamed' })
+    expect(list.showTaskEditDialog.value).toBe(true)
+    expect(list.editingTask.value?.id).toBe(2)
+    expect(list.taskEditFailed.value).toBe(true)
+    expect(list.taskSavingId.value).toBeNull()
+    expect(list.tasks.value[1].title).not.toBe('Renamed')
+
+    await list.saveTaskFromDialog({ title: 'Renamed' })
+    expect(list.taskEditFailed.value).toBe(false)
+    expect(list.showTaskEditDialog.value).toBe(false)
+    expect(list.tasks.value[1].title).toBe('Renamed')
   })
 
   it('saves nothing from the dialog when no task is being edited', async () => {

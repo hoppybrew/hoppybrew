@@ -357,3 +357,23 @@ def test_a_row_added_with_a_product_and_no_category_stores_the_products(client, 
     # A category that was given is kept.
     kept = client.post("/inventory/wanted", json={"product_id": yeast.id, "category": "misc"})
     assert kept.json()["category"] == "misc"
+
+
+def test_rename_onto_a_file_of_the_same_name_is_a_409(client, db_session, upload_dir):
+    """#189: it was a 500. Nothing moves, not even the files before it."""
+    shop = _supplier(db_session)
+    row = _row(db_session, shop)
+    uploads = [_upload(client, "OLD-1", b"first"), _upload(client, "OLD-1", b"second")]
+    paths = [upload_dir / a["file_path"] for a in uploads]
+    in_the_way = upload_dir / "orders" / "NEW-1" / paths[1].name
+    in_the_way.parent.mkdir(parents=True)
+    in_the_way.write_bytes(b"other")
+
+    resp = _rename(client, "OLD-1", shop.id, "NEW-1")
+    assert resp.status_code == 409, resp.text
+    assert "NEW-1 already has a file with that name" in resp.json()["detail"]
+    db_session.expire_all()
+    assert db_session.get(WantedItem, row.id).order_reference == "OLD-1"
+    assert len(_attachments(client, "OLD-1")) == 2
+    assert [p.read_bytes() for p in paths] == [b"first", b"second"]
+    assert in_the_way.read_bytes() == b"other"
