@@ -580,6 +580,32 @@ def test_apply_clears_stale_display_amounts(client, db_session):
     )
 
 
+def test_apply_keeps_the_unit_of_an_addition_that_is_counted(client, db_session):
+    """#166: "2 items" has its unit in the text alone; without it the page says ml."""
+    recipe = _make_recipe(db_session)  # 15 L
+    for name, amount, weighed, shown in (
+        ("Tablet", 2.0, None, "2 items"),
+        ("Coriander", 4.93, False, "1 tsp"),
+        ("Gypsum", 4.0, True, "4 g"),
+        ("Lactic acid", 3.0, False, "3 ml"),
+    ):
+        db_session.add(
+            models.RecipeMisc(
+                recipe_id=recipe.id, name=name, amount=amount,
+                amount_is_weight=weighed, display_amount=shown,
+            )
+        )
+    db_session.commit()
+
+    client.post(f"/recipes/{recipe.id}/scale/apply", json={"target_batch_size": 30.0})
+
+    db_session.expire_all()
+    rows = db_session.query(models.RecipeMisc).filter_by(recipe_id=recipe.id)
+    assert {r.name: r.display_amount for r in rows} == {
+        "Tablet": "4 items", "Coriander": "2 tsp", "Gypsum": None, "Lactic acid": None
+    }
+
+
 def test_apply_scales_the_water_volume_but_not_its_chemistry(client, db_session):
     """ppm is already per-litre. Doubling the water does not double the calcium."""
     recipe = _make_recipe(db_session)

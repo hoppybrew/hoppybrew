@@ -88,6 +88,9 @@ export default defineNuxtConfig({
   app: {
     head: {
       title: 'HoppyBrew',
+      // Another language replaces it: the script below at once, plugins/language.client.ts
+      // for good (#161).
+      htmlAttrs: { lang: 'en' },
       meta: [
         { name: 'theme-color', content: '#12212f' },
         { name: 'apple-mobile-web-app-capable', content: 'yes' },
@@ -261,6 +264,10 @@ export default defineNuxtConfig({
     experimental: {
       wasm: true,
     },
+    // The service worker answers every page with '/' (navigateFallback above), so
+    // that page has to be among the built files. `nuxt generate` writes it anyway;
+    // `nuxt build` does only when asked, and its worker could not install (#159).
+    prerender: { routes: ['/'] },
     routeRules: {
       // Content-hashed, immutable build assets: cache aggressively. The hash in
       // each filename changes when contents change, so a long max-age is safe

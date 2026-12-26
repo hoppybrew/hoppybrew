@@ -19,7 +19,7 @@ const emit = defineEmits<{ back: [] }>()
 
 <template>
     <div class="flex items-center gap-3">
-        <Button variant="ghost" size="icon" @click="emit('back')">
+        <Button aria-label="Back" variant="ghost" size="icon" @click="emit('back')">
             <Icon name="lucide:arrow-left" class="w-5 h-5" />
         </Button>
         <div class="flex-1">

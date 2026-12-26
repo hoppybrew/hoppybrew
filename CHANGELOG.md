@@ -43,12 +43,25 @@ and do not link to issues here.
 - **BeerXML: weighed yeast and small additions.** They came in a thousand times too small,
   and went out a thousand times too large for other brewing programs. Files made by an
   older HoppyBrew are still read correctly where they can be told apart (#153).
+- **BeerXML: small additions that are liquid** are now read and written in litres, as the
+  format says. 4 ml of lactic acid came in as 0.004 ml, and went out as 4 litres (#165).
+- **BeerXML: the temperature of the third fermentation stage** is kept (#167).
+- **Brewfather import: small additions keep their unit.** 4 g of gypsum came in as 4 ml.
+  Recipes you have already imported are not changed; the numbers in them are right, only
+  the unit is wrong (#166).
+- Scaling a recipe keeps the unit of an addition counted in pieces or teaspoons.
 - Slovak and Czech: a missing space after some links.
 - A product you unlink counts as unlinked everywhere, and **Match All** leaves a product
   alone that you linked yourself (#150).
 - **Undo a restore** is no longer refused for disk space it does not need (#156).
 - AI chat with a local or other provider: tool calls no longer run into each other when the
   server sends several at once without numbering them (#155).
+- With a keyboard or a screen reader: the phone menu takes the focus, closes on Escape and
+  gives the focus back (#160), buttons with only an icon have a name (#162), and buttons that
+  wait for the mouse show when they have the focus (#163). The page says which language it is
+  in (#161).
+- On a phone or tablet, the buttons on a recipe and on a task in the brew schedule show.
+  They waited for a mouse (#163).
 - For programs that use the API: `/recipes/hops`, `/recipes/miscs`, `/recipes/yeasts` and
   `/recipes/fermentables` answer again (#151), and a negative page size or offset in the
   stock lists is refused (#148).

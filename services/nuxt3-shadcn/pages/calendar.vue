@@ -331,11 +331,11 @@ const selectDay = (cell: DayCell) => {
                             <!-- The test ids are how the preview script walks
                                  the calendar back to a month full of archived
                                  batches; there is no month in the URL. -->
-                            <Button variant="ghost" size="icon" data-testid="calendar-prev" @click="prevPeriod">
+                            <Button aria-label="Previous" variant="ghost" size="icon" data-testid="calendar-prev" @click="prevPeriod">
                                 <Icon name="lucide:chevron-left" class="w-5 h-5" />
                             </Button>
                             <h2 class="text-lg font-semibold" data-testid="calendar-period">{{ periodLabel }}</h2>
-                            <Button variant="ghost" size="icon" data-testid="calendar-next" @click="nextPeriod">
+                            <Button aria-label="Next" variant="ghost" size="icon" data-testid="calendar-next" @click="nextPeriod">
                                 <Icon name="lucide:chevron-right" class="w-5 h-5" />
                             </Button>
                         </div>

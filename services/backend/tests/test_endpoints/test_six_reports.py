@@ -1,4 +1,4 @@
-"""The faults reported in #148, #150, #151 and #153."""
+"""The faults reported in #148, #150, #151, #153, #165 and #167."""
 
 import io
 import re
@@ -9,7 +9,8 @@ import pytest
 import Database.Models as models
 from Database.Models.Ingredients.ingredient_library import LibraryHop
 from Database.Models.Suppliers.supplier import ScrapingSupplier, SupplierProduct
-from modules.recipe_service import beerxml_weighed_to_grams
+from modules.beerxml_exporter import _misc_amount
+from modules.recipe_service import beerxml_misc_amount, beerxml_weighed_to_grams
 
 RECIPE = """<?xml version="1.0" encoding="utf-8"?>
 <RECIPES><RECIPE>
@@ -48,7 +49,7 @@ def _import(client, xml):
 def test_beerxml_weights_are_kilograms_outside_and_grams_inside(client):
     recipe_id, amounts = _import(client, RECIPE)
     assert amounts == pytest.approx(
-        {"Dry": 11.5, "Liquid": 0.125, "Gypsum": 5.0, "Lactic acid": 0.004}
+        {"Dry": 11.5, "Liquid": 0.125, "Gypsum": 5.0, "Lactic acid": 4.0}
     )
 
     xml = client.get(f"/recipes/{recipe_id}/export/beerxml").text
@@ -78,6 +79,48 @@ def test_which_unit_a_weighed_row_is_in(amount, weighed, shown, limit, grams):
     assert beerxml_weighed_to_grams(row, already_grams_from=limit) == (
         None if grams is None else pytest.approx(grams)
     )
+
+
+@pytest.mark.parametrize(
+    "amount, shown, kind, kept, written",
+    [
+        (0.5, None, "Other", 500.0, 0.5),
+        (0.5, "0.5 l", "Other", 500.0, 0.5),
+        (0.004, "4.00 ml", "Water Agent", 4.0, 0.004),
+        (0.00493, "1.00 tsp", "Spice", 4.93, 0.00493),
+        (2.0, None, "Flavor", 2000.0, 2.0),
+        (1.0, "1 items", "Fining", 1.0, 1.0),  # a count, not a litre
+        (500.0, "500 ml", "Other", 500.0, 0.5),  # from HoppyBrew 2.17.0 or older
+        (4.0, None, "Water Agent", 4.0, 0.004),  # the same, without the text
+        (0.0, None, "Other", 0.0, 0.0),
+        (None, None, "Other", None, None),
+    ],
+)
+@pytest.mark.parametrize("weighed", [False, None])
+def test_a_misc_that_is_not_weighed_is_litres_outside(
+    amount, shown, kind, kept, written, weighed
+):
+    row = SimpleNamespace(
+        amount=amount, amount_is_weight=weighed, display_amount=shown, type=kind
+    )
+    here = beerxml_misc_amount(row)
+    assert here == (None if kept is None else pytest.approx(kept))
+    row.amount = here
+    assert _misc_amount(row) == (None if written is None else pytest.approx(written))
+
+
+def test_beerxml_keeps_the_temperature_of_all_three_stages(client):
+    stages = "".join(
+        f"<{stage}_AGE>{days}</{stage}_AGE><{stage}_TEMP>{temp}</{stage}_TEMP>"
+        for stage, days, temp in (
+            ("PRIMARY", 7, 19.0), ("SECONDARY", 14, 15.5), ("TERTIARY", 21, 12.0)
+        )
+    )
+    recipe_id, _ = _import(client, RECIPE.replace("<YEASTS>", stages + "<YEASTS>", 1))
+    recipe = client.get(f"/recipes/{recipe_id}").json()
+    assert [recipe[f"{s}_temp"] for s in ("primary", "secondary", "tertiary")] == [19.0, 15.5, 12.0]
+    xml = client.get(f"/recipes/{recipe_id}/export/beerxml").text
+    assert re.findall(r"<\w+ARY_TEMP>([^<]+)<", xml) == ["19.0", "15.5", "12.0"]
 
 
 @pytest.mark.parametrize("path", ["/inventory/items", "/inventory/transactions"])

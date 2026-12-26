@@ -127,6 +127,7 @@ class RecipeBase(WriteModel):
     secondary_age: NonNegativeInt = None
     secondary_temp: TemperatureC = None
     tertiary_age: NonNegativeInt = None
+    tertiary_temp: TemperatureC = None
     age: NonNegativeInt = None
     age_temp: TemperatureC = None
     carbonation_used: Optional[str] = None
@@ -342,6 +343,7 @@ class RecipePatch(WriteModel):
     secondary_age: NonNegativeInt = None
     secondary_temp: TemperatureC = None
     tertiary_age: NonNegativeInt = None
+    tertiary_temp: TemperatureC = None
     age: NonNegativeInt = None
     age_temp: TemperatureC = None
     carbonation_used: Optional[str] = None

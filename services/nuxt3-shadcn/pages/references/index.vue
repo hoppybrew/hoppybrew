@@ -261,11 +261,12 @@ onMounted(fetchReferences)
               </TableCell>
               <TableCell class="text-right space-x-2">
                 <Button as-child variant="ghost" size="sm">
-                  <NuxtLink :href="`/references/${reference.id}`">
+                  <NuxtLink :aria-label="`Edit ${reference.name}`" :href="`/references/${reference.id}`">
                     <Icon name="mdi:pencil" class="h-4 w-4" />
                   </NuxtLink>
                 </Button>
-                <Button variant="ghost" size="sm" class="text-destructive hover:text-destructive"
+                <Button
+:aria-label="`Delete ${reference.name}`" variant="ghost" size="sm" class="text-destructive hover:text-destructive"
                   @click="deleteReference(reference.id)">
                   <Icon name="mdi:delete" class="h-4 w-4" />
                 </Button>
@@ -309,10 +310,11 @@ onMounted(fetchReferences)
             <Icon name="mdi:open-in-new" class="mr-1 h-4 w-4" />
             Visit
           </Button>
-          <Button variant="outline" size="sm" @click="router.push(`/references/${reference.id}`)">
+          <Button :aria-label="`Edit ${reference.name}`" variant="outline" size="sm" @click="router.push(`/references/${reference.id}`)">
             <Icon name="mdi:pencil" class="h-4 w-4" />
           </Button>
-          <Button variant="outline" size="sm" class="text-destructive hover:text-destructive"
+          <Button
+:aria-label="`Delete ${reference.name}`" variant="outline" size="sm" class="text-destructive hover:text-destructive"
             @click="deleteReference(reference.id)">
             <Icon name="mdi:delete" class="h-4 w-4" />
           </Button>

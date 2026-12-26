@@ -128,6 +128,7 @@ export interface Recipe {
   secondary_age?: number
   secondary_temp?: number
   tertiary_age?: number
+  tertiary_temp?: number
   age?: number
   age_temp?: number
   carbonation?: number

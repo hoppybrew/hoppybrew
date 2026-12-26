@@ -116,7 +116,7 @@ const formatDate = (dateStr: string) => formatDateTime(dateStr)
     <div class="w-full py-6 max-w-4xl">
         <!-- Header -->
         <header class="flex items-center gap-3 mb-6">
-            <Button variant="ghost" size="icon" @click="handleCancel">
+            <Button aria-label="Back" variant="ghost" size="icon" @click="handleCancel">
                 <Icon name="lucide:arrow-left" class="w-5 h-5" />
             </Button>
             <div>

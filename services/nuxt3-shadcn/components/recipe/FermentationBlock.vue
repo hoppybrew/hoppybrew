@@ -90,6 +90,7 @@
             v-if="
               recipe.age_temp ||
               recipe.display_age_temp ||
+              recipe.tertiary_temp ||
               recipe.display_tertiary_temp
             "
           >
@@ -97,6 +98,7 @@
             <span class="ml-2 font-medium text-card-foreground">
               {{
                 recipe.display_tertiary_temp ||
+                (recipe.tertiary_temp ? `${recipe.tertiary_temp}°C` : '') ||
                 recipe.display_age_temp ||
                 `${recipe.age_temp}°C`
               }}

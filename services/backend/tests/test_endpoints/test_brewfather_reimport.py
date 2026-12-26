@@ -15,9 +15,11 @@ import io
 import json
 from pathlib import Path
 
+import pytest
 from sqlalchemy import func
 
 import Database.Models as models
+from modules.brewfather_importer import _recipe_line_amount
 
 
 FIXTURE = (
@@ -267,3 +269,33 @@ def test_a_batch_without_an_id_matches_on_name_number_and_brew_date(
     export["data"]["batches"][0]["brewDate"] += 86_400_000
     stats = _import(client, export)
     assert stats["batches"] == 1
+
+
+def test_a_recipes_additions_keep_their_unit(client, db_session):
+    """#166: 4 g of calcium chloride came in as 4 ml."""
+    _import(client, _export())
+    salts = db_session.query(models.RecipeMisc).filter_by(name="Calcium Chloride").all()
+    assert salts
+    assert {(float(r.amount), r.amount_is_weight, r.display_amount) for r in salts} == {
+        (4.0, True, None)
+    }
+
+
+@pytest.mark.parametrize(
+    "line, no_unit, amount, weighed, shown",
+    [
+        ({"amount": 0.02, "unit": "kg"}, None, 20.0, True, None),
+        ({"amount": 3, "unit": "ml"}, None, 3.0, False, None),
+        ({"amount": 0.5, "unit": "l"}, None, 500.0, False, None),
+        ({"amount": 1.5, "unit": "tsp"}, None, 1.5, None, "1.5 tsp"),
+        ({"amount": 2, "unit": "items", "displayAmount": "2 pcs"}, None, 2.0, None, "2 pcs"),
+        ({"amount": 2}, None, 2.0, None, None),
+        ({"amount": 1, "unit": "pkg"}, False, 1.0, False, None),
+        ({"amount": 11.5, "unit": "g"}, False, 11.5, True, None),
+    ],
+)
+def test_which_unit_a_recipe_line_is_in(line, no_unit, amount, weighed, shown):
+    got = _recipe_line_amount(line, no_unit=no_unit)
+    assert got == {
+        "amount": pytest.approx(amount), "amount_is_weight": weighed, "display_amount": shown
+    }

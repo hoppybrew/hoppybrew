@@ -60,8 +60,8 @@ const emit = defineEmits<{
         <div class="flex items-center gap-2">
           <TooltipProvider :delay-duration="100">
             <Tooltip>
-              <TooltipTrigger asChild>
-                <button type="button" class="inline-flex items-center justify-center pointer-coarse:min-h-10 pointer-coarse:min-w-10">
+              <TooltipTrigger as-child>
+                <button aria-label="About: Water" type="button" class="inline-flex items-center justify-center pointer-coarse:min-h-10 pointer-coarse:min-w-10">
                   <Icon name="mdi:information-outline" class="h-4 w-4 text-muted-foreground cursor-help" />
                 </button>
               </TooltipTrigger>
@@ -91,8 +91,8 @@ const emit = defineEmits<{
           <span class="text-sm text-muted-foreground flex items-center gap-1">
             Mash Water
             <Tooltip>
-              <TooltipTrigger asChild>
-                <button type="button" class="relative inline-flex pointer-coarse:after:absolute pointer-coarse:after:-inset-3.5">
+              <TooltipTrigger as-child>
+                <button aria-label="About: Mash Water" type="button" class="relative inline-flex pointer-coarse:after:absolute pointer-coarse:after:-inset-3.5">
                   <Icon name="mdi:help-circle-outline" class="h-3.5 w-3.5 text-muted-foreground/70 cursor-help" />
                 </button>
               </TooltipTrigger>
@@ -119,8 +119,8 @@ const emit = defineEmits<{
           <span class="text-sm text-muted-foreground flex items-center gap-1">
             Sparge Water
             <Tooltip>
-              <TooltipTrigger asChild>
-                <button type="button" class="relative inline-flex pointer-coarse:after:absolute pointer-coarse:after:-inset-3.5">
+              <TooltipTrigger as-child>
+                <button aria-label="About: Sparge Water" type="button" class="relative inline-flex pointer-coarse:after:absolute pointer-coarse:after:-inset-3.5">
                   <Icon name="mdi:help-circle-outline" class="h-3.5 w-3.5 text-muted-foreground/70 cursor-help" />
                 </button>
               </TooltipTrigger>
@@ -147,8 +147,8 @@ const emit = defineEmits<{
           <span class="text-sm font-semibold text-water flex items-center gap-1">
             Total Water
             <Tooltip>
-              <TooltipTrigger asChild>
-                <button type="button" class="relative inline-flex pointer-coarse:after:absolute pointer-coarse:after:-inset-3.5">
+              <TooltipTrigger as-child>
+                <button aria-label="About: Total Water" type="button" class="relative inline-flex pointer-coarse:after:absolute pointer-coarse:after:-inset-3.5">
                   <Icon name="mdi:help-circle-outline" class="h-3.5 w-3.5 text-muted-foreground/70 cursor-help" />
                 </button>
               </TooltipTrigger>
@@ -214,7 +214,7 @@ const emit = defineEmits<{
                 Boil Evaporation
                 <Tooltip>
                   <TooltipTrigger as-child>
-                    <button type="button" class="relative inline-flex pointer-coarse:after:absolute pointer-coarse:after:-inset-3.5">
+                    <button aria-label="About: Boil Evaporation" type="button" class="relative inline-flex pointer-coarse:after:absolute pointer-coarse:after:-inset-3.5">
                       <Icon name="mdi:help-circle-outline" class="h-3.5 w-3.5 text-muted-foreground/70 cursor-help" />
                     </button>
                   </TooltipTrigger>

@@ -80,7 +80,7 @@ const { getCountryFlag } = useSupplierScraper()
           </Button>
           <DropdownMenu>
             <DropdownMenuTrigger as-child>
-              <Button variant="ghost" size="sm"><Icon name="lucide:more-horizontal" class="w-4 h-4" /></Button>
+              <Button :aria-label="`Actions: ${supplier.name}`" variant="ghost" size="sm"><Icon name="lucide:more-horizontal" class="w-4 h-4" /></Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end">
               <DropdownMenuItem @click="emit('products', supplier)"><Icon name="lucide:list" class="w-4 h-4 mr-2" />Scraped Products</DropdownMenuItem>

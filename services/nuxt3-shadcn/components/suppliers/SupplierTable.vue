@@ -104,7 +104,7 @@ const { getCountryFlag } = useSupplierScraper()
                 </Button>
                 <DropdownMenu>
                   <DropdownMenuTrigger as-child>
-                    <Button variant="ghost" size="sm">
+                    <Button :aria-label="`Actions: ${supplier.name}`" variant="ghost" size="sm">
                       <Icon name="lucide:more-horizontal" class="w-4 h-4" />
                     </Button>
                   </DropdownMenuTrigger>
