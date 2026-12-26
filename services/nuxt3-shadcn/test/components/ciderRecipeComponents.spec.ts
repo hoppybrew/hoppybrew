@@ -80,12 +80,12 @@ describe('the action bar', () => {
       global: { stubs },
     })
 
-  it('disables Start Batch and says why when the recipe cannot be brewed yet', async () => {
+  it('disables Plan a batch and says why when the recipe cannot be brewed yet', async () => {
     // No type is blocked today; the bar still honours a hint when given one.
     const wrapper = mountBar('Brewing this drink is not in the app yet.')
     const blocked = wrapper.find('[data-testid="start-batch-blocked"]')
     expect(blocked.attributes('disabled')).toBeDefined()
-    expect(blocked.text()).toContain('Start Batch')
+    expect(blocked.text()).toContain('Plan a batch')
     expect(blocked.text()).toContain('not in the app yet')
     expect(wrapper.find('[data-testid="start-batch-action"]').exists()).toBe(false)
     await blocked.trigger('click')

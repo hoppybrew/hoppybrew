@@ -14,7 +14,9 @@ vi.mock('vue-router', () => ({ useRoute: () => route, useRouter: () => ({ push }
 vi.mock('@/composables/useRecipes', () => ({
   useRecipes: () => ({ listRecipes: async () => [{ id: '3', name: 'House Pale', batch_size: 20 }, { id: '8', name: 'Other', batch_size: 10 }] }),
 }))
-vi.mock('@/composables/useBatches', () => ({ useBatches: () => ({ createBatchFromForm }) }))
+vi.mock('@/composables/useBatches', () => ({
+  useBatches: () => ({ createBatchFromForm, batches: { value: [] }, fetchAll: async () => undefined }),
+}))
 
 const kilos = (amount: number) => ({ amount, unit: 'kg', display: null, use: null, time: null, alpha: null })
 const LOOK = {

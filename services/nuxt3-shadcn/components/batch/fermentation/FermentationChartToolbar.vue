@@ -87,15 +87,11 @@ const emit = defineEmits<{
         <Icon name="mdi:arrow-expand-horizontal" class="mr-1 h-4 w-4" />
         {{ wholePlanOn ? 'Back to now' : 'Show whole plan' }}
       </Button>
-      <!-- Always laid out, hidden until there is a zoom or pan to undo:
-           appearing must not re-wrap the toolbar and move the chart. -->
+      <!-- Always there, and grey until there is a zoom or pan to undo. -->
       <Button
         size="sm"
         variant="secondary"
         data-testid="reset-zoom"
-        :class="zoomed ? '' : 'invisible'"
-        :aria-hidden="zoomed ? undefined : 'true'"
-        :tabindex="zoomed ? undefined : -1"
         :disabled="!zoomed"
         @click="emit('reset-zoom')"
       >

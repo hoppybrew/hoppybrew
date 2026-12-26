@@ -3,7 +3,7 @@
  * pages/recipes/[id]/index.vue: useRecipeStockLinks (the linked stock item of
  * every ingredient line, link / unlink / "create new"), useRecipeImageDialog
  * (photo or colour glass, and the dialog that sets the image) and
- * useRecipeDetail (Start Batch, Clone, Delete). The page-level specs in
+ * useRecipeDetail (Plan a batch, Clone, Delete). The page-level specs in
  * test/pages/recipeDetail*.spec.ts cover the mode, the form and the snapshot.
  */
 import { flushPromises, mount } from '@vue/test-utils'
@@ -21,16 +21,12 @@ const mocks = vi.hoisted(() => ({
   getStockItem: vi.fn(),
   hasAnyStockItem: vi.fn(),
   checkUploadSize: vi.fn(),
-  startBatch: vi.fn(),
 }))
 vi.mock('@/composables/useInventory', () => ({
   useInventory: () => ({ getStockItem: mocks.getStockItem, hasAnyStockItem: mocks.hasAnyStockItem }),
 }))
 vi.mock('@/composables/useUploadLimits', () => ({
   useUploadLimits: () => ({ checkUploadSize: mocks.checkUploadSize }),
-}))
-vi.mock('@/composables/useBatches', () => ({
-  useBatches: () => ({ startBatch: mocks.startBatch }),
 }))
 
 let hosts: Array<{ unmount: () => void }> = []
@@ -73,7 +69,6 @@ beforeEach(() => {
   mocks.hasAnyStockItem.mockResolvedValue(false)
   mocks.checkUploadSize.mockReset()
   mocks.checkUploadSize.mockResolvedValue(null)
-  mocks.startBatch.mockReset()
   toast = { success: vi.fn<ToastFn>(), error: vi.fn<ToastFn>() }
   navigateTo = vi.fn()
   vi.stubGlobal('navigateTo', navigateTo)
@@ -474,55 +469,12 @@ describe('useRecipeDetail', () => {
     expect(mocks.getStockItem).not.toHaveBeenCalled()
   })
 
-  it('Start Batch creates batch 1 of the recipe, brewed today, and opens it', async () => {
-    mocks.startBatch.mockResolvedValue({ id: 31 })
+  it('Plan a batch opens the new-batch form with the recipe, and makes nothing itself', async () => {
     const detail = await setup()
-    await detail.startBatchFromRecipe()
+    detail.startBatchFromRecipe()
 
-    expect(mocks.startBatch).toHaveBeenCalledWith({
-      recipe_id: 42,
-      batch_name: 'Citrus IPA - Batch 1',
-      batch_number: 1,
-      batch_size: 20,
-      brewer: 'Alice',
-      brew_date: '2026-12-12',
-    })
-    expect(push).toHaveBeenCalledWith('/batches/31')
-  })
-
-  it('Start Batch stays on the recipe and says why when the batch is refused (#638)', async () => {
-    // What $fetch (ofetch) rejects with on a 403: the status and the body.
-    for (const status of [403, 401]) {
-      mocks.startBatch.mockRejectedValueOnce(
-        Object.assign(new Error(`${status}`), {
-          status,
-          statusCode: status,
-          data: { detail: 'Not enough permissions' },
-        })
-      )
-    }
-    const detail = await setup()
-    await detail.startBatchFromRecipe()
-    expect(toast.error).toHaveBeenLastCalledWith('Could not start a batch: Not enough permissions')
-    await detail.startBatchFromRecipe()
-
-    expect(push).not.toHaveBeenCalled()
-    expect(toast.error).toHaveBeenCalledTimes(2)
-  })
-
-  it('Start Batch falls back to the pre-filled new-batch form when the batch fails otherwise', async () => {
-    mocks.startBatch.mockRejectedValue(
-      Object.assign(new Error('422'), { status: 422, statusCode: 422, data: { detail: [] } })
-    )
-    const detail = await setup()
-    await detail.startBatchFromRecipe()
-
-    expect(push).toHaveBeenCalledWith({
-      path: '/batches/newBatch',
-      query: {
-        prefill: JSON.stringify({ recipe_id: '42', recipe_name: 'Citrus IPA', batch_size: 20, brewer: 'Alice' }),
-      },
-    })
+    expect(push).toHaveBeenCalledWith({ path: '/batches/newBatch', query: { recipe: '42' } })
+    expect(fetchLog.filter((r) => r.method !== 'GET')).toEqual([])
   })
 
   it('asks who is signed in, and offers a writer the actions', async () => {

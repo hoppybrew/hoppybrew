@@ -162,6 +162,9 @@ beforeEach(() => {
     buildUrl: (p: string) => `/api${p.startsWith('/') ? p : '/' + p}`,
   }))
   specGlobals.clearNuxtState?.()
+  // A brewer, already known: no `/auth/me`, and the list offers its actions.
+  specGlobals.useState('current-user', () => null).value = { id: 1, username: 'u', role: 'brewer' }
+  specGlobals.useState('current-user-loaded', () => false).value = true
 })
 
 afterEach(() => {
@@ -223,7 +226,7 @@ describe('#382: the list asks for no image that is not there', () => {
   })
 })
 
-describe('#419: both Edit controls open the detail card in edit mode', () => {
+describe('#419: Edit opens the detail card in edit mode', () => {
   it('sends the dropdown item to ?edit=1', async () => {
     installFetch()
     const page = await mountList()
@@ -239,15 +242,14 @@ describe('#419: both Edit controls open the detail card in edit mode', () => {
     expect(routerPush).toHaveBeenCalledWith('/recipes/1?edit=1')
   })
 
-  it('sends the card-view Edit button to ?edit=1 as well', async () => {
+  it('sends the same item on a card to ?edit=1 as well', async () => {
     installFetch()
-    // Card view, where the second Edit control lives.
     const page = await mountList('cards')
 
     const cardEdits = page
-      .findAll('button')
-      .filter((b) => b.html().includes('lucide:pencil'))
-    expect(cardEdits.length, 'no card Edit button found').toBeGreaterThan(0)
+      .findAll('.menuitem')
+      .filter((n) => /Edit Recipe/.test(n.text()))
+    expect(cardEdits.length).toBe(RECIPES.length)
     await cardEdits[0].trigger('click')
 
     expect(routerPush).toHaveBeenCalledWith('/recipes/1?edit=1')
@@ -419,15 +421,12 @@ describe('the list shows the ABV the recipe page shows', () => {
     expect(page.text().replace(/\s+/g, '')).toContain('ABV6.2%')
   })
 
-  it('averages and sorts by the figure it shows', async () => {
+  it('sorts by the figure it shows', async () => {
     installFetch([STATED, ESTIMATED_ONLY, NEITHER])
     const page = await mountList()
 
-    // (6.2 + 5.8 + 0) / 3, not the (5.4 + 5.8 + 0) / 3 of the old order --
-    // which also sorted "Estimated Only" (5.8) above the 6.2 recipe it read
-    // as 5.4.
-    expect(page.vm.stats.avgAbv).toBeCloseTo(4, 6)
-
+    // Not by the estimate: the old order read the 6.2 recipe as 5.4 and put
+    // "Estimated Only" (5.8) above it.
     page.vm.sortBy = 'abv'
     page.vm.sortOrder = 'desc'
     await flushPromises()

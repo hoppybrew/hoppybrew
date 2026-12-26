@@ -17,8 +17,9 @@ import NewBatch from '@/pages/batches/newBatch.vue'
 
 const route = { path: '/batches/newBatch', params: {}, query: {} as Record<string, string> }
 const push = vi.fn()
+const back = vi.fn()
 vi.mock('vue-router', () => ({
-  useRouter: () => ({ push, back: vi.fn(), replace: vi.fn() }),
+  useRouter: () => ({ push, back, replace: vi.fn() }),
   useRoute: () => route,
 }))
 
@@ -34,7 +35,7 @@ const createBatchFromForm = vi.fn((body: Record<string, unknown>) =>
   Promise.resolve({ id: 42, ...body })
 )
 vi.mock('@/composables/useBatches', () => ({
-  useBatches: () => ({ createBatchFromForm }),
+  useBatches: () => ({ createBatchFromForm, batches: { value: [{ batch_number: 33 }, { batch_number: 1 }] }, fetchAll: async () => undefined }),
 }))
 
 vi.mock('@/components/batch/InventoryAvailabilityCheck.vue', () => ({
@@ -109,15 +110,13 @@ describe('the New Batch form (#643)', () => {
   })
 
   it('posts the same body, with numbers as numbers', async () => {
-    route.query = {
-      prefill: JSON.stringify({ recipe_id: 9, recipe_name: 'Dry Stout', batch_size: 20 }),
-    }
+    route.query = { recipe: '9' }
     const wrapper = await mountPage()
-    // The prefilled recipe shows by name in the Select.
+    // The recipe it was opened for shows by name in the Select.
     expect(wrapper.get('#recipe').text()).toBe('Dry Stout')
-    expect(wrapper.get<HTMLInputElement>('input#batch_name').element.value).toBe(
-      'Dry Stout - Batch 1'
-    )
+    expect(wrapper.get<HTMLInputElement>('input#batch_name').element.value).toBe('Dry Stout')
+    // The next one after #33, and not #1 again.
+    expect(wrapper.get<HTMLInputElement>('input#batch_number').element.value).toBe('34')
 
     await wrapper.get('input#batch_number').setValue('3')
     await wrapper.get('input#batch_size').setValue('23.5')
@@ -129,12 +128,33 @@ describe('the New Batch form (#643)', () => {
     expect(createBatchFromForm).toHaveBeenCalledTimes(1)
     expect(createBatchFromForm.mock.calls[0][0]).toStrictEqual({
       recipe_id: 9,
-      batch_name: 'Dry Stout - Batch 1',
+      batch_name: 'Dry Stout',
       batch_number: 3,
       batch_size: 23.5,
       brewer: 'Test Brewer',
       brew_date: '2026-12-20',
     })
     expect(push).toHaveBeenCalledWith('/batches/42')
+  })
+
+  it('makes nothing until Create Batch, and Cancel goes back', async () => {
+    route.query = { recipe: '9' }
+    const wrapper = await mountPage()
+    expect(wrapper.text()).toContain('nothing is taken from your stock yet')
+    await wrapper.get('[data-testid="new-batch-cancel"]').trigger('click')
+    expect(back).toHaveBeenCalledTimes(1)
+    expect(createBatchFromForm).not.toHaveBeenCalled()
+  })
+
+  it('keeps a name the brewer typed when the recipe changes', async () => {
+    route.query = { recipe: '9' }
+    const wrapper = await mountPage()
+    const name = () => wrapper.get<HTMLInputElement>('input#batch_name').element.value
+    const pick = (id: string) => wrapper.get('form select[aria-hidden="true"]').setValue(id)
+    await pick('7')
+    expect(name()).toBe('Pale Ale')
+    await wrapper.get('input#batch_name').setValue('Birthday beer')
+    await pick('9')
+    expect(name()).toBe('Birthday beer')
   })
 })

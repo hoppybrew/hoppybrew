@@ -152,6 +152,16 @@ describe('/batches', () => {
     expect(page.findAll('.batch-card')).toHaveLength(3)
   })
 
+  it('has a tile for what is archived, between Complete and Total', async () => {
+    answerWith({ '/batches': [...BATCHES, { ...BATCHES[0], id: '4', batch_name: 'Old Ale', status: 'archived' }] })
+    const page = await open(BatchesPage)
+    const tiles = page.findAll('[data-testid="list-stat"]')
+
+    expect(tiles.slice(-3).map((t) => t.text())).toEqual(['0Complete', '1Archived', '4Total'])
+    await tiles.at(-2)!.trigger('click')
+    expect(page.findAll('.batch-card').map((c) => c.text())).toEqual(['Old Ale'])
+  })
+
   it('offers Clear filters when the search matches nothing', async () => {
     answerWith({ '/batches': BATCHES })
     const page = await open(BatchesPage)
@@ -188,6 +198,35 @@ describe('/batches', () => {
     await page.get('[data-testid="list-view-table"]').trigger('click')
 
     expect(page.findAll('tbody tr')).toHaveLength(3)
+    expect(page.get('tbody tr a').attributes('href')).toBe('/batches/3')
+  })
+
+  it('finds a batch an import called "Batch" by the recipe name it is shown with', async () => {
+    const imported = { ...BATCHES[0], batch_name: 'Batch', recipe: { name: 'Corner Table Bitter' } }
+    answerWith({ '/batches': [imported, BATCHES[1]] })
+    const page = await open(BatchesPage)
+    await page.get('[data-testid="list-view-table"]').trigger('click')
+    await search(page, 'corner')
+
+    expect(page.findAll('tbody tr a').map((a) => a.text())).toEqual(['Corner Table Bitter'])
+  })
+
+  it('asks before it deletes, and names the batch', async () => {
+    // One choice for the life of the module; the test above left the table.
+    useViewMode('batches', 'cards').value = 'cards'
+    const ask = vi.fn(() => false)
+    vi.stubGlobal('confirm', ask)
+    const imported = { ...BATCHES[0], batch_name: 'Batch', batch_number: 7, recipe: { name: 'Corner Table Bitter' } }
+    answerWith({ '/batches': [imported] })
+    wrapper = mount(BatchesPage, {
+      global: { components, stubs: { ...stubs, BatchCard: { emits: ['delete'], props: ['batch'], template: '<button class="del" @click="$emit(\'delete\', batch)" />' } } },
+    })
+    await flushPromises()
+    await wrapper.get('.del').trigger('click')
+    await flushPromises()
+
+    expect(ask).toHaveBeenCalledWith('Are you sure you want to delete "Corner Table Bitter (batch #7)"?')
+    expect(requests.some((r) => r.method === 'DELETE')).toBe(false)
   })
 })
 

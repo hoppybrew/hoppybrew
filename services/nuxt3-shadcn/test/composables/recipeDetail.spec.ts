@@ -1,7 +1,7 @@
 /**
  * The recipe page's pure helpers (#66), split out of
  * pages/recipes/[id]/index.vue: the colour swatch, the style name and id, the
- * edit form and its PATCH body, the batch "Start Batch" creates, the snapshot
+ * edit form and its PATCH body, the batch Make it mine creates, the snapshot
  * banner's batch label and the stock-link pairs.
  */
 import { describe, expect, it } from 'vitest'
@@ -19,7 +19,6 @@ import {
   recipeEditPatch,
   recipeEditStyleId,
   recipeStartBatchBody,
-  recipeStartBatchPrefill,
   recipeStockLinkPairs,
 } from '@/composables/recipeDetail'
 import { getBeerHexFromColor } from '@/lib/beerColor'
@@ -209,7 +208,7 @@ describe('recipeEditPatch', () => {
   })
 })
 
-describe('Start Batch', () => {
+describe('the batch Make it mine starts', () => {
   it('creates batch 1 of the recipe, brewed today', () => {
     const body = recipeStartBatchBody(RECIPE, '42', '2026-12-12')
     expect(body).toEqual({
@@ -228,21 +227,6 @@ describe('Start Batch', () => {
   it('defaults the size to 20 and the brewer to an empty string', () => {
     const bare = { name: 'Bare', batch_size: 0 } as Recipe
     expect(recipeStartBatchBody(bare, '5', '2026-12-12')).toMatchObject({ batch_size: 20, brewer: '' })
-    expect(recipeStartBatchPrefill(bare, '5')).toEqual({
-      recipe_id: '5',
-      recipe_name: 'Bare',
-      batch_size: 20,
-      brewer: '',
-    })
-  })
-
-  it('pre-fills the new-batch form with the recipe id as it is in the URL', () => {
-    expect(recipeStartBatchPrefill(RECIPE, '42')).toEqual({
-      recipe_id: '42',
-      recipe_name: 'Citrus IPA',
-      batch_size: 21.5,
-      brewer: 'Alice',
-    })
   })
 })
 

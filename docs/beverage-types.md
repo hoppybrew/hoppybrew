@@ -238,8 +238,7 @@ more than one type have been brewed. Brewhouse efficiency is a beer's only.
 Its board of batches in progress marks each batch with the icon of what it
 makes once it holds more than one type (`pipeline[].batches[].beverage_type`).
 A back-sweetened cider's attenuation is counted to the gravity before. The
-recipe list's average ABV follows the type filter, and the Home Assistant
-batch sensors carry a `beverage_type` attribute.
+Home Assistant batch sensors carry a `beverage_type` attribute.
 
 ## Cider recipes
 

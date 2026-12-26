@@ -11,7 +11,6 @@
 import { describe, expect, it } from 'vitest'
 
 import { asBrewedKpis, asBrewedRows, type AsBrewed } from '@/composables/asBrewed'
-import { averageRecipeAbv } from '@/composables/recipeAbv'
 import { beverageTypeDefinition } from '@/lib/beverageTypes'
 import {
   BACK_SWEETEN_STAGE,
@@ -212,21 +211,6 @@ describe('the figures of a back-sweetened cider', () => {
   it('leaves a beer\'s one ABV called ABV', () => {
     const beer: AsBrewed = { basis: 'fermenter', figures: [fig('abv', 'ABV', 5.3)] }
     expect(asBrewedKpis(beer).map((kpi) => kpi.label)).toEqual(['ABV'])
-  })
-})
-
-describe('the recipe list\'s average ABV', () => {
-  it('is the mean of the list it is given, so of the chosen type only', () => {
-    const beers = [{ abv: 5 }, { est_abv: 6 }]
-    const ciders = [{ abv: 7 }, { abv: null, est_abv: 8 }]
-    expect(averageRecipeAbv([...beers, ...ciders])).toBe(6.5)
-    expect(averageRecipeAbv(ciders)).toBe(7.5)
-    expect(averageRecipeAbv(beers)).toBe(5.5)
-  })
-
-  it('counts a recipe with no ABV as 0, as before, and an empty list as 0', () => {
-    expect(averageRecipeAbv([{ abv: 6 }, {}])).toBe(3)
-    expect(averageRecipeAbv([])).toBe(0)
   })
 })
 

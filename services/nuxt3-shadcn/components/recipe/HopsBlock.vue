@@ -41,7 +41,7 @@
         No hops yet.
       </p>
       <div v-for="(hop, index) in sortedHops" :key="hop.id || index"
-        class="group relative flex items-stretch rounded-lg border transition-colors" :class="[
+        class="relative flex items-stretch rounded-lg border transition-colors" :class="[
           getLinkedItem(hop)
             ? 'border-good/40 bg-good/10'
             : 'border-border bg-muted/30 hover:bg-muted/50'
@@ -113,7 +113,7 @@
           <!-- Link button -->
           <Button
 v-if="showLinkingControls" :aria-label="tx('Link {0}', [hop.name])" variant="ghost" size="icon"
-            class="flex-shrink-0 opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 pointer-coarse:opacity-100 transition-opacity"
+            class="flex-shrink-0"
             :class="getLinkedItem(hop) ? 'text-good' : 'text-muted-foreground'" @click="openLinkDialog(hop)">
             <Icon :name="getLinkedItem(hop) ? 'lucide:link' : 'lucide:link-2'" class="w-4 h-4" />
           </Button>
