@@ -240,8 +240,10 @@ test.describe('Batch workflow', () => {
       page.getByRole('heading', { name: wanted.batch_name })
     ).toBeVisible()
 
-    // Anywhere on the card, here its last line.
-    await page.getByText('Brew Date:').click()
+    // Anywhere on the card, here on its last line. With the mouse: the card's
+    // link lies over the text, so the text itself is not what gets clicked.
+    const line = (await page.getByText('Brew Date:').boundingBox())!
+    await page.mouse.click(line.x + line.width / 2, line.y + line.height / 2)
     await expect(page).toHaveURL(new RegExp(`/batches/${wanted.id}$`))
     await expect(
       page.getByRole('heading', { name: wanted.batch_name, level: 1 })
