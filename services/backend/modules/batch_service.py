@@ -468,6 +468,8 @@ def create_batch(
         style_id=recipe.style_id,
         image_url=recipe.image_url,
         equipment_id=recipe.equipment_id,
+        source_water_profile_id=recipe.source_water_profile_id,
+        target_water_profile_id=recipe.target_water_profile_id,
         # The credit of a recipe copied from the Shared Recipes page goes
         # where the recipe goes.
         shared_source=recipe.shared_source,
@@ -494,6 +496,12 @@ def create_batch(
     recipe_size = recipe.batch_size if recipe.batch_size and recipe.batch_size > 0 else None
     batch_size = batch.batch_size if batch.batch_size else (recipe_size or batch.batch_size)
 
+    # The water the recipe aims for goes with it (#208). ``water_profile_id``
+    # is the older name of the same choice, so one that is given wins.
+    target_water_id = batch.target_water_profile_id
+    if target_water_id is None and batch.water_profile_id is None:
+        target_water_id = recipe.target_water_profile_id
+
     db_batch = models.Batches(
         recipe_id=batch_recipe.id,
         # Taken from the recipe, never from the request, and fixed from here
@@ -515,9 +523,10 @@ def create_batch(
         source_water_profile_id=(
             batch.source_water_profile_id
             if batch.source_water_profile_id is not None
-            else (default_source.id if default_source else None)
+            # The brewer's own water before the one the recipe came with.
+            else (default_source.id if default_source else recipe.source_water_profile_id)
         ),
-        target_water_profile_id=batch.target_water_profile_id,
+        target_water_profile_id=target_water_id,
         fermentation_profile_id=batch.fermentation_profile_id,
         yeast_calc_settings=batch.yeast_calc_settings,
         # What was bought for this recipe, so its delivery counts as stock.

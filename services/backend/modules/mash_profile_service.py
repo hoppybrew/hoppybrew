@@ -25,7 +25,7 @@ from __future__ import annotations
 from typing import List, Optional, Tuple
 
 from sqlalchemy.exc import IntegrityError
-from sqlalchemy.orm import Query, Session
+from sqlalchemy.orm import Query, Session, selectinload
 
 import Database.Models as models
 import Database.Schemas as schemas
@@ -396,8 +396,12 @@ def create_from_template(
 
 
 def profile_list_query(db: Session) -> Query:
-    """Every mash profile, by name. The router paginates it."""
-    return db.query(models.MashProfiles).order_by(models.MashProfiles.name)
+    """Every mash profile with its steps, by name. The router paginates it."""
+    return (
+        db.query(models.MashProfiles)
+        .options(selectinload(models.MashProfiles.steps))
+        .order_by(models.MashProfiles.name)
+    )
 
 
 def get_profile(db: Session, profile_id: int) -> models.MashProfiles:

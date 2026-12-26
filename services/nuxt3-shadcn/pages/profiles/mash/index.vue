@@ -1,36 +1,18 @@
 <script setup lang="ts">
 import { computed, ref, onMounted } from 'vue'
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from '@/components/ui/table'
 import { Button } from '@/components/ui/button'
-import { Badge } from '@/components/ui/badge'
-import { Card, CardContent } from '@/components/ui/card'
 import { useApi } from '@/composables/useApi'
 import ListPage from '@/components/list/ListPage.vue'
 import ListToolbar from '@/components/list/ListToolbar.vue'
 import ConfirmDialog from '@/components/ConfirmDialog.vue'
+import MiniProfileCurve from '@/components/profiles/MiniProfileCurve.vue'
+import ProfileKindList from '@/components/profiles/ProfileKindList.vue'
+import { mashList, type MashProfileListed } from '@/composables/profileLists'
+import { mashCurve } from '@/lib/profileKinds'
 import { plural } from '~/lib/plural'
 import { tx } from '@/lib/translate'
 
-// Define interface for mash profile
-interface MashProfile {
-  id: string
-  name: string
-  version: number
-  grain_temp: number
-  tun_temp: number
-  sparge_temp: number
-  ph: number
-  notes: string
-}
-
-const mashProfiles = ref<MashProfile[]>([])
+const mashProfiles = ref<MashProfileListed[]>([])
 const loading = ref(false)
 // `error` is a list that could not be loaded (shown instead of the list);
 // `actionError` a delete that failed (shown above the list, which stays).
@@ -55,7 +37,7 @@ async function fetchMashProfiles() {
   error.value = ''
 
   try {
-    const response = await api.get<MashProfile[]>('/api/mash')
+    const response = await api.get<MashProfileListed[]>('/api/mash')
 
     if (response.error.value) {
       throw new Error(response.error.value)
@@ -70,7 +52,7 @@ async function fetchMashProfiles() {
   }
 }
 
-async function deleteMashProfile(id: string, name: string) {
+async function deleteMashProfile(id: string | number, name: string) {
   const ok = await confirmDialog.value?.ask({
     title: tx('Delete this mash profile?'),
     description: tx('"{0}" is deleted. This cannot be undone.', [name]),
@@ -95,6 +77,8 @@ async function deleteMashProfile(id: string, name: string) {
   }
 }
 
+const list = computed(() => mashList(filteredProfiles.value))
+
 onMounted(fetchMashProfiles)
 </script>
 
@@ -102,7 +86,7 @@ onMounted(fetchMashProfiles)
   <ListPage
     title="Mash Profiles"
     icon="lucide:thermometer"
-    description="Manage your mash schedules and brewing profiles"
+    description="How warm the malt stands and for how long, sorted by what it does to the beer"
     :count="`${filteredProfiles.length} of ${plural(mashProfiles.length, 'profile')}`"
     :loading="loading"
     loading-label="Loading mash profiles…"
@@ -147,65 +131,13 @@ onMounted(fetchMashProfiles)
       </Button>
     </template>
 
-    <!-- Profiles table -->
-    <Card>
-      <CardContent class="p-0">
-        <Table>
-          <TableHeader>
-            <TableRow>
-              <TableHead>Name</TableHead>
-              <TableHead>Grain Temp</TableHead>
-              <TableHead>Sparge Temp</TableHead>
-              <TableHead>pH</TableHead>
-              <TableHead>Notes</TableHead>
-              <TableHead class="text-right">Actions</TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            <TableRow v-for="profile in filteredProfiles" :key="profile.id">
-              <TableCell class="font-medium">
-                <NuxtLink
-                  :href="`/profiles/mash/${profile.id}`"
-                  class="hover:underline text-primary"
-                >
-                  {{ profile.name }}
-                </NuxtLink>
-              </TableCell>
-              <TableCell>
-                <Badge variant="outline">{{ profile.grain_temp }}°C</Badge>
-              </TableCell>
-              <TableCell>
-                <Badge variant="outline">{{ profile.sparge_temp }}°C</Badge>
-              </TableCell>
-              <TableCell>
-                <Badge variant="outline">{{ profile.ph }}</Badge>
-              </TableCell>
-              <TableCell class="max-w-xs truncate">
-                <span class="text-sm text-muted-foreground">
-                  {{ profile.notes || '-' }}
-                </span>
-              </TableCell>
-              <TableCell class="text-right">
-                <div class="flex justify-end gap-2">
-                  <Button as-child size="sm" variant="outline">
-                    <NuxtLink :href="`/profiles/mash/${profile.id}`">
-                      Edit
-                    </NuxtLink>
-                  </Button>
-                  <Button
-                    size="sm"
-                    variant="destructive"
-                    @click="deleteMashProfile(profile.id, profile.name)"
-                  >
-                    Delete
-                  </Button>
-                </div>
-              </TableCell>
-            </TableRow>
-          </TableBody>
-        </Table>
-      </CardContent>
-    </Card>
+    <ProfileKindList
+      :groups="list.groups" :link="(profile) => `/profiles/mash/${profile.id}`"
+      @delete="(profile) => deleteMashProfile(profile.id, profile.name)">
+      <template #picture="{ profile, kind }">
+        <MiniProfileCurve :steps="mashCurve(profile.steps)" :span="list.spans[kind]" :low="list.low" :high="list.high" />
+      </template>
+    </ProfileKindList>
 
     <ConfirmDialog ref="confirmDialog" />
   </ListPage>

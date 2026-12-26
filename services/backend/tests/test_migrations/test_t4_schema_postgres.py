@@ -88,7 +88,6 @@ FK_INDEXES = [
     "ix_batches_source_water_profile_id",
     "ix_batches_target_water_profile_id",
     "ix_batches_fermentation_profile_id",
-    "ix_water_recipe_id",
 ]
 
 # PostgreSQL's pg_constraint.confdeltype codes.

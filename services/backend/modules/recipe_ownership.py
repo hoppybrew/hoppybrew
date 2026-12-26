@@ -16,7 +16,7 @@ The dividing line is not a judgement call. It is one question:
 ``GET /equipment``, ``GET /water-profiles``, ``GET /styles`` and
 ``GET /style_guidelines`` are unfiltered selects over the whole table, and the
 batch planning card's equipment and water pickers read the first two. So those
-rows are in a library the brewer can see; their ``recipe_id`` is **import
+rows are in a library the brewer can see; a ``recipe_id`` on one is **import
 provenance, not ownership** -- the BeerXML/Brewfather importer attached
 whatever profile it found in the file to the recipe it was importing.
 
@@ -51,9 +51,9 @@ logger = get_logger(__name__)
 # ``equipment.recipe_id`` is gone and the link runs the right way round as
 # ``recipes.equipment_id``, ``ON DELETE SET NULL``. There is nothing left to
 # detach, and the database enforces what this function used to have to
-# remember. The remaining three still carry ``recipe_id`` and still need it.
+# remember. Water followed it (#208). The remaining two still carry
+# ``recipe_id`` and still need it.
 DETACHED_FROM_A_DELETED_RECIPE = (
-    models.WaterProfiles,
     models.Styles,
     models.StyleGuidelines,
 )

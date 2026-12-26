@@ -34,9 +34,7 @@ class WaterProfiles(Base):
 
     Relationships:
 
-    - ONE water_profile can have ZERO or MANY recipes
-
-    TODO: - ONE water_profile can have ZERO or MANY batches
+    - ONE water_profile can have ZERO or MANY recipes and batches
 
     """
 
@@ -86,8 +84,6 @@ class WaterProfiles(Base):
     # recorded and not used to restrict, eagerly joined. The seeded default
     # profiles are written with no user and stay unowned.
     #
-    # Not the same thing as ``recipe_id`` just below, which is import
-    # provenance (``modules/recipe_ownership.py``), not a person.
     owner_id = Column(
         Integer,
         ForeignKey("user.id", ondelete="RESTRICT"),
@@ -96,11 +92,5 @@ class WaterProfiles(Base):
     )
     owner = relationship("Users", foreign_keys=[owner_id], lazy="joined")
 
-    # Relationships
-    # Indexed: loading a recipe's water profiles filters on recipe_id.
-    # Issue #225.
-    recipe_id = Column(Integer, ForeignKey("recipes.id"), index=True)
-    recipe = relationship("Recipes", back_populates="water_profiles")
-
-
-# TODO: batch_id = Column(Integer, ForeignKey('batches.id'))
+    # Which recipes and batches use it is on their side: a water is shared, as
+    # a pot is (``recipes.source_water_profile_id`` and its target, #208).

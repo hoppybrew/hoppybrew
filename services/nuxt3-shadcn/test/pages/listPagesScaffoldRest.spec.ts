@@ -386,7 +386,6 @@ function waterState(profiles: WaterProfileRow[], over: Record<string, unknown> =
     openCreateDialog: vi.fn(),
     viewProfile: vi.fn(),
     editProfile: vi.fn(),
-    applyProfile: vi.fn(),
     saveProfile: vi.fn(),
     deleteProfile: vi.fn(),
   }
@@ -397,7 +396,7 @@ function waterState(profiles: WaterProfileRow[], over: Record<string, unknown> =
 
 const TAP = water({ id: 1, name: 'Tap', profile_type: 'source' })
 const BURTON = water({ id: 2, name: 'Burton', profile_type: 'target' })
-const rows = (w: VueWrapper) => w.findAll('tbody tr').map((r) => r.find('td').text())
+const rows = (w: VueWrapper) => w.findAll('[data-testid="profile-open"]').map((r) => r.text())
 
 describe('/profiles/water', () => {
   it('has the shared header with the count and New Profile', async () => {

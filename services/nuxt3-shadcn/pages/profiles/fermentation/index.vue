@@ -1,24 +1,19 @@
 <script setup lang="ts">
 import { plural } from '~/lib/plural'
 import { computed, ref, onMounted } from 'vue'
-import {
-  Table,
-  TableBody,
-  TableCaption,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from '@/components/ui/table'
 import { Button } from '@/components/ui/button'
-import { Card, CardContent } from '@/components/ui/card'
 import ListPage from '@/components/list/ListPage.vue'
 import ListToolbar from '@/components/list/ListToolbar.vue'
 import ConfirmDialog from '@/components/ConfirmDialog.vue'
+import MiniProfileCurve from '@/components/profiles/MiniProfileCurve.vue'
+import ProfileKindList from '@/components/profiles/ProfileKindList.vue'
+import { fermentationList } from '@/composables/profileLists'
 import {
   useFermentationProfiles,
   type FermentationProfile,
 } from '@/composables/useFermentationProfiles'
+import { usePressureUnit } from '@/composables/usePressureUnit'
+import { fermentationCurve } from '@/lib/profileKinds'
 import { tx } from '@/lib/translate'
 
 const { getAllProfiles, deleteProfile } = useFermentationProfiles()
@@ -82,10 +77,8 @@ async function handleDelete(id: number, name: string) {
   }
 }
 
-function getTotalDays(profile: FermentationProfile): number {
-  if (!profile.steps || profile.steps.length === 0) return 0
-  return profile.steps.reduce((sum, step) => sum + (step.duration_days || 0), 0)
-}
+const pressureFirst = usePressureUnit()
+const list = computed(() => fermentationList(filteredProfiles.value, pressureFirst.value))
 
 onMounted(fetchProfiles)
 </script>
@@ -94,7 +87,7 @@ onMounted(fetchProfiles)
   <ListPage
     title="Fermentation Profiles"
     icon="lucide:timer"
-    description="Manage temperature schedules and fermentation stages for different beer styles"
+    description="How warm the beer stands and for how long, sorted by what it does to the beer"
     :count="`${filteredProfiles.length} of ${plural(profiles.length, 'profile')}`"
     :loading="loading"
     loading-label="Loading profiles…"
@@ -131,61 +124,13 @@ onMounted(fetchProfiles)
       <ListToolbar v-model:search="searchQuery" placeholder="Search fermentation profiles..." />
     </template>
 
-    <Card>
-      <CardContent class="p-0">
-        <Table>
-          <TableCaption class="sr-only">A list of your fermentation profiles.</TableCaption>
-          <TableHeader>
-            <TableRow>
-              <TableHead>Name</TableHead>
-              <TableHead>Description</TableHead>
-              <TableHead>Type</TableHead>
-              <TableHead>Steps</TableHead>
-              <TableHead>Total Days</TableHead>
-              <TableHead class="text-right">Actions</TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            <TableRow v-for="profile in filteredProfiles" :key="profile.id">
-              <TableCell class="font-medium">
-                {{ profile.name }}
-                <span
-                  v-if="profile.is_template"
-                  class="ml-2 text-xs bg-primary/10 text-primary px-2 py-0.5 rounded"
-                >
-                  Template
-                </span>
-              </TableCell>
-              <TableCell class="max-w-xs truncate">{{
-                profile.description || '-'
-              }}</TableCell>
-              <TableCell>
-                <span v-if="profile.is_pressurized" class="text-sm"
-                  >Pressurized</span
-                >
-                <span v-else class="text-sm text-muted-foreground">Standard</span>
-              </TableCell>
-              <TableCell>{{ profile.steps?.length || 0 }}</TableCell>
-              <TableCell>{{ plural(getTotalDays(profile), 'day') }}</TableCell>
-              <TableCell class="text-right">
-                <Button as-child variant="outline" size="sm" class="mr-2">
-                  <NuxtLink :href="`/profiles/fermentation/${profile.id}`"
-                    >Edit</NuxtLink
-                  >
-                </Button>
-                <Button
-                  variant="destructive"
-                  size="sm"
-                  :disabled="!profile.id"
-                  @click="profile.id && handleDelete(profile.id, profile.name)"
-                  >Delete</Button
-                >
-              </TableCell>
-            </TableRow>
-          </TableBody>
-        </Table>
-      </CardContent>
-    </Card>
+    <ProfileKindList
+      :groups="list.groups" :link="(profile) => `/profiles/fermentation/${profile.id}`"
+      @delete="(profile) => profile.id && handleDelete(profile.id, profile.name)">
+      <template #picture="{ profile, kind }">
+        <MiniProfileCurve :steps="fermentationCurve(profile.steps)" :span="list.spans[kind]" :low="list.low" :high="list.high" />
+      </template>
+    </ProfileKindList>
 
     <ConfirmDialog ref="confirmDialog" />
   </ListPage>

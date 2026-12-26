@@ -463,12 +463,11 @@ describe('useWaterProfilesPage', () => {
     expect(calls().slice(2)).toEqual(['DELETE /api/water-profiles/1', 'GET /api/water-profiles'])
   })
 
-  it('opens the viewer on a profile; Apply does nothing yet', async () => {
+  it('opens the viewer on a profile', async () => {
     const page = await mounted()
     page.viewProfile(TAP)
     expect(page.viewDialogOpen.value).toBe(true)
     expect(page.selectedProfile.value).toStrictEqual(TAP)
-    await page.applyProfile(TAP)
     expect(calls()).toHaveLength(2)
   })
 })

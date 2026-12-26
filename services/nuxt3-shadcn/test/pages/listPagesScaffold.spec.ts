@@ -44,6 +44,11 @@ const stubs = {
   BeerGlass: true,
   XMLImportReferenceDialog: true,
   XMLExportReferenceDialog: true,
+  // The three-dots menu, open all the time.
+  DropdownMenu: { template: '<div><slot /></div>' },
+  DropdownMenuTrigger: { template: '<div><slot /></div>' },
+  DropdownMenuContent: { template: '<div><slot /></div>' },
+  DropdownMenuItem: { template: '<button type="button"><slot /></button>' },
 }
 
 type Answer = { status?: number; body: unknown }
@@ -52,7 +57,7 @@ let requests: { url: string; method: string }[] = []
 
 function answerWith(map: Record<string, unknown | Answer>) {
   answers = Object.fromEntries(
-    Object.entries(map).map(([k, v]) => [
+    Object.entries<unknown>({ '/auth/me': { role: 'brewer' }, ...map }).map(([k, v]) => [
       k,
       v && typeof v === 'object' && 'body' in (v as object) ? (v as Answer) : { body: v },
     ])
@@ -249,7 +254,7 @@ describe('/profiles/mash', () => {
 
     expect(page.get('h1').text()).toBe('Mash Profiles')
     expect(page.get('[data-testid="list-page-count"]').text()).toBe('2 of 2 profiles')
-    expect(page.findAll('tbody tr')).toHaveLength(2)
+    expect(page.findAll('[data-testid="profile-row"]')).toHaveLength(2)
   })
 
   it('searches by name and notes', async () => {
@@ -257,7 +262,7 @@ describe('/profiles/mash', () => {
     const page = await open(MashPage)
 
     await search(page, 'pale')
-    expect(page.findAll('tbody tr').map((r) => r.text())).toEqual([expect.stringContaining('Single Infusion')])
+    expect(page.findAll('[data-testid="profile-row"]').map((r) => r.text())).toEqual([expect.stringContaining('Single Infusion')])
   })
 
   it('keeps the list on screen when a delete fails, with the reason above it', async () => {
@@ -273,7 +278,7 @@ describe('/profiles/mash', () => {
     await settleDialog()
 
     expect(page.get('[role="alert"]').text()).toContain('Used by a recipe')
-    expect(page.findAll('tbody tr')).toHaveLength(2)
+    expect(page.findAll('[data-testid="profile-row"]')).toHaveLength(2)
     expect(has(page, 'list-error')).toBe(false)
   })
 
@@ -289,7 +294,7 @@ describe('/profiles/mash', () => {
 
 describe('/profiles/fermentation', () => {
   const PROFILES = [
-    { id: 1, name: 'Ale 18C', description: 'Standard ale', is_pressurized: false, is_template: false, steps: [{ duration_days: 10 }] },
+    { id: 1, name: 'Ale 18C', description: 'Standard ale', is_pressurized: false, is_template: false, steps: [{ temperature: 18, duration_days: 10 }] },
     { id: 2, name: 'Lager Pressure', description: 'Pressurised lager', is_pressurized: true, is_template: true, steps: [] },
   ]
 
@@ -298,7 +303,7 @@ describe('/profiles/fermentation', () => {
     const page = await open(FermentationPage)
 
     expect(page.get('h1').text()).toBe('Fermentation Profiles')
-    expect(page.findAll('tbody tr')).toHaveLength(2)
+    expect(page.findAll('[data-testid="profile-row"]')).toHaveLength(2)
     expect(page.text()).toContain('10 days')
   })
 
@@ -307,7 +312,7 @@ describe('/profiles/fermentation', () => {
     const page = await open(FermentationPage)
 
     expect(page.get('[data-testid="list-empty"]').text()).toContain('No fermentation profiles found')
-    expect(page.find('table').exists()).toBe(false)
+    expect(page.find('[data-testid="profile-row"]').exists()).toBe(false)
   })
 })
 

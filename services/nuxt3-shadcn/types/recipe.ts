@@ -55,6 +55,7 @@ export interface EquipmentProfile {
 
 export interface WaterProfile {
   name?: string
+  profile_type?: string
   calcium?: number
   magnesium?: number
   sodium?: number
@@ -62,6 +63,7 @@ export interface WaterProfile {
   sulfate?: number
   bicarbonate?: number
   ph?: number
+  notes?: string | null
 }
 
 export interface MashProfile {

@@ -157,7 +157,7 @@ def _counts(engine):
             "catalog_water": conn.execute(
                 text(
                     "SELECT count(*) FROM water WHERE profile_type = 'target' "
-                    "AND recipe_id IS NULL AND is_custom = false"
+                    "AND is_custom = false"
                 )
             ).scalar(),
         }

@@ -10,20 +10,19 @@ Why it is a module rather than a block in the router: the rule "what does
 scaling touch, and what must it leave alone" is a brewing rule, and the one
 place it can be read in full. The list below *is* the rule.
 
-    scales      ingredient amounts, batch_size, boil_size, the per-recipe
-                water volume, and recipe_miscs.batch_size
+    scales      ingredient amounts, batch_size, boil_size and
+                recipe_miscs.batch_size
     recomputed  ibu, est_color, abv, est_abv  (from the scaled recipe)
     carried     og, fg, efficiency, times, temperatures, percentages, hop
-                alpha acids, style_id, water ion concentrations
+                alpha acids, style_id, the water profiles
     cleared     display_amount, display_batch_size, display_boil_size
 
 Each line has a reason, and the two that are easy to get wrong:
 
-**Water ion concentrations are carried, not scaled.** ``water`` stores ppm,
-which is already per-litre. Doubling the water does not double the calcium
-concentration -- it is the same water. Only ``water.amount``, a volume, scales.
-Scaling the ions would be a chemistry error that no test of "the numbers got
-bigger" would catch.
+**The water profiles are carried, not scaled.** ``water`` stores ppm, which is
+already per-litre. Doubling the water does not double the calcium
+concentration -- it is the same water. And the row is shared with every other
+recipe that uses that water (#208), so scaling one recipe may not touch it.
 
 **OG and FG are carried, not recomputed, and that is the point of uniform
 scaling.** Gravity points are ``(weight x yield x efficiency) / volume``
@@ -163,16 +162,6 @@ def apply_scale(
             if isinstance(row, models.RecipeMisc):
                 _scale_column(row, "batch_size", factor)
             row.display_amount = _scaled_text(row, factor)
-
-    for water in (
-        db.query(models.WaterProfiles)
-        .filter(models.WaterProfiles.recipe_id == recipe.id)
-        .all()
-    ):
-        # ``amount`` is the only volume on this row; every other number is a
-        # concentration. The column is Integer, hence the rounding.
-        _scale_column(water, "amount", factor, as_int=True)
-        water.display_amount = None
 
     recipe.batch_size = target_batch_size
     if target_boil_size is not None:
