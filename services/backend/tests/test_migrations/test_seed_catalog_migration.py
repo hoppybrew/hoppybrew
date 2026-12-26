@@ -11,6 +11,7 @@ import importlib.util
 from pathlib import Path
 
 import pytest
+from sqlalchemy import text
 from alembic.migration import MigrationContext
 from alembic.operations import Operations
 
@@ -68,9 +69,6 @@ def test_seeds_four_target_water_profiles(migration, db_session):
 
     targets = _targets(db_session)
     assert sorted(p.name for p in targets) == EXPECTED_WATER_PROFILES
-    # Standalone catalog entries: not attached to a recipe, so they show up in
-    # the water profile picker rather than inside one recipe.
-    assert all(p.recipe_id is None for p in targets)
     assert all(p.is_custom is False for p in targets)
     # Exactly one default, so the picker has an unambiguous starting point.
     assert [p.name for p in targets if p.is_default] == ["Balanced (Generic)"]
@@ -218,14 +216,12 @@ def test_downgrade_removes_exactly_what_upgrade_added(migration, db_session):
             is_template=False,
         )
     )
-    recipe = models.Recipes(name="Alice's Burton IPA")
-    db_session.add(recipe)
-    db_session.flush()
+    # The column of its time, which 0114 takes away (#208).
+    db_session.execute(text("ALTER TABLE water ADD COLUMN recipe_id INTEGER"))
     db_session.add(
         models.WaterProfiles(
             name="Burton (Hoppy)",
             profile_type="target",
-            recipe_id=recipe.id,
             is_custom=True,
             calcium=140,
             magnesium=20,
@@ -238,14 +234,13 @@ def test_downgrade_removes_exactly_what_upgrade_added(migration, db_session):
     db_session.commit()
 
     _run(migration, db_session)
-    # Two "Burton (Hoppy)" target rows now: the recipe's own and the catalog's.
+    # Two "Burton (Hoppy)" target rows now: Alice's and the catalog's.
     assert len(_targets(db_session)) == 5
 
     _run(migration, db_session, direction="downgrade")
 
     surviving = _targets(db_session)
     assert [p.name for p in surviving] == ["Burton (Hoppy)"]
-    assert surviving[0].recipe_id == recipe.id
     assert surviving[0].is_custom is True
 
     assert db_session.query(models.FermentationSteps).count() == 0

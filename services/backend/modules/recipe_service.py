@@ -1045,7 +1045,7 @@ def delete_recipe(db: Session, recipe_id: int) -> List[str]:
 
     Refused with ``RecipeHasBatches`` while any batch references the recipe or
     a brewed snapshot of it (#314). See the route's docstring for why the
-    equipment, water, style and guideline rows are detached, not deleted.
+    style and guideline rows are detached, not deleted.
 
     Returns the ``file_path`` of every attachment the delete took with it
     (#545). The attachment rows go with the recipe through their

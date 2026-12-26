@@ -562,12 +562,11 @@ def give_copy_a_library(db_session, copy_id):
     equipment = models.EquipmentProfiles(name="Shared Kettle 70L")
     db_session.add(equipment)
     db_session.flush()
-    db_session.query(models.Recipes).filter(
-        models.Recipes.id == copy_id
-    ).one().equipment_id = equipment.id
-    water = models.WaterProfiles(
-        name="Shared Source Water", profile_type="source", recipe_id=copy_id
-    )
+    copy = db_session.query(models.Recipes).filter(models.Recipes.id == copy_id).one()
+    copy.equipment_id = equipment.id
+    # Water the same way round since #208.
+    water = models.WaterProfiles(name="Shared Source Water", profile_type="source")
+    copy.source_water_profile = water
     style = models.Styles(name="Shared Target Style", recipe_id=copy_id)
     guideline = models.StyleGuidelines(
         block_heading="Shared Guideline", recipe_id=copy_id
@@ -665,7 +664,6 @@ def test_the_profiles_are_detached_not_left_pointing_at_a_dead_recipe(
     )
     ids = give_copy_a_library(db_session, copy_id)
     assert owned_profiles(db_session, copy_id) == {
-        "water": 1,
         "styles": 1,
         "style_guidelines": 1,
     }
@@ -674,12 +672,11 @@ def test_the_profiles_are_detached_not_left_pointing_at_a_dead_recipe(
 
     db_session.expire_all()
     assert owned_profiles(db_session, copy_id) == {
-        "water": 0,
         "styles": 0,
         "style_guidelines": 0,
     }
+    assert db_session.get(models.WaterProfiles, ids["water"]) is not None
     for model_cls, row_id in (
-        (models.WaterProfiles, ids["water"]),
         (models.Styles, ids["style"]),
         (models.StyleGuidelines, ids["guideline"]),
     ):
@@ -751,7 +748,6 @@ def test_a_freshly_created_copy_owns_no_library_rows(client, db_session):
         .scalar()
     )
     assert owned_profiles(db_session, copy_id) == {
-        "water": 0,
         "styles": 0,
         "style_guidelines": 0,
     }
@@ -864,8 +860,8 @@ def test_deleting_a_recipe_keeps_the_library_too(client, db_session):
         db_session.query(models.Recipes).filter(models.Recipes.id == recipe_id).first()
         is None
     )
+    assert db_session.get(models.WaterProfiles, ids["water"]) is not None
     for model_cls, row_id in (
-        (models.WaterProfiles, ids["water"]),
         (models.Styles, ids["style"]),
         (models.StyleGuidelines, ids["guideline"]),
     ):

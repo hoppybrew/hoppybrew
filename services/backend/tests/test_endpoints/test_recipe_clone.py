@@ -35,12 +35,11 @@ import Database.Models as models
 
 
 # The library tables that still carry `recipe_id`. Equipment left this list
-# in #451: it has no `recipe_id` any more, so a clone cannot copy or move it
+# in #451 and water in #208: neither has a `recipe_id` any more, so a clone cannot copy or move it
 # even in principle -- the recipe points at a shared profile instead, and
 # `clone_equipment_is_shared_not_copied` below is what proves the clone shares
 # it rather than minting a second pot.
 LIBRARY_MODELS = (
-    models.WaterProfiles,
     models.Styles,
     models.StyleGuidelines,
 )
@@ -83,10 +82,9 @@ def attach_library_rows(db_session, recipe_id):
     equipment = models.EquipmentProfiles(name="Kettle 70L")
     db_session.add(equipment)
     db_session.flush()
-    db_session.query(models.Recipes).filter(
-        models.Recipes.id == recipe_id
-    ).one().equipment_id = equipment.id
-    db_session.add(models.WaterProfiles(name="Pilsen", recipe_id=recipe_id))
+    recipe = db_session.query(models.Recipes).filter(models.Recipes.id == recipe_id).one()
+    recipe.equipment_id = equipment.id
+    recipe.target_water_profile = models.WaterProfiles(name="Pilsen", profile_type="target")
     db_session.add(models.Styles(name="American IPA", recipe_id=recipe_id))
     # StyleGuidelines has no `name`; its heading column is `block_heading`.
     db_session.add(

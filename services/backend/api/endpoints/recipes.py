@@ -250,15 +250,15 @@ def clone_recipe(
 
     **What the copy gets, and what it must not take.** A recipe has ten
     ``delete-orphan`` relationships and only four of them -- the ingredient
-    tables -- are rows it owns. ``equipment_profiles``, ``water_profiles``,
-    ``styles`` and ``style_guidelines`` are the brewer's library: each is
-    listed in full by its own ``GET`` endpoint and picked from the batch
-    planning cards, so ``recipe_id`` there is import provenance left by the
+    tables -- are rows it owns. Its equipment and its water are links to shared
+    rows, which the copy takes along. ``styles`` and ``style_guidelines`` are
+    the brewer's library too: each is listed in full by its own ``GET``
+    endpoint, so ``recipe_id`` there is import provenance left by the
     2026-04-21 BeerXML import, not ownership (``modules/recipe_ownership.py``,
     #411/T8). This endpoint therefore does not touch them at all:
 
-    * **copying** them would add an equipment profile, a water profile, a style
-      and a guideline to the brewer's library on *every clone*;
+    * **copying** them would add a style and a guideline to the brewer's
+      library on *every clone*;
     * **moving** them -- re-pointing ``recipe_id`` at the copy -- would strip
       the original of the gear it was imported with. That is exactly the T8
       failure with the sign flipped, and it would leave every row count
@@ -350,10 +350,10 @@ def delete_recipe(recipe_id: int, db: Session = Depends(get_db)):
     """
     This endpoint deletes a recipe by its ID. Answers 204 with no body (#233).
 
-    The equipment, water, style and guideline rows the recipe nominally owns
-    are **kept** (review finding on #411). They are ``delete-orphan`` cascades
-    on the relationship, so this used to take them with the recipe -- but each
-    one is listed in full by its own ``GET`` endpoint, which makes them library
+    The style and guideline rows the recipe nominally owns are **kept**, and so
+    are the equipment and the water it points at (review finding on #411). The
+    first two are ``delete-orphan`` cascades on the relationship, so this used
+    to take them with the recipe -- but each one is listed in full by its own ``GET`` endpoint, which makes them library
     entries the brewer can see and pick rather than private children. On live,
     **19 equipment, 56 water and 28 style rows** are owned by ordinary recipes
     this way; deleting one recipe quietly removed them from the library.

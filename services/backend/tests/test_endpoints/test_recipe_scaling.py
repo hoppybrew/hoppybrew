@@ -606,8 +606,8 @@ def test_apply_keeps_the_unit_of_an_addition_that_is_counted(client, db_session)
     }
 
 
-def test_apply_scales_the_water_volume_but_not_its_chemistry(client, db_session):
-    """ppm is already per-litre. Doubling the water does not double the calcium."""
+def test_apply_leaves_the_water_alone(client, db_session):
+    """ppm is already per-litre, and other recipes use the same water (#208)."""
     recipe = _make_recipe(db_session)
     water = models.WaterProfiles(
         name="Recipe water",
@@ -621,9 +621,9 @@ def test_apply_scales_the_water_volume_but_not_its_chemistry(client, db_session)
         amount=18,
         is_default=False,
         is_custom=True,
-        recipe_id=recipe.id,
     )
     db_session.add(water)
+    recipe.source_water_profile = water
     db_session.commit()
     water_id = water.id
 
@@ -631,8 +631,8 @@ def test_apply_scales_the_water_volume_but_not_its_chemistry(client, db_session)
 
     db_session.expire_all()
     stored = db_session.query(models.WaterProfiles).filter_by(id=water_id).one()
-    assert stored.amount == round(18 * 50.0 / 15.0), "the volume scales"
-    assert float(stored.calcium) == 50.0, "the concentration does not"
+    assert stored.amount == 18
+    assert float(stored.calcium) == 50.0
     assert float(stored.sulfate) == 80.0
 
 

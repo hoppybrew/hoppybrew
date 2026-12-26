@@ -10,6 +10,7 @@ from .miscs import RecipeMiscBase, RecipeMisc
 from .yeasts import RecipeYeastBase, RecipeYeast
 from .beer_styles import BeerStyle
 from .equipment_profiles import EquipmentProfile
+from .water_profiles import WaterProfile
 from .auth import OwnerRef
 from Database.enums import DEFAULT_BEVERAGE_TYPE
 from Database.Schemas.strict_input import (
@@ -273,6 +274,9 @@ class Recipe(RecipeBase):
     # is what a client writes. Null when no gear is picked -- the page reads
     # that as "not set", never as a pot nobody chose.
     equipment: Optional[EquipmentProfile] = None
+    # The water it was written with and the water it aims for (#208), source
+    # first. Response-only.
+    water_profiles: List[WaterProfile] = Field(default_factory=list)
 
     model_config = ConfigDict(
         extra="ignore",

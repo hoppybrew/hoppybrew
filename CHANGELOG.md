@@ -77,6 +77,11 @@ and do not link to issues here.
 - **Prices in koruna and forint on the shopping list.** A product for 849 Kč was added as
   849 €. The list now counts it in euros at the day's rate of the European Central Bank, and
   shows the shop's own price beside it.
+- **One row per water.** Every recipe imported from Brewfather brought its own copy of the
+  same water, so Water Profiles filled up with rows called "Default". An import now uses the
+  water that is there, and the update joins the copies you have: every recipe and batch keeps
+  its water. The recipe page shows the water that came with the recipe, and a new batch
+  starts with the recipe's target water.
 - **BeerXML: weighed yeast and small additions.** They came in a thousand times too small,
   and went out a thousand times too large for other brewing programs. Files made by an
   older HoppyBrew are still read correctly where they can be told apart (#153).

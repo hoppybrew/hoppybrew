@@ -544,7 +544,7 @@ def _imported_profiles(db_session, recipe):
         db_session.query(models.EquipmentProfiles).filter_by(id=recipe.equipment_id).one(),
         db_session.query(models.MashProfiles).filter_by(name="Import mash").one(),
         db_session.query(models.FermentationProfiles).filter_by(name="Import ferm").one(),
-        db_session.query(models.WaterProfiles).filter_by(recipe_id=recipe.id).one(),
+        recipe.water_profiles[0],
     )
 
 

@@ -334,11 +334,28 @@ class Recipes(Base):
         Integer, ForeignKey("equipment.id", ondelete="SET NULL"), index=True
     )
     equipment = relationship("EquipmentProfiles", back_populates="recipes")
-    water_profiles = relationship(
-        "WaterProfiles",
-        back_populates="recipe",
-        cascade="all, delete-orphan",
+    # The water it was written with and the water it aims for (#208): library
+    # rows, shared like the pot above. This too used to be a ``recipe_id`` on
+    # the other side, with one copy of the same water per imported recipe.
+    source_water_profile_id = Column(
+        Integer, ForeignKey("water.id", ondelete="SET NULL"), index=True
     )
+    target_water_profile_id = Column(
+        Integer, ForeignKey("water.id", ondelete="SET NULL"), index=True
+    )
+    source_water_profile = relationship(
+        "WaterProfiles", foreign_keys=[source_water_profile_id]
+    )
+    target_water_profile = relationship(
+        "WaterProfiles", foreign_keys=[target_water_profile_id]
+    )
+
+    @property
+    def water_profiles(self) -> list:
+        """Its waters, source first, as the recipe page lists them."""
+        both = (self.source_water_profile, self.target_water_profile)
+        return [water for water in both if water is not None]
+
     versions = relationship(
         "RecipeVersion",
         back_populates="recipe",

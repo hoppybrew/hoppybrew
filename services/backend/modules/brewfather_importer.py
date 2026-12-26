@@ -248,15 +248,19 @@ def _profile_matches(existing, fields: Dict[str, Any]) -> bool:
     return all(getattr(existing, key) == value for key, value in fields.items())
 
 
-def _base_equipment_name(name: Optional[str]) -> str:
+def _base_name(name: Optional[str], fallback: str = "") -> str:
     """A profile name with any ``(2)``..``(23)`` suffix and its case stripped.
 
     That suffix is ``_unique_name``'s, not the brewer's: it is what this
     importer appended every time its own match failed. Matching on the base
     name is therefore matching on what Brewfather actually sent.
     """
-    cleaned = _coalesce_name(name, fallback="Imported equipment")
+    cleaned = _coalesce_name(name, fallback=fallback)
     return re.sub(r"\s*\(\d+\)$", "", cleaned).strip().lower()
+
+
+def _base_equipment_name(name: Optional[str]) -> str:
+    return _base_name(name, fallback="Imported equipment")
 
 
 #: A capacity stated at the end of a profile name: "... 70L", "... 30 l",
@@ -1235,35 +1239,63 @@ def _build_fermentation_for_recipe(
     return fp
 
 
+_IONS = ("calcium", "magnesium", "sodium", "chloride", "sulfate", "bicarbonate")
+
+
+def _get_or_create_water_profile(
+    session: Session,
+    bf_water: Dict[str, Any],
+    profile_type: str,
+    owner_id: Optional[int] = None,
+) -> WaterProfiles:
+    """Reuse the water when it is there: same kind, name and minerals (#208).
+
+    The file's pH counts only when both sides have one. The name matters: two
+    styles may ask for the same minerals and are still two choices in a list.
+    """
+    name = _coalesce_name(bf_water.get("name"), fallback=f"{profile_type.title()} water")
+    # As the columns keep them: two decimals.
+    ions = {ion: round(_as_float(bf_water.get(ion)) or 0, 2) for ion in _IONS}
+    ph = _as_float(bf_water.get("ph"))
+    for existing in (
+        session.query(WaterProfiles)
+        .filter(WaterProfiles.profile_type == profile_type)
+        .order_by(WaterProfiles.id)
+    ):
+        if (
+            _base_name(existing.name) == _base_name(name)
+            and all(round(float(getattr(existing, ion)), 2) == ions[ion] for ion in _IONS)
+            and (ph is None or existing.ph is None or round(float(existing.ph), 2) == round(ph, 2))
+        ):
+            return existing
+    row = WaterProfiles(
+        name=_unique_name(session, WaterProfiles, name, fallback=name),
+        description=_as_str(bf_water.get("description")),
+        profile_type=profile_type,
+        **ions,
+        ph=ph,
+        total_alkalinity=_as_float(bf_water.get("alkalinity")),
+        residual_alkalinity=_as_float(bf_water.get("residualAlkalinity")),
+        is_default=False,
+        is_custom=True,
+        owner_id=owner_id,
+    )
+    session.add(row)
+    session.flush()
+    return row
+
+
 def _build_water_for_recipe(
-    recipe: Recipes, bf_water: Optional[Dict[str, Any]]
+    session: Session, recipe: Recipes, bf_water: Optional[Dict[str, Any]]
 ) -> None:
     """BF recipe.water has nested .source and .target full profiles."""
     if not bf_water:
         return
-    for key, profile_type in (("source", "source"), ("target", "target")):
-        nested = bf_water.get(key)
-        if not nested:
-            continue
-        recipe.water_profiles.append(
-            WaterProfiles(
-                name=_as_str(nested.get("name")) or f"{profile_type.title()} water",
-                description=_as_str(nested.get("description")),
-                profile_type=profile_type,
-                calcium=_as_float(nested.get("calcium")) or 0,
-                magnesium=_as_float(nested.get("magnesium")) or 0,
-                sodium=_as_float(nested.get("sodium")) or 0,
-                chloride=_as_float(nested.get("chloride")) or 0,
-                sulfate=_as_float(nested.get("sulfate")) or 0,
-                bicarbonate=_as_float(nested.get("bicarbonate")) or 0,
-                ph=_as_float(nested.get("ph")),
-                total_alkalinity=_as_float(nested.get("alkalinity")),
-                residual_alkalinity=_as_float(nested.get("residualAlkalinity")),
-                is_default=False,
-                is_custom=True,
-                owner_id=recipe.owner_id,
-            )
-        )
+    for profile_type in ("source", "target"):
+        nested = bf_water.get(profile_type)
+        if nested:
+            water = _get_or_create_water_profile(session, nested, profile_type, recipe.owner_id)
+            setattr(recipe, f"{profile_type}_water_profile", water)
 
 
 def _build_style_profile_for_recipe(
@@ -1361,7 +1393,7 @@ def _build_recipe_row(
     _build_fermentation_for_recipe(
         session, bf_recipe.get("fermentation"), recipe.owner_id
     )
-    _build_water_for_recipe(recipe, bf_recipe.get("water"))
+    _build_water_for_recipe(session, recipe, bf_recipe.get("water"))
     _build_style_profile_for_recipe(recipe, bf_recipe.get("style"))
 
     session.flush()
@@ -1721,22 +1753,8 @@ def import_batches(
             ).id
             if bf_recipe.get("fermentation")
             else None,
-            source_water_profile_id=next(
-                (
-                    wp.id
-                    for wp in snapshot.water_profiles
-                    if wp.profile_type == "source"
-                ),
-                None,
-            ),
-            target_water_profile_id=next(
-                (
-                    wp.id
-                    for wp in snapshot.water_profiles
-                    if wp.profile_type == "target"
-                ),
-                None,
-            ),
+            source_water_profile_id=snapshot.source_water_profile_id,
+            target_water_profile_id=snapshot.target_water_profile_id,
             # Brewfather batch metadata goes in its own column. yeast_calc_settings
             # is intentionally left unset (SQL NULL) so the frontend yeast
             # calculator starts from defaults and persists real settings on first

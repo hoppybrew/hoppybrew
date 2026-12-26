@@ -72,46 +72,6 @@ const selectedTargetWaterProfile = computed(() => {
   )
 })
 
-// Water profiles are stored per-recipe, so imports produce many value-identical
-// rows. De-duplicate the selectors by ion signature (#137) so the brewer picks
-// from distinct profiles, not 100+ copies. The currently-selected profile is
-// always kept even if it's a non-representative duplicate.
-function waterIonSignature(p: WaterProfileSummary): string {
-  const r = (v: unknown) => Math.round(Number(v) || 0)
-  return [p.calcium, p.magnesium, p.sodium, p.chloride, p.sulfate, p.bicarbonate]
-    .map(r)
-    .join('|')
-}
-
-function dedupeWaterProfiles(
-  list: WaterProfileSummary[],
-  selectedId: string | null
-): WaterProfileSummary[] {
-  const hasSuffix = (n: unknown) => /\(\d+\)\s*$/.test(String(n || ''))
-  const bySig = new Map<string, WaterProfileSummary>()
-  for (const p of list || []) {
-    const sig = waterIonSignature(p)
-    const existing = bySig.get(sig)
-    // Prefer a representative whose name lacks the "(N)" import suffix.
-    if (!existing || (hasSuffix(existing.name) && !hasSuffix(p.name))) {
-      bySig.set(sig, p)
-    }
-  }
-  const deduped = Array.from(bySig.values())
-  if (selectedId && !deduped.some((p) => String(p.id) === selectedId)) {
-    const sel = (list || []).find((p) => String(p.id) === selectedId)
-    if (sel) deduped.unshift(sel)
-  }
-  return deduped
-}
-
-const dedupedSourceWaterProfiles = computed(() =>
-  dedupeWaterProfiles(sourceWaterProfiles.value, selectedSourceWaterProfileId.value)
-)
-const dedupedTargetWaterProfiles = computed(() =>
-  dedupeWaterProfiles(targetWaterProfiles.value, selectedTargetWaterProfileId.value)
-)
-
 // Short, human description of a water profile's character + suitable styles.
 function waterProfileDescription(p: WaterProfileSummary | null): string {
   if (!p) return ''
@@ -347,7 +307,7 @@ onMounted(() => {
                       <SelectValue placeholder="Select source water" />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem v-for="p in dedupedSourceWaterProfiles" :key="p.id" :value="String(p.id)">
+                      <SelectItem v-for="p in sourceWaterProfiles" :key="p.id" :value="String(p.id)">
                         {{ p.name }}
                       </SelectItem>
                     </SelectContent>
@@ -377,7 +337,7 @@ onMounted(() => {
                       <SelectValue placeholder="Select target profile" />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem v-for="p in dedupedTargetWaterProfiles" :key="p.id" :value="String(p.id)">
+                      <SelectItem v-for="p in targetWaterProfiles" :key="p.id" :value="String(p.id)">
                         {{ p.name }}
                       </SelectItem>
                     </SelectContent>
