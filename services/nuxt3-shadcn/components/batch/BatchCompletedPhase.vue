@@ -18,6 +18,23 @@
     <BatchMeasuredResults :batch="batch" />
     <BatchMeasuredResults :batch="batch" section="packaging" />
 
+    <!-- The next one like it (#184). -->
+    <Card v-if="!readOnly && batch?.status !== 'planning'" data-testid="brew-again-card">
+      <CardHeader>
+        <CardTitle>Brew it again</CardTitle>
+      </CardHeader>
+      <CardContent class="space-y-3">
+        <p class="text-sm text-muted-foreground">
+          The next batch starts from this one: the same recipe or the amounts you
+          really used, with the same equipment, mash, water and fermentation.
+        </p>
+        <Button class="h-11 w-full sm:w-auto" data-testid="brew-again" @click="$emit('brew-again')">
+          <Icon name="mdi:refresh" class="mr-2 h-4 w-4" />
+          Brew again
+        </Button>
+      </CardContent>
+    </Card>
+
     <!-- The tastings ----------------------------------------------------- -->
     <Card>
       <CardHeader>
@@ -233,6 +250,8 @@ const props = withDefaults(
 const emit = defineEmits<{
   /** Confirmed: the parent performs the validated transition. */
   'archive-batch': []
+  /** Plan the next batch from this one; the page has the dialog. */
+  'brew-again': []
   /** A tasting was saved or deleted; the parent refetches the batch. */
   'taste-saved': []
   'update-batch': [data: Partial<Batch>]

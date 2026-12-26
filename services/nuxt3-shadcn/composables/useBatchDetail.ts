@@ -14,7 +14,6 @@ import { batchDeleteConfirmation } from '~/composables/batchDelete'
 import { useBatchStock } from '~/composables/useBatchStock'
 import { useBatchTasks } from '~/composables/useBatchTasks'
 import type { Batch, BatchStatus, BatchUpdate, WorkflowHistoryEntry } from '~/composables/useBatches'
-import { pickWriteFields } from '~/composables/writePayload'
 import { phaseOfStatus } from '~/composables/useBatchPhase'
 import { tx } from '@/lib/translate'
 
@@ -395,28 +394,6 @@ export function useBatchDetail() {
     router.push('/batches')
   }
 
-  const duplicateBatch = async () => {
-    if (batch.value) {
-      // Create a new batch based on the current one: only what POST /batches
-      // takes (#430) -- the recipe, profiles and settings, not this batch's
-      // readings, volumes, tasting or inventory, which would be a 422 (and do
-      // not belong to a new brew anyway).
-      const newBatchData = {
-        ...pickWriteFields(batch.value, 'BatchCreate'),
-        batch_name: `${batch.value.batch_name} (Copy)`,
-        batch_number: batch.value.batch_number + 1,
-        status: 'planning',
-        brew_date: new Date().toISOString(),
-      }
-
-      // Navigate to create batch with pre-filled data
-      router.push({
-        path: '/batches/newBatch',
-        query: { duplicate: JSON.stringify(newBatchData) },
-      })
-    }
-  }
-
   // Load batch on mount
   onMounted(async () => {
     await fetchBatch()
@@ -453,7 +430,6 @@ export function useBatchDetail() {
     saveNote,
     openSchedule,
     confirmDeleteBatch,
-    duplicateBatch,
     ...taskList,
   }
 }

@@ -28,6 +28,7 @@ class Recipes(Base):
     __table_args__ = (
         Index("ix_recipes_origin_recipe_id", "origin_recipe_id"),
         Index("ix_recipes_made_from_recipe_id", "made_from_recipe_id"),
+        Index("ix_recipes_made_from_batch_id", "made_from_batch_id"),
         Index("ix_recipes_name_version", "name", "version"),
         CheckConstraint(
             in_list("beverage_type", BEVERAGE_TYPES),
@@ -98,6 +99,19 @@ class Recipes(Base):
         back_populates="made_from",
         cascade="save-update, merge",
     )
+    # The batch this recipe was made from with "Brew again" (``0112``). A batch
+    # brewed from it starts with that batch's profiles. Written by
+    # ``modules/brew_again.py`` only; it is on no write schema. ``use_alter``:
+    # batches point at recipes too, and neither table can be made after both.
+    made_from_batch_id = Column(
+        Integer,
+        ForeignKey(
+            "batches.id", ondelete="SET NULL", use_alter=True,
+            name="recipes_made_from_batch_id_fkey",
+        ),
+        nullable=True,
+    )
+    made_from_batch = relationship("Batches", foreign_keys=[made_from_batch_id])
     version = Column(Integer)
     type = Column(String)
     brewer = Column(String)
@@ -283,6 +297,7 @@ class Recipes(Base):
     )
     batches = relationship(
         "Batches",
+        foreign_keys="Batches.recipe_id",
         back_populates="recipe",
         # NOT delete-orphan (#314): a recipe's batches — and every batch log,
         # fermentation reading and workflow row under them — must never be

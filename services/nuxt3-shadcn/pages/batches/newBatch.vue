@@ -116,6 +116,12 @@
           required
         />
       </div>
+      <section v-if="earlier" class="mb-4 rounded-lg border bg-card p-4" data-testid="new-batch-earlier">
+        <h2 class="font-semibold">From batch #{{ earlier.batch_number ?? earlier.batch_id }}</h2>
+        <BrewAgainComesAlong class="mt-1" :info="earlier" />
+        <p class="mt-2 text-sm text-muted-foreground">You can change each of them in Planning.</p>
+      </section>
+      <p v-else-if="earlierProblem" class="mb-4 text-sm text-destructive" role="alert">{{ earlierProblem }}</p>
       <div class="flex justify-end">
         <Button type="submit">Create Batch</Button>
       </div>
@@ -140,12 +146,16 @@ import {
 import InventoryAvailabilityCheck from '@/components/batch/InventoryAvailabilityCheck.vue'
 import BeverageTypeBadge from '@/components/BeverageTypeBadge.vue'
 import { useBeverageTypeFilter, type BeverageTypeChoice } from '@/composables/useBeverageTypeFilter'
+import BrewAgainComesAlong from '@/components/batch/BrewAgainComesAlong.vue'
 import { pickWriteFields } from '@/composables/writePayload'
+import { useBrewAgain } from '@/composables/useBrewAgain'
 import { refusedAs } from '@/composables/useApi'
 import { useBatches } from '@/composables/useBatches'
 import { useRecipes } from '@/composables/useRecipes'
 import { beverageTypeDefinition, beverageTypeOf } from '@/lib/beverageTypes'
 
+import type { BrewAgain } from '@/lib/brewAgain'
+import { errorMessage } from '@/lib/errors'
 import type { Recipe } from '~/types/recipe'
 import { tx } from '@/lib/translate'
 
@@ -205,7 +215,6 @@ const { createBatchFromForm } = useBatches()
 // Check for prefill data from recipe page
 function applyPrefillData() {
   const prefillParam = route.query.prefill as string
-  const duplicateParam = route.query.duplicate as string
 
   if (prefillParam) {
     try {
@@ -227,16 +236,30 @@ function applyPrefillData() {
       console.error('Failed to parse prefill data:', e)
     }
   }
+}
 
-  if (duplicateParam) {
-    try {
-      const duplicateData = JSON.parse(duplicateParam)
-      // Only what POST /batches takes (#430): an older link, or one built by
-      // hand, may carry a whole batch.
-      Object.assign(newBatch.value, pickWriteFields(duplicateData, 'BatchCreate'))
-    } catch (e) {
-      console.error('Failed to parse duplicate data:', e)
-    }
+/**
+ * "Brew again" (#184): `?again=<batch>&recipe=<recipe>`. The form starts as
+ * that batch was, and the new batch gets its profiles. Read again here, so the
+ * address is short and still right after a reload.
+ */
+const earlier = ref<BrewAgain | null>(null)
+const earlierProblem = ref('')
+async function startFromEarlier() {
+  const { again, recipe } = route.query
+  if (!again) return
+  if (Number(recipe)) newBatch.value.recipe_id = Number(recipe) as unknown as string
+  try {
+    const found = await useBrewAgain().look(String(again))
+    earlier.value = found
+    Object.assign(newBatch.value, {
+      batch_name: found.recipe_name ?? '',
+      batch_number: found.next_batch_number,
+      batch_size: found.batch_size ?? newBatch.value.batch_size,
+      brewer: found.brewer ?? '',
+    })
+  } catch (e) {
+    earlierProblem.value = errorMessage(e, tx('The earlier batch could not be read, so its profiles do not come along.'))
   }
 }
 
@@ -278,6 +301,8 @@ async function fetchRecipes() {
   try {
     loading.value = true
     recipes.value = await listRecipes().catch(refusedAs(tx('Failed to fetch recipes')))
+    // The address has the recipe's id as text; the picker wants the recipe's own.
+    if (chosenRecipe.value) newBatch.value.recipe_id = chosenRecipe.value.id as string
     showChosenRecipeType()
   } catch (error) {
     console.error(error)
@@ -289,7 +314,7 @@ async function fetchRecipes() {
 async function createBatch() {
   try {
     const createdBatch = await createBatchFromForm(
-      pickWriteFields(newBatch.value, 'BatchCreate')
+      pickWriteFields({ ...earlier.value?.profiles, ...newBatch.value }, 'BatchCreate')
     ).catch(refusedAs(tx('Failed to create batch')))
     // Navigate to the new batch detail page (in planning state)
     router.push(`/batches/${createdBatch.id}`)
@@ -301,6 +326,7 @@ async function createBatch() {
 onMounted(() => {
   fetchRecipes()
   applyPrefillData()
+  startFromEarlier()
 })
 </script>
 

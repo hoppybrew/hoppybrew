@@ -14,7 +14,7 @@
         @open-notes="addNote"
         @open-stock="openStock"
         @edit="showEditDialog = true"
-        @duplicate="duplicateBatch"
+        @brew-again="brewAgainOpen = true"
         @delete="confirmDeleteBatch"
         @owner-changed="fetchBatch"
       />
@@ -158,12 +158,16 @@
             :batch="currentBatch"
             :history="history"
             :archiving="archiving"
+            @brew-again="brewAgainOpen = true"
             @archive-batch="archiveBatch"
             @taste-saved="handleTasteSaved"
             @update-batch="handleBatchUpdate"
           />
         </KeepAlive>
       </div>
+
+      <!-- The next batch, started from this one (#184) -->
+      <BrewAgainDialog v-if="brewAgainOpen" v-model:open="brewAgainOpen" :batch="currentBatch" />
 
       <!-- Edit Batch Dialog -->
       <BatchEditDialog
@@ -282,6 +286,7 @@ const BatchBrewScheduleCard = defineAsyncComponent(() => import('@/components/ba
 const BatchEditDialog = defineAsyncComponent(() => import('@/components/batch/BatchEditDialog.vue'))
 const BatchAnnotationDialog = defineAsyncComponent(() => import('@/components/batch/BatchAnnotationDialog.vue'))
 const BatchStockDialog = defineAsyncComponent(() => import('@/components/batch/BatchStockDialog.vue'))
+const BrewAgainDialog = defineAsyncComponent(() => import('@/components/batch/BrewAgainDialog.vue'))
 const BatchTaskEditDialog = defineAsyncComponent(() => import('@/components/batch/BatchTaskEditDialog.vue'))
 preloadBatchPhases()
 
@@ -314,7 +319,6 @@ const {
   saveNote,
   openSchedule,
   confirmDeleteBatch,
-  duplicateBatch,
   tasks,
   tasksLoading,
   taskSavingId,
@@ -335,6 +339,7 @@ const {
   newSubtaskTitle,
   addSubtask,
 } = useBatchDetail()
+const brewAgainOpen = ref(false)
 const {
   open: stockOpen,
   mode: stockMode,

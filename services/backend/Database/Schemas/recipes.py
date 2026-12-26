@@ -187,6 +187,17 @@ class MadeFromRef(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
 
+class MadeFromBatchRef(BaseModel):
+    """The batch a recipe was made from: enough to name it and link to it."""
+
+    id: int
+    batch_name: Optional[str] = None
+    batch_number: Optional[int] = None
+    brew_date: Optional[datetime] = None
+
+    model_config = ConfigDict(from_attributes=True)
+
+
 class SharedSource(BaseModel):
     """The published recipe a copy was made from: its credit, and the parts of
     it ``recipes`` has no columns for. Read-only, and tolerant of what an older
@@ -224,6 +235,8 @@ class Recipe(RecipeBase):
     # For a recipe made with "Make it mine", the recipe it was made from.
     # Response-only.
     made_from: Optional[MadeFromRef] = None
+    # For a recipe made with "Brew again", the batch it was made from.
+    made_from_batch: Optional[MadeFromBatchRef] = None
 
     # Who this recipe belongs to (#444). Response-only, and deliberately not
     # on ``RecipeBase``: the owner is set by the server from the signed-in
