@@ -10,6 +10,8 @@ one fermenter.
 
 from datetime import datetime, timedelta, timezone
 
+import pytest
+
 import Database.Models as models
 from tests.test_endpoints.test_fermentation_readings import create_test_batch
 
@@ -97,6 +99,24 @@ def test_excluded_cannot_be_set_to_null(client, db_session):
     _, _, rows = _seed(db_session, batch_id)
     response = client.put(f"/fermentation/readings/{rows[0].id}", json={"excluded": None})
     assert response.status_code == 422
+
+
+@pytest.mark.parametrize("bare", ["start", "end"])
+def test_a_window_with_one_bound_without_a_zone_is_utc(client, db_session, bare):
+    """#173: comparing one with a zone and one without was a 500."""
+    batch_id = create_test_batch(client, db_session)["id"]
+    a, _, _ = _seed(db_session, batch_id)
+    window = {
+        "start": (BASE + timedelta(minutes=10)).isoformat(),
+        "end": (BASE + timedelta(minutes=35)).isoformat(),
+    }
+    window[bare] = window[bare].replace("+00:00", "")
+    url = f"/batches/{batch_id}/fermentation/readings/exclude"
+    response = client.post(url, json={**window, "device_id": a.id})
+    assert response.status_code == 200, response.text
+    assert response.json()["count"] == 2
+    swapped = {"start": window["end"], "end": window["start"]}
+    assert client.post(url, json=swapped).status_code == 422
 
 
 def test_bulk_exclude_a_time_window_on_one_fermenter(client, db_session):

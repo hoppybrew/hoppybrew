@@ -13,6 +13,7 @@ import OrderAttachmentsCard from '@/components/inventory/order/OrderAttachmentsC
 import OrderDetailHeader from '@/components/inventory/order/OrderDetailHeader.vue'
 import OrderEditDialog from '@/components/inventory/order/OrderEditDialog.vue'
 import OrderItemsCard from '@/components/inventory/order/OrderItemsCard.vue'
+import OrderReceiveAllDialog from '@/components/inventory/order/OrderReceiveAllDialog.vue'
 import OrderReceiveDialog from '@/components/inventory/order/OrderReceiveDialog.vue'
 import OrderShipDialog from '@/components/inventory/order/OrderShipDialog.vue'
 import OrderSummaryCards from '@/components/inventory/order/OrderSummaryCards.vue'
@@ -49,6 +50,12 @@ const {
     receiveForm,
     openReceiveDialog,
     handleReceive,
+    showReceiveAllDialog,
+    receivingAll,
+    receiveAllLines,
+    receivableItems,
+    openReceiveAllDialog,
+    handleReceiveAll,
     revertItem,
     markLineReceived,
     deleteRow,
@@ -110,6 +117,11 @@ const {
                     Mark All as Shipped
                     <span class="ml-1.5 opacity-70">({{ shippableItems.length }})</span>
                 </Button>
+                <Button v-if="receivableItems.length" variant="outline" data-testid="receive-all" @click="openReceiveAllDialog">
+                    <Icon name="lucide:circle-check" class="w-4 h-4 mr-2" />
+                    Receive all
+                    <span class="ml-1.5 opacity-70">({{ receivableItems.length }})</span>
+                </Button>
             </div>
 
             <!-- Items table -->
@@ -146,6 +158,11 @@ const {
             v-model:form="receiveForm"
             :selected-item="selectedItem"
             @submit="handleReceive" />
+        <OrderReceiveAllDialog
+            v-model:open="showReceiveAllDialog"
+            :lines="receiveAllLines"
+            :busy="receivingAll"
+            @submit="handleReceiveAll" />
         <!-- Edit Order Dialog -->
         <OrderEditDialog
             v-model:open="showEditDialog"

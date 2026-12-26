@@ -129,7 +129,9 @@ const inputAfter = (w: VueWrapper, label: string) => {
 }
 
 const clickButton = async (w: VueWrapper, text: string) => {
-  const button = w.findAll('button').find((b) => b.text().includes(text))
+  const buttons = w.findAll('button')
+  // "Receive" is also the start of "Receive all".
+  const button = buttons.find((b) => b.text().trim() === text) ?? buttons.find((b) => b.text().includes(text))
   expect(button, `button ${text}`).toBeTruthy()
   await button!.trigger('click')
   await flushPromises()

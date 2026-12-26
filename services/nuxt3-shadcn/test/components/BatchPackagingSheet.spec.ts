@@ -697,6 +697,11 @@ describe('BatchPackagingSheet (GitHub #400)', () => {
       (wrapper.find('#pkg-ready-date').element as HTMLInputElement).value
     ).toBe('2026-11-04')
 
+    // Not carbonated has no wait, so the suggestion before it goes (#175).
+    await wrapper.find('[data-testid="packaging-method-none"]').trigger('click')
+    await flushPromises()
+    expect((wrapper.find('#pkg-ready-date').element as HTMLInputElement).value).toBe('')
+
     // Once edited, it is his: changing the method no longer overwrites it.
     await wrapper.find('#pkg-ready-date').setValue('2026-12-24')
     await wrapper.find('[data-testid="packaging-method-forced"]').trigger('click')

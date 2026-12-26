@@ -6391,5 +6391,19 @@
   "About: Boil Evaporation": "Vysvětlení: odpar při chmelovaru",
   "Done: {0}": "Hotovo: {0}",
   "Actions: {0}": "Akce: {0}",
-  "Remove Hop Addition {0}": "Odstranit dávku chmele {0}"
+  "Remove Hop Addition {0}": "Odstranit dávku chmele {0}",
+  "Change time": "Změnit čas",
+  "Done at": "Čas",
+  "This time is still to come.": "Tento čas teprve přijde.",
+  "Receive all": "Přijmout vše",
+  "Everything that is still open goes into stock with the ordered quantities. Did only a part arrive? Then receive those lines one by one.": "Všechno, co ještě není přijaté, půjde na sklad v objednaném množství. Přišla jen část? Pak přijmi ty položky po jedné.",
+  "Not stock: marked received": "Nejde na sklad: označí se jako přijaté",
+  "No price known: goes in at 0": "Cena není známá: zapíše se 0",
+  "{0}, estimated": "{0}, odhad",
+  "Receiving...": "Přijímá se...",
+  "Receive {0}": "Přijmout: {0}",
+  "Estimated from the shop's price. Correct it when the invoice says otherwise.": "Odhad podle ceny v obchodě. Pokud je na faktuře jiná, oprav ji.",
+  "The price is an estimate": "Cena je odhad",
+  "{0} received": "Přijato: {0}",
+  "Check the file again": "Zkontrolovat soubor znovu"
 }

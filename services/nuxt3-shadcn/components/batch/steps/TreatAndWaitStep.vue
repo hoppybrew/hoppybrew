@@ -81,6 +81,8 @@ const emit = defineEmits<{
   /** Record the step with this wait, in hours (0 for none). */
   record: [waitHours: number]
   undo: []
+  /** The step was done at another moment (ISO). */
+  'change-time': [doneAt: string]
   /** An additive was added to the batch: read the batch again. */
   refetch: []
 }>()
@@ -223,11 +225,12 @@ const amountOf = (line: BrewDayMiscLine) => {
   <template v-if="record">
     <MustStepDone
       :label="texts.doneLabel"
-      :when="formatStepMoment(record.done_at)"
+      :done-at="record.done_at"
       :busy="busy"
       :read-only="readOnly"
       :test-id="testId"
       @undo="$emit('undo')"
+      @change-time="$emit('change-time', $event)"
     />
     <div
       v-if="record.wait_until"

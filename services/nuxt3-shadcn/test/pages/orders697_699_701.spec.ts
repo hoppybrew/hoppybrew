@@ -419,6 +419,38 @@ describe('one order', () => {
     expect(ledger.receiveOrder).not.toHaveBeenCalled()
   })
 
+  it('receives every open line at once, at the expected price where there is no other (#129)', async () => {
+    routeRef = 'P-9'
+    const open = { order_reference: 'P-9', received_at: undefined, order_cost: undefined }
+    rows.push(imported({ ...open, custom_name: 'Yeast', category: 'yeast', status: 'ordered', quantity: 2, estimated_cost: 9 }))
+    rows.push(imported({ ...open, custom_name: 'Broken line', status: 'ordered' }))
+    rows.push(imported({ ...open, custom_name: 'Postage', category: 'shipping', status: 'ordered', estimated_cost: 5 }))
+    rows.push(imported({ ...open, custom_name: 'Here already', status: 'received' }))
+    const idOf = (name: string) => rows.find((r) => r.custom_name === name)!.id
+    ledger.receiveOrder.mockImplementation(async (id: number) => {
+      if (id === idOf('Broken line')) throw new Error('refused')
+    })
+    const page = await mountPage(OrderPage)
+    expect(page.get('[data-testid="receive-all"]').text()).toContain('(4)')
+    await page.get('[data-testid="receive-all"]').trigger('click')
+    const lines = page.get('[data-testid="receive-all-lines"]').findAll('li').map((li) => plain(li.text()))
+    expect(lines[0]).toContain(euro(10))
+    expect(lines[0]).not.toContain('estimated')
+    expect(lines[1]).toContain(`${euro(9)}, estimated`)
+    expect(lines[2]).toContain('No price known')
+    expect(lines[3]).toContain('Not stock')
+    // Nothing is written before it is confirmed.
+    expect(ledger.receiveOrder).not.toHaveBeenCalled()
+
+    await page.get('[data-testid="receive-all-submit"]').trigger('click')
+    await flushPromises()
+    // A refused line does not hold up the ones after it.
+    expect(ledger.receiveOrder.mock.calls.map(([id, form]) => [id, (form as { unit_cost: number }).unit_cost])).toEqual([
+      [idOf('New hops'), 10], [idOf('Yeast'), 4.5], [idOf('Broken line'), 0],
+    ])
+    expect(ledger.receiveWithoutStock.mock.calls).toEqual([[idOf('Postage')]])
+  })
+
   it('offers Delete on an imported received row, not on one in stock (#701.3)', async () => {
     rows = rows.map((r) => (r.custom_name === 'Saaz' ? { ...r, on_stock_ledger: true } : r))
     rows = rows.map((r) => (r.custom_name === 'Fermenter' ? { ...r, on_stock_ledger: undefined } : r))

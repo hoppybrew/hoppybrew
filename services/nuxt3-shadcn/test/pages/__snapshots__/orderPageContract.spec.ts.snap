@@ -41,7 +41,7 @@ exports[`the order page, as it was before the split > edits the order, keeping a
       </div>
     </div>
   </div><!-- Action bar -->
-  <div class="flex gap-2 flex-wrap"><button data-variant="outline"><i class="icon w-4 h-4 mr-2" data-icon="lucide:pencil"></i>Edit Order </button><button><i class="icon w-4 h-4 mr-2" data-icon="lucide:truck"></i> Mark All as Shipped <span class="ml-1.5 opacity-70">(2)</span></button></div><!-- Items table -->
+  <div class="flex gap-2 flex-wrap"><button data-variant="outline"><i class="icon w-4 h-4 mr-2" data-icon="lucide:pencil"></i>Edit Order </button><button><i class="icon w-4 h-4 mr-2" data-icon="lucide:truck"></i> Mark All as Shipped <span class="ml-1.5 opacity-70">(2)</span></button><button data-variant="outline" data-testid="receive-all"><i class="icon w-4 h-4 mr-2" data-icon="lucide:circle-check"></i> Receive all <span class="ml-1.5 opacity-70">(3)</span></button></div><!-- Items table -->
   <div>
     <div class="pb-2">
       <div class="text-base">Items in this order</div>
@@ -170,6 +170,7 @@ exports[`the order page, as it was before the split > edits the order, keeping a
   </div><!-- Bulk Ship Dialog -->
   <!--v-if-->
   <!-- Receive Dialog -->
+  <!--v-if-->
   <!--v-if-->
   <!-- Edit Order Dialog -->
   <div class="dialog">
@@ -239,7 +240,7 @@ exports[`the order page, as it was before the split > edits the order, keeping a
       </div>
     </div>
   </div><!-- Action bar -->
-  <div class="flex gap-2 flex-wrap"><button data-variant="outline"><i class="icon w-4 h-4 mr-2" data-icon="lucide:pencil"></i>Edit Order </button><button><i class="icon w-4 h-4 mr-2" data-icon="lucide:truck"></i> Mark All as Shipped <span class="ml-1.5 opacity-70">(2)</span></button></div><!-- Items table -->
+  <div class="flex gap-2 flex-wrap"><button data-variant="outline"><i class="icon w-4 h-4 mr-2" data-icon="lucide:pencil"></i>Edit Order </button><button><i class="icon w-4 h-4 mr-2" data-icon="lucide:truck"></i> Mark All as Shipped <span class="ml-1.5 opacity-70">(2)</span></button><button data-variant="outline" data-testid="receive-all"><i class="icon w-4 h-4 mr-2" data-icon="lucide:circle-check"></i> Receive all <span class="ml-1.5 opacity-70">(3)</span></button></div><!-- Items table -->
   <div>
     <div class="pb-2">
       <div class="text-base">Items in this order</div>
@@ -368,6 +369,7 @@ exports[`the order page, as it was before the split > edits the order, keeping a
   </div><!-- Bulk Ship Dialog -->
   <!--v-if-->
   <!-- Receive Dialog -->
+  <!--v-if-->
   <!--v-if-->
   <!-- Edit Order Dialog -->
   <!--v-if-->
@@ -481,7 +483,7 @@ exports[`the order page, as it was before the split > edits the order, keeping a
       </div>
     </div>
   </div><!-- Action bar -->
-  <div class="flex gap-2 flex-wrap"><button data-variant="outline"><i class="icon w-4 h-4 mr-2" data-icon="lucide:pencil"></i>Edit Order </button><button><i class="icon w-4 h-4 mr-2" data-icon="lucide:truck"></i> Mark All as Shipped <span class="ml-1.5 opacity-70">(2)</span></button></div><!-- Items table -->
+  <div class="flex gap-2 flex-wrap"><button data-variant="outline"><i class="icon w-4 h-4 mr-2" data-icon="lucide:pencil"></i>Edit Order </button><button><i class="icon w-4 h-4 mr-2" data-icon="lucide:truck"></i> Mark All as Shipped <span class="ml-1.5 opacity-70">(2)</span></button><button data-variant="outline" data-testid="receive-all"><i class="icon w-4 h-4 mr-2" data-icon="lucide:circle-check"></i> Receive all <span class="ml-1.5 opacity-70">(3)</span></button></div><!-- Items table -->
   <div>
     <div class="pb-2">
       <div class="text-base">Items in this order</div>
@@ -610,6 +612,7 @@ exports[`the order page, as it was before the split > edits the order, keeping a
   </div><!-- Bulk Ship Dialog -->
   <!--v-if-->
   <!-- Receive Dialog -->
+  <!--v-if-->
   <!--v-if-->
   <!-- Edit Order Dialog -->
   <!--v-if-->
@@ -719,7 +722,7 @@ exports[`the order page, as it was before the split > edits the order, keeping a
       </div>
     </div>
   </div><!-- Action bar -->
-  <div class="flex gap-2 flex-wrap"><button data-variant="outline"><i class="icon w-4 h-4 mr-2" data-icon="lucide:pencil"></i>Edit Order </button><button><i class="icon w-4 h-4 mr-2" data-icon="lucide:truck"></i> Mark All as Shipped <span class="ml-1.5 opacity-70">(2)</span></button></div><!-- Items table -->
+  <div class="flex gap-2 flex-wrap"><button data-variant="outline"><i class="icon w-4 h-4 mr-2" data-icon="lucide:pencil"></i>Edit Order </button><button><i class="icon w-4 h-4 mr-2" data-icon="lucide:truck"></i> Mark All as Shipped <span class="ml-1.5 opacity-70">(2)</span></button><button data-variant="outline" data-testid="receive-all"><i class="icon w-4 h-4 mr-2" data-icon="lucide:circle-check"></i> Receive all <span class="ml-1.5 opacity-70">(3)</span></button></div><!-- Items table -->
   <div>
     <div class="pb-2">
       <div class="text-base">Items in this order</div>
@@ -848,6 +851,7 @@ exports[`the order page, as it was before the split > edits the order, keeping a
   </div><!-- Bulk Ship Dialog -->
   <!--v-if-->
   <!-- Receive Dialog -->
+  <!--v-if-->
   <!--v-if-->
   <!-- Edit Order Dialog -->
   <div class="dialog">
@@ -981,7 +985,7 @@ exports[`the order page, as it was before the split > loads and shows the order 
       </div>
     </div>
   </div><!-- Action bar -->
-  <div class="flex gap-2 flex-wrap"><button data-variant="outline"><i class="icon w-4 h-4 mr-2" data-icon="lucide:pencil"></i>Edit Order </button><button><i class="icon w-4 h-4 mr-2" data-icon="lucide:truck"></i> Mark All as Shipped <span class="ml-1.5 opacity-70">(2)</span></button></div><!-- Items table -->
+  <div class="flex gap-2 flex-wrap"><button data-variant="outline"><i class="icon w-4 h-4 mr-2" data-icon="lucide:pencil"></i>Edit Order </button><button><i class="icon w-4 h-4 mr-2" data-icon="lucide:truck"></i> Mark All as Shipped <span class="ml-1.5 opacity-70">(2)</span></button><button data-variant="outline" data-testid="receive-all"><i class="icon w-4 h-4 mr-2" data-icon="lucide:circle-check"></i> Receive all <span class="ml-1.5 opacity-70">(3)</span></button></div><!-- Items table -->
   <div>
     <div class="pb-2">
       <div class="text-base">Items in this order</div>
@@ -1111,6 +1115,7 @@ exports[`the order page, as it was before the split > loads and shows the order 
   <!--v-if-->
   <!-- Receive Dialog -->
   <!--v-if-->
+  <!--v-if-->
   <!-- Edit Order Dialog -->
   <!--v-if-->
 </div>",
@@ -1176,7 +1181,7 @@ exports[`the order page, as it was before the split > marks everything ordered a
       </div>
     </div>
   </div><!-- Action bar -->
-  <div class="flex gap-2 flex-wrap"><button data-variant="outline"><i class="icon w-4 h-4 mr-2" data-icon="lucide:pencil"></i>Edit Order </button><button><i class="icon w-4 h-4 mr-2" data-icon="lucide:truck"></i> Mark All as Shipped <span class="ml-1.5 opacity-70">(2)</span></button></div><!-- Items table -->
+  <div class="flex gap-2 flex-wrap"><button data-variant="outline"><i class="icon w-4 h-4 mr-2" data-icon="lucide:pencil"></i>Edit Order </button><button><i class="icon w-4 h-4 mr-2" data-icon="lucide:truck"></i> Mark All as Shipped <span class="ml-1.5 opacity-70">(2)</span></button><button data-variant="outline" data-testid="receive-all"><i class="icon w-4 h-4 mr-2" data-icon="lucide:circle-check"></i> Receive all <span class="ml-1.5 opacity-70">(3)</span></button></div><!-- Items table -->
   <div>
     <div class="pb-2">
       <div class="text-base">Items in this order</div>
@@ -1318,6 +1323,7 @@ exports[`the order page, as it was before the split > marks everything ordered a
     </div>
   </div><!-- Receive Dialog -->
   <!--v-if-->
+  <!--v-if-->
   <!-- Edit Order Dialog -->
   <!--v-if-->
 </div>",
@@ -1364,7 +1370,7 @@ exports[`the order page, as it was before the split > marks everything ordered a
     </div>
   </div><!-- Action bar -->
   <div class="flex gap-2 flex-wrap"><button data-variant="outline"><i class="icon w-4 h-4 mr-2" data-icon="lucide:pencil"></i>Edit Order </button>
-    <!--v-if-->
+    <!--v-if--><button data-variant="outline" data-testid="receive-all"><i class="icon w-4 h-4 mr-2" data-icon="lucide:circle-check"></i> Receive all <span class="ml-1.5 opacity-70">(3)</span></button>
   </div><!-- Items table -->
   <div>
     <div class="pb-2">
@@ -1495,6 +1501,7 @@ exports[`the order page, as it was before the split > marks everything ordered a
   <!--v-if-->
   <!-- Receive Dialog -->
   <!--v-if-->
+  <!--v-if-->
   <!-- Edit Order Dialog -->
   <!--v-if-->
 </div>",
@@ -1610,7 +1617,7 @@ exports[`the order page, as it was before the split > opens the file picker from
       </div>
     </div>
   </div><!-- Action bar -->
-  <div class="flex gap-2 flex-wrap"><button data-variant="outline"><i class="icon w-4 h-4 mr-2" data-icon="lucide:pencil"></i>Edit Order </button><button><i class="icon w-4 h-4 mr-2" data-icon="lucide:truck"></i> Mark All as Shipped <span class="ml-1.5 opacity-70">(2)</span></button></div><!-- Items table -->
+  <div class="flex gap-2 flex-wrap"><button data-variant="outline"><i class="icon w-4 h-4 mr-2" data-icon="lucide:pencil"></i>Edit Order </button><button><i class="icon w-4 h-4 mr-2" data-icon="lucide:truck"></i> Mark All as Shipped <span class="ml-1.5 opacity-70">(2)</span></button><button data-variant="outline" data-testid="receive-all"><i class="icon w-4 h-4 mr-2" data-icon="lucide:circle-check"></i> Receive all <span class="ml-1.5 opacity-70">(3)</span></button></div><!-- Items table -->
   <div>
     <div class="pb-2">
       <div class="text-base">Items in this order</div>
@@ -1710,6 +1717,7 @@ exports[`the order page, as it was before the split > opens the file picker from
   </div><!-- Bulk Ship Dialog -->
   <!--v-if-->
   <!-- Receive Dialog -->
+  <!--v-if-->
   <!--v-if-->
   <!-- Edit Order Dialog -->
   <!--v-if-->
@@ -1833,7 +1841,7 @@ exports[`the order page, as it was before the split > receives a shipped item 1`
       </div>
     </div>
   </div><!-- Action bar -->
-  <div class="flex gap-2 flex-wrap"><button data-variant="outline"><i class="icon w-4 h-4 mr-2" data-icon="lucide:pencil"></i>Edit Order </button><button><i class="icon w-4 h-4 mr-2" data-icon="lucide:truck"></i> Mark All as Shipped <span class="ml-1.5 opacity-70">(2)</span></button></div><!-- Items table -->
+  <div class="flex gap-2 flex-wrap"><button data-variant="outline"><i class="icon w-4 h-4 mr-2" data-icon="lucide:pencil"></i>Edit Order </button><button><i class="icon w-4 h-4 mr-2" data-icon="lucide:truck"></i> Mark All as Shipped <span class="ml-1.5 opacity-70">(2)</span></button><button data-variant="outline" data-testid="receive-all"><i class="icon w-4 h-4 mr-2" data-icon="lucide:circle-check"></i> Receive all <span class="ml-1.5 opacity-70">(3)</span></button></div><!-- Items table -->
   <div>
     <div class="pb-2">
       <div class="text-base">Items in this order</div>
@@ -1978,7 +1986,9 @@ exports[`the order page, as it was before the split > receives a shipped item 1`
             </div>
           </div>
         </div>
-        <div><label>Unit Cost (€) *</label><input type="number" modelmodifiers="[object Object]" min="0" step="0.01" value="4.16666667"></div>
+        <div><label>Unit Cost (€) *</label><input type="number" modelmodifiers="[object Object]" min="0" step="0.01" value="4.16666667">
+          <!--v-if-->
+        </div>
         <div class="grid grid-cols-2 gap-4">
           <div><label>Expiry Date</label><input type="date" value=""></div>
           <div><label>Storage Location</label><input placeholder="e.g. Freezer" value=""></div>
@@ -1988,7 +1998,9 @@ exports[`the order page, as it was before the split > receives a shipped item 1`
       </div>
       <div><button data-variant="outline">Cancel</button><button><i class="icon w-4 h-4 mr-2" data-icon="lucide:circle-check"></i> Receive &amp; Update Inventory </button></div>
     </div>
-  </div><!-- Edit Order Dialog -->
+  </div>
+  <!--v-if-->
+  <!-- Edit Order Dialog -->
   <!--v-if-->
 </div>",
     "label": "receive dialog",
@@ -2033,7 +2045,7 @@ exports[`the order page, as it was before the split > receives a shipped item 1`
       </div>
     </div>
   </div><!-- Action bar -->
-  <div class="flex gap-2 flex-wrap"><button data-variant="outline"><i class="icon w-4 h-4 mr-2" data-icon="lucide:pencil"></i>Edit Order </button><button><i class="icon w-4 h-4 mr-2" data-icon="lucide:truck"></i> Mark All as Shipped <span class="ml-1.5 opacity-70">(2)</span></button></div><!-- Items table -->
+  <div class="flex gap-2 flex-wrap"><button data-variant="outline"><i class="icon w-4 h-4 mr-2" data-icon="lucide:pencil"></i>Edit Order </button><button><i class="icon w-4 h-4 mr-2" data-icon="lucide:truck"></i> Mark All as Shipped <span class="ml-1.5 opacity-70">(2)</span></button><button data-variant="outline" data-testid="receive-all"><i class="icon w-4 h-4 mr-2" data-icon="lucide:circle-check"></i> Receive all <span class="ml-1.5 opacity-70">(3)</span></button></div><!-- Items table -->
   <div>
     <div class="pb-2">
       <div class="text-base">Items in this order</div>
@@ -2178,7 +2190,9 @@ exports[`the order page, as it was before the split > receives a shipped item 1`
             </div>
           </div>
         </div>
-        <div><label>Unit Cost (€) *</label><input type="number" modelmodifiers="[object Object]" min="0" step="0.01" value="4.2"></div>
+        <div><label>Unit Cost (€) *</label><input type="number" modelmodifiers="[object Object]" min="0" step="0.01" value="4.2">
+          <!--v-if-->
+        </div>
         <div class="grid grid-cols-2 gap-4">
           <div><label>Expiry Date</label><input type="date" value="2027-06-01"></div>
           <div><label>Storage Location</label><input placeholder="e.g. Freezer" value="Fridge"></div>
@@ -2188,7 +2202,9 @@ exports[`the order page, as it was before the split > receives a shipped item 1`
       </div>
       <div><button data-variant="outline">Cancel</button><button><i class="icon w-4 h-4 mr-2" data-icon="lucide:circle-check"></i> Receive &amp; Update Inventory </button></div>
     </div>
-  </div><!-- Edit Order Dialog -->
+  </div>
+  <!--v-if-->
+  <!-- Edit Order Dialog -->
   <!--v-if-->
 </div>",
     "label": "receive filled",
@@ -2233,7 +2249,7 @@ exports[`the order page, as it was before the split > receives a shipped item 1`
       </div>
     </div>
   </div><!-- Action bar -->
-  <div class="flex gap-2 flex-wrap"><button data-variant="outline"><i class="icon w-4 h-4 mr-2" data-icon="lucide:pencil"></i>Edit Order </button><button><i class="icon w-4 h-4 mr-2" data-icon="lucide:truck"></i> Mark All as Shipped <span class="ml-1.5 opacity-70">(2)</span></button></div><!-- Items table -->
+  <div class="flex gap-2 flex-wrap"><button data-variant="outline"><i class="icon w-4 h-4 mr-2" data-icon="lucide:pencil"></i>Edit Order </button><button><i class="icon w-4 h-4 mr-2" data-icon="lucide:truck"></i> Mark All as Shipped <span class="ml-1.5 opacity-70">(2)</span></button><button data-variant="outline" data-testid="receive-all"><i class="icon w-4 h-4 mr-2" data-icon="lucide:circle-check"></i> Receive all <span class="ml-1.5 opacity-70">(2)</span></button></div><!-- Items table -->
   <div>
     <div class="pb-2">
       <div class="text-base">Items in this order</div>
@@ -2364,6 +2380,7 @@ exports[`the order page, as it was before the split > receives a shipped item 1`
   <!--v-if-->
   <!-- Receive Dialog -->
   <!--v-if-->
+  <!--v-if-->
   <!-- Edit Order Dialog -->
   <!--v-if-->
 </div>",
@@ -2447,7 +2464,7 @@ exports[`the order page, as it was before the split > receives an item with no s
       </div>
     </div>
   </div><!-- Action bar -->
-  <div class="flex gap-2 flex-wrap"><button data-variant="outline"><i class="icon w-4 h-4 mr-2" data-icon="lucide:pencil"></i>Edit Order </button><button><i class="icon w-4 h-4 mr-2" data-icon="lucide:truck"></i> Mark All as Shipped <span class="ml-1.5 opacity-70">(2)</span></button></div><!-- Items table -->
+  <div class="flex gap-2 flex-wrap"><button data-variant="outline"><i class="icon w-4 h-4 mr-2" data-icon="lucide:pencil"></i>Edit Order </button><button><i class="icon w-4 h-4 mr-2" data-icon="lucide:truck"></i> Mark All as Shipped <span class="ml-1.5 opacity-70">(2)</span></button><button data-variant="outline" data-testid="receive-all"><i class="icon w-4 h-4 mr-2" data-icon="lucide:circle-check"></i> Receive all <span class="ml-1.5 opacity-70">(3)</span></button></div><!-- Items table -->
   <div>
     <div class="pb-2">
       <div class="text-base">Items in this order</div>
@@ -2592,7 +2609,9 @@ exports[`the order page, as it was before the split > receives an item with no s
             </div>
           </div>
         </div>
-        <div><label>Unit Cost (€) *</label><input type="number" modelmodifiers="[object Object]" min="0" step="0.01" value="4.16666667"></div>
+        <div><label>Unit Cost (€) *</label><input type="number" modelmodifiers="[object Object]" min="0" step="0.01" value="4.16666667">
+          <!--v-if-->
+        </div>
         <div class="grid grid-cols-2 gap-4">
           <div><label>Expiry Date</label><input type="date" value=""></div>
           <div><label>Storage Location</label><input placeholder="e.g. Freezer" value=""></div>
@@ -2602,7 +2621,9 @@ exports[`the order page, as it was before the split > receives an item with no s
       </div>
       <div><button data-variant="outline">Cancel</button><button disabled=""><i class="icon w-4 h-4 mr-2" data-icon="lucide:circle-check"></i> Receive &amp; Update Inventory </button></div>
     </div>
-  </div><!-- Edit Order Dialog -->
+  </div>
+  <!--v-if-->
+  <!-- Edit Order Dialog -->
   <!--v-if-->
 </div>",
     "label": "receive without a quantity",
@@ -2647,7 +2668,7 @@ exports[`the order page, as it was before the split > receives an item with no s
       </div>
     </div>
   </div><!-- Action bar -->
-  <div class="flex gap-2 flex-wrap"><button data-variant="outline"><i class="icon w-4 h-4 mr-2" data-icon="lucide:pencil"></i>Edit Order </button><button><i class="icon w-4 h-4 mr-2" data-icon="lucide:truck"></i> Mark All as Shipped <span class="ml-1.5 opacity-70">(2)</span></button></div><!-- Items table -->
+  <div class="flex gap-2 flex-wrap"><button data-variant="outline"><i class="icon w-4 h-4 mr-2" data-icon="lucide:pencil"></i>Edit Order </button><button><i class="icon w-4 h-4 mr-2" data-icon="lucide:truck"></i> Mark All as Shipped <span class="ml-1.5 opacity-70">(2)</span></button><button data-variant="outline" data-testid="receive-all"><i class="icon w-4 h-4 mr-2" data-icon="lucide:circle-check"></i> Receive all <span class="ml-1.5 opacity-70">(3)</span></button></div><!-- Items table -->
   <div>
     <div class="pb-2">
       <div class="text-base">Items in this order</div>
@@ -2792,7 +2813,9 @@ exports[`the order page, as it was before the split > receives an item with no s
             </div>
           </div>
         </div>
-        <div><label>Unit Cost (€) *</label><input type="number" modelmodifiers="[object Object]" min="0" step="0.01" value="4.16666667"></div>
+        <div><label>Unit Cost (€) *</label><input type="number" modelmodifiers="[object Object]" min="0" step="0.01" value="4.16666667">
+          <!--v-if-->
+        </div>
         <div class="grid grid-cols-2 gap-4">
           <div><label>Expiry Date</label><input type="date" value=""></div>
           <div><label>Storage Location</label><input placeholder="e.g. Freezer" value=""></div>
@@ -2802,7 +2825,9 @@ exports[`the order page, as it was before the split > receives an item with no s
       </div>
       <div><button data-variant="outline">Cancel</button><button><i class="icon w-4 h-4 mr-2" data-icon="lucide:circle-check"></i> Receive &amp; Update Inventory </button></div>
     </div>
-  </div><!-- Edit Order Dialog -->
+  </div>
+  <!--v-if-->
+  <!-- Edit Order Dialog -->
   <!--v-if-->
 </div>",
     "label": "receive refused",
@@ -2874,7 +2899,7 @@ exports[`the order page, as it was before the split > says so when marking as sh
       </div>
     </div>
   </div><!-- Action bar -->
-  <div class="flex gap-2 flex-wrap"><button data-variant="outline"><i class="icon w-4 h-4 mr-2" data-icon="lucide:pencil"></i>Edit Order </button><button><i class="icon w-4 h-4 mr-2" data-icon="lucide:truck"></i> Mark All as Shipped <span class="ml-1.5 opacity-70">(1)</span></button></div><!-- Items table -->
+  <div class="flex gap-2 flex-wrap"><button data-variant="outline"><i class="icon w-4 h-4 mr-2" data-icon="lucide:pencil"></i>Edit Order </button><button><i class="icon w-4 h-4 mr-2" data-icon="lucide:truck"></i> Mark All as Shipped <span class="ml-1.5 opacity-70">(1)</span></button><button data-variant="outline" data-testid="receive-all"><i class="icon w-4 h-4 mr-2" data-icon="lucide:circle-check"></i> Receive all <span class="ml-1.5 opacity-70">(2)</span></button></div><!-- Items table -->
   <div>
     <div class="pb-2">
       <div class="text-base">Items in this order</div>
@@ -2999,6 +3024,7 @@ exports[`the order page, as it was before the split > says so when marking as sh
     </div>
   </div><!-- Receive Dialog -->
   <!--v-if-->
+  <!--v-if-->
   <!-- Edit Order Dialog -->
   <!--v-if-->
 </div>",
@@ -3064,7 +3090,7 @@ exports[`the order page, as it was before the split > ships one row and reverts 
       </div>
     </div>
   </div><!-- Action bar -->
-  <div class="flex gap-2 flex-wrap"><button data-variant="outline"><i class="icon w-4 h-4 mr-2" data-icon="lucide:pencil"></i>Edit Order </button><button><i class="icon w-4 h-4 mr-2" data-icon="lucide:truck"></i> Mark All as Shipped <span class="ml-1.5 opacity-70">(1)</span></button></div><!-- Items table -->
+  <div class="flex gap-2 flex-wrap"><button data-variant="outline"><i class="icon w-4 h-4 mr-2" data-icon="lucide:pencil"></i>Edit Order </button><button><i class="icon w-4 h-4 mr-2" data-icon="lucide:truck"></i> Mark All as Shipped <span class="ml-1.5 opacity-70">(1)</span></button><button data-variant="outline" data-testid="receive-all"><i class="icon w-4 h-4 mr-2" data-icon="lucide:circle-check"></i> Receive all <span class="ml-1.5 opacity-70">(3)</span></button></div><!-- Items table -->
   <div>
     <div class="pb-2">
       <div class="text-base">Items in this order</div>
@@ -3193,6 +3219,7 @@ exports[`the order page, as it was before the split > ships one row and reverts 
   </div><!-- Bulk Ship Dialog -->
   <!--v-if-->
   <!-- Receive Dialog -->
+  <!--v-if-->
   <!--v-if-->
   <!-- Edit Order Dialog -->
   <!--v-if-->
@@ -3257,7 +3284,7 @@ exports[`the order page, as it was before the split > ships one row and reverts 
       </div>
     </div>
   </div><!-- Action bar -->
-  <div class="flex gap-2 flex-wrap"><button data-variant="outline"><i class="icon w-4 h-4 mr-2" data-icon="lucide:pencil"></i>Edit Order </button><button><i class="icon w-4 h-4 mr-2" data-icon="lucide:truck"></i> Mark All as Shipped <span class="ml-1.5 opacity-70">(2)</span></button></div><!-- Items table -->
+  <div class="flex gap-2 flex-wrap"><button data-variant="outline"><i class="icon w-4 h-4 mr-2" data-icon="lucide:pencil"></i>Edit Order </button><button><i class="icon w-4 h-4 mr-2" data-icon="lucide:truck"></i> Mark All as Shipped <span class="ml-1.5 opacity-70">(2)</span></button><button data-variant="outline" data-testid="receive-all"><i class="icon w-4 h-4 mr-2" data-icon="lucide:circle-check"></i> Receive all <span class="ml-1.5 opacity-70">(3)</span></button></div><!-- Items table -->
   <div>
     <div class="pb-2">
       <div class="text-base">Items in this order</div>
@@ -3386,6 +3413,7 @@ exports[`the order page, as it was before the split > ships one row and reverts 
   </div><!-- Bulk Ship Dialog -->
   <!--v-if-->
   <!-- Receive Dialog -->
+  <!--v-if-->
   <!--v-if-->
   <!-- Edit Order Dialog -->
   <!--v-if-->
@@ -3456,7 +3484,7 @@ exports[`the order page, as it was before the split > ships one row and reverts 
       </div>
     </div>
   </div><!-- Action bar -->
-  <div class="flex gap-2 flex-wrap"><button data-variant="outline"><i class="icon w-4 h-4 mr-2" data-icon="lucide:pencil"></i>Edit Order </button><button><i class="icon w-4 h-4 mr-2" data-icon="lucide:truck"></i> Mark All as Shipped <span class="ml-1.5 opacity-70">(1)</span></button></div><!-- Items table -->
+  <div class="flex gap-2 flex-wrap"><button data-variant="outline"><i class="icon w-4 h-4 mr-2" data-icon="lucide:pencil"></i>Edit Order </button><button><i class="icon w-4 h-4 mr-2" data-icon="lucide:truck"></i> Mark All as Shipped <span class="ml-1.5 opacity-70">(1)</span></button><button data-variant="outline" data-testid="receive-all"><i class="icon w-4 h-4 mr-2" data-icon="lucide:circle-check"></i> Receive all <span class="ml-1.5 opacity-70">(2)</span></button></div><!-- Items table -->
   <div>
     <div class="pb-2">
       <div class="text-base">Items in this order</div>
@@ -3588,6 +3616,7 @@ exports[`the order page, as it was before the split > ships one row and reverts 
   </div><!-- Bulk Ship Dialog -->
   <!--v-if-->
   <!-- Receive Dialog -->
+  <!--v-if-->
   <!--v-if-->
   <!-- Edit Order Dialog -->
   <!--v-if-->
@@ -3658,7 +3687,7 @@ exports[`the order page, as it was before the split > ships one row and reverts 
       </div>
     </div>
   </div><!-- Action bar -->
-  <div class="flex gap-2 flex-wrap"><button data-variant="outline"><i class="icon w-4 h-4 mr-2" data-icon="lucide:pencil"></i>Edit Order </button><button><i class="icon w-4 h-4 mr-2" data-icon="lucide:truck"></i> Mark All as Shipped <span class="ml-1.5 opacity-70">(1)</span></button></div><!-- Items table -->
+  <div class="flex gap-2 flex-wrap"><button data-variant="outline"><i class="icon w-4 h-4 mr-2" data-icon="lucide:pencil"></i>Edit Order </button><button><i class="icon w-4 h-4 mr-2" data-icon="lucide:truck"></i> Mark All as Shipped <span class="ml-1.5 opacity-70">(1)</span></button><button data-variant="outline" data-testid="receive-all"><i class="icon w-4 h-4 mr-2" data-icon="lucide:circle-check"></i> Receive all <span class="ml-1.5 opacity-70">(2)</span></button></div><!-- Items table -->
   <div>
     <div class="pb-2">
       <div class="text-base">Items in this order</div>
@@ -3791,6 +3820,7 @@ exports[`the order page, as it was before the split > ships one row and reverts 
   <!--v-if-->
   <!-- Receive Dialog -->
   <!--v-if-->
+  <!--v-if-->
   <!-- Edit Order Dialog -->
   <!--v-if-->
 </div>",
@@ -3856,7 +3886,7 @@ exports[`the order page, as it was before the split > shows a fully shipped and 
     </div>
   </div><!-- Action bar -->
   <div class="flex gap-2 flex-wrap"><button data-variant="outline"><i class="icon w-4 h-4 mr-2" data-icon="lucide:pencil"></i>Edit Order </button>
-    <!--v-if-->
+    <!--v-if--><button data-variant="outline" data-testid="receive-all"><i class="icon w-4 h-4 mr-2" data-icon="lucide:circle-check"></i> Receive all <span class="ml-1.5 opacity-70">(3)</span></button>
   </div><!-- Items table -->
   <div>
     <div class="pb-2">
@@ -3986,6 +4016,7 @@ exports[`the order page, as it was before the split > shows a fully shipped and 
   </div><!-- Bulk Ship Dialog -->
   <!--v-if-->
   <!-- Receive Dialog -->
+  <!--v-if-->
   <!--v-if-->
   <!-- Edit Order Dialog -->
   <!--v-if-->
@@ -4049,6 +4080,7 @@ exports[`the order page, as it was before the split > shows a fully shipped and 
   </div><!-- Action bar -->
   <div class="flex gap-2 flex-wrap"><button data-variant="outline"><i class="icon w-4 h-4 mr-2" data-icon="lucide:pencil"></i>Edit Order </button>
     <!--v-if-->
+    <!--v-if-->
   </div><!-- Items table -->
   <div>
     <div class="pb-2">
@@ -4181,6 +4213,7 @@ exports[`the order page, as it was before the split > shows a fully shipped and 
   </div><!-- Bulk Ship Dialog -->
   <!--v-if-->
   <!-- Receive Dialog -->
+  <!--v-if-->
   <!--v-if-->
   <!-- Edit Order Dialog -->
   <!--v-if-->
@@ -4251,6 +4284,7 @@ exports[`the order page, as it was before the split > shows an order with nothin
   </div><!-- Action bar -->
   <div class="flex gap-2 flex-wrap"><button data-variant="outline"><i class="icon w-4 h-4 mr-2" data-icon="lucide:pencil"></i>Edit Order </button>
     <!--v-if-->
+    <!--v-if-->
   </div><!-- Items table -->
   <div>
     <div class="pb-2">
@@ -4281,6 +4315,7 @@ exports[`the order page, as it was before the split > shows an order with nothin
   </div><!-- Bulk Ship Dialog -->
   <!--v-if-->
   <!-- Receive Dialog -->
+  <!--v-if-->
   <!--v-if-->
   <!-- Edit Order Dialog -->
   <!--v-if-->
@@ -4346,6 +4381,7 @@ exports[`the order page, as it was before the split > shows an order with nothin
   </div><!-- Action bar -->
   <div class="flex gap-2 flex-wrap"><button data-variant="outline"><i class="icon w-4 h-4 mr-2" data-icon="lucide:pencil"></i>Edit Order </button>
     <!--v-if-->
+    <!--v-if-->
   </div><!-- Items table -->
   <div>
     <div class="pb-2">
@@ -4376,6 +4412,7 @@ exports[`the order page, as it was before the split > shows an order with nothin
   </div><!-- Bulk Ship Dialog -->
   <!--v-if-->
   <!-- Receive Dialog -->
+  <!--v-if-->
   <!--v-if-->
   <!-- Edit Order Dialog -->
   <!--v-if-->
@@ -4436,7 +4473,7 @@ exports[`the order page, as it was before the split > uploads and removes attach
       </div>
     </div>
   </div><!-- Action bar -->
-  <div class="flex gap-2 flex-wrap"><button data-variant="outline"><i class="icon w-4 h-4 mr-2" data-icon="lucide:pencil"></i>Edit Order </button><button><i class="icon w-4 h-4 mr-2" data-icon="lucide:truck"></i> Mark All as Shipped <span class="ml-1.5 opacity-70">(2)</span></button></div><!-- Items table -->
+  <div class="flex gap-2 flex-wrap"><button data-variant="outline"><i class="icon w-4 h-4 mr-2" data-icon="lucide:pencil"></i>Edit Order </button><button><i class="icon w-4 h-4 mr-2" data-icon="lucide:truck"></i> Mark All as Shipped <span class="ml-1.5 opacity-70">(2)</span></button><button data-variant="outline" data-testid="receive-all"><i class="icon w-4 h-4 mr-2" data-icon="lucide:circle-check"></i> Receive all <span class="ml-1.5 opacity-70">(3)</span></button></div><!-- Items table -->
   <div>
     <div class="pb-2">
       <div class="text-base">Items in this order</div>
@@ -4566,6 +4603,7 @@ exports[`the order page, as it was before the split > uploads and removes attach
   <!--v-if-->
   <!-- Receive Dialog -->
   <!--v-if-->
+  <!--v-if-->
   <!-- Edit Order Dialog -->
   <!--v-if-->
 </div>",
@@ -4611,7 +4649,7 @@ exports[`the order page, as it was before the split > uploads and removes attach
       </div>
     </div>
   </div><!-- Action bar -->
-  <div class="flex gap-2 flex-wrap"><button data-variant="outline"><i class="icon w-4 h-4 mr-2" data-icon="lucide:pencil"></i>Edit Order </button><button><i class="icon w-4 h-4 mr-2" data-icon="lucide:truck"></i> Mark All as Shipped <span class="ml-1.5 opacity-70">(2)</span></button></div><!-- Items table -->
+  <div class="flex gap-2 flex-wrap"><button data-variant="outline"><i class="icon w-4 h-4 mr-2" data-icon="lucide:pencil"></i>Edit Order </button><button><i class="icon w-4 h-4 mr-2" data-icon="lucide:truck"></i> Mark All as Shipped <span class="ml-1.5 opacity-70">(2)</span></button><button data-variant="outline" data-testid="receive-all"><i class="icon w-4 h-4 mr-2" data-icon="lucide:circle-check"></i> Receive all <span class="ml-1.5 opacity-70">(3)</span></button></div><!-- Items table -->
   <div>
     <div class="pb-2">
       <div class="text-base">Items in this order</div>
@@ -4747,6 +4785,7 @@ exports[`the order page, as it was before the split > uploads and removes attach
   </div><!-- Bulk Ship Dialog -->
   <!--v-if-->
   <!-- Receive Dialog -->
+  <!--v-if-->
   <!--v-if-->
   <!-- Edit Order Dialog -->
   <!--v-if-->
@@ -4822,7 +4861,7 @@ exports[`the order page, as it was before the split > uploads and removes attach
       </div>
     </div>
   </div><!-- Action bar -->
-  <div class="flex gap-2 flex-wrap"><button data-variant="outline"><i class="icon w-4 h-4 mr-2" data-icon="lucide:pencil"></i>Edit Order </button><button><i class="icon w-4 h-4 mr-2" data-icon="lucide:truck"></i> Mark All as Shipped <span class="ml-1.5 opacity-70">(2)</span></button></div><!-- Items table -->
+  <div class="flex gap-2 flex-wrap"><button data-variant="outline"><i class="icon w-4 h-4 mr-2" data-icon="lucide:pencil"></i>Edit Order </button><button><i class="icon w-4 h-4 mr-2" data-icon="lucide:truck"></i> Mark All as Shipped <span class="ml-1.5 opacity-70">(2)</span></button><button data-variant="outline" data-testid="receive-all"><i class="icon w-4 h-4 mr-2" data-icon="lucide:circle-check"></i> Receive all <span class="ml-1.5 opacity-70">(3)</span></button></div><!-- Items table -->
   <div>
     <div class="pb-2">
       <div class="text-base">Items in this order</div>
@@ -4958,6 +4997,7 @@ exports[`the order page, as it was before the split > uploads and removes attach
   </div><!-- Bulk Ship Dialog -->
   <!--v-if-->
   <!-- Receive Dialog -->
+  <!--v-if-->
   <!--v-if-->
   <!-- Edit Order Dialog -->
   <!--v-if-->
@@ -5016,7 +5056,7 @@ exports[`the order page, as it was before the split > uploads and removes attach
       </div>
     </div>
   </div><!-- Action bar -->
-  <div class="flex gap-2 flex-wrap"><button data-variant="outline"><i class="icon w-4 h-4 mr-2" data-icon="lucide:pencil"></i>Edit Order </button><button><i class="icon w-4 h-4 mr-2" data-icon="lucide:truck"></i> Mark All as Shipped <span class="ml-1.5 opacity-70">(2)</span></button></div><!-- Items table -->
+  <div class="flex gap-2 flex-wrap"><button data-variant="outline"><i class="icon w-4 h-4 mr-2" data-icon="lucide:pencil"></i>Edit Order </button><button><i class="icon w-4 h-4 mr-2" data-icon="lucide:truck"></i> Mark All as Shipped <span class="ml-1.5 opacity-70">(2)</span></button><button data-variant="outline" data-testid="receive-all"><i class="icon w-4 h-4 mr-2" data-icon="lucide:circle-check"></i> Receive all <span class="ml-1.5 opacity-70">(3)</span></button></div><!-- Items table -->
   <div>
     <div class="pb-2">
       <div class="text-base">Items in this order</div>
@@ -5152,6 +5192,7 @@ exports[`the order page, as it was before the split > uploads and removes attach
   </div><!-- Bulk Ship Dialog -->
   <!--v-if-->
   <!-- Receive Dialog -->
+  <!--v-if-->
   <!--v-if-->
   <!-- Edit Order Dialog -->
   <!--v-if-->
@@ -5217,7 +5258,7 @@ exports[`the order page, as it was before the split > uploads and removes attach
       </div>
     </div>
   </div><!-- Action bar -->
-  <div class="flex gap-2 flex-wrap"><button data-variant="outline"><i class="icon w-4 h-4 mr-2" data-icon="lucide:pencil"></i>Edit Order </button><button><i class="icon w-4 h-4 mr-2" data-icon="lucide:truck"></i> Mark All as Shipped <span class="ml-1.5 opacity-70">(2)</span></button></div><!-- Items table -->
+  <div class="flex gap-2 flex-wrap"><button data-variant="outline"><i class="icon w-4 h-4 mr-2" data-icon="lucide:pencil"></i>Edit Order </button><button><i class="icon w-4 h-4 mr-2" data-icon="lucide:truck"></i> Mark All as Shipped <span class="ml-1.5 opacity-70">(2)</span></button><button data-variant="outline" data-testid="receive-all"><i class="icon w-4 h-4 mr-2" data-icon="lucide:circle-check"></i> Receive all <span class="ml-1.5 opacity-70">(3)</span></button></div><!-- Items table -->
   <div>
     <div class="pb-2">
       <div class="text-base">Items in this order</div>
@@ -5354,6 +5395,7 @@ exports[`the order page, as it was before the split > uploads and removes attach
   <!--v-if-->
   <!-- Receive Dialog -->
   <!--v-if-->
+  <!--v-if-->
   <!-- Edit Order Dialog -->
   <!--v-if-->
 </div>",
@@ -5404,7 +5446,7 @@ exports[`the order page, as it was before the split > uploads and removes attach
       </div>
     </div>
   </div><!-- Action bar -->
-  <div class="flex gap-2 flex-wrap"><button data-variant="outline"><i class="icon w-4 h-4 mr-2" data-icon="lucide:pencil"></i>Edit Order </button><button><i class="icon w-4 h-4 mr-2" data-icon="lucide:truck"></i> Mark All as Shipped <span class="ml-1.5 opacity-70">(2)</span></button></div><!-- Items table -->
+  <div class="flex gap-2 flex-wrap"><button data-variant="outline"><i class="icon w-4 h-4 mr-2" data-icon="lucide:pencil"></i>Edit Order </button><button><i class="icon w-4 h-4 mr-2" data-icon="lucide:truck"></i> Mark All as Shipped <span class="ml-1.5 opacity-70">(2)</span></button><button data-variant="outline" data-testid="receive-all"><i class="icon w-4 h-4 mr-2" data-icon="lucide:circle-check"></i> Receive all <span class="ml-1.5 opacity-70">(3)</span></button></div><!-- Items table -->
   <div>
     <div class="pb-2">
       <div class="text-base">Items in this order</div>
@@ -5533,6 +5575,7 @@ exports[`the order page, as it was before the split > uploads and removes attach
   </div><!-- Bulk Ship Dialog -->
   <!--v-if-->
   <!-- Receive Dialog -->
+  <!--v-if-->
   <!--v-if-->
   <!-- Edit Order Dialog -->
   <!--v-if-->
@@ -5605,7 +5648,7 @@ exports[`the order page, as it was before the split > uploads and removes attach
       </div>
     </div>
   </div><!-- Action bar -->
-  <div class="flex gap-2 flex-wrap"><button data-variant="outline"><i class="icon w-4 h-4 mr-2" data-icon="lucide:pencil"></i>Edit Order </button><button><i class="icon w-4 h-4 mr-2" data-icon="lucide:truck"></i> Mark All as Shipped <span class="ml-1.5 opacity-70">(2)</span></button></div><!-- Items table -->
+  <div class="flex gap-2 flex-wrap"><button data-variant="outline"><i class="icon w-4 h-4 mr-2" data-icon="lucide:pencil"></i>Edit Order </button><button><i class="icon w-4 h-4 mr-2" data-icon="lucide:truck"></i> Mark All as Shipped <span class="ml-1.5 opacity-70">(2)</span></button><button data-variant="outline" data-testid="receive-all"><i class="icon w-4 h-4 mr-2" data-icon="lucide:circle-check"></i> Receive all <span class="ml-1.5 opacity-70">(3)</span></button></div><!-- Items table -->
   <div>
     <div class="pb-2">
       <div class="text-base">Items in this order</div>
@@ -5734,6 +5777,7 @@ exports[`the order page, as it was before the split > uploads and removes attach
   </div><!-- Bulk Ship Dialog -->
   <!--v-if-->
   <!-- Receive Dialog -->
+  <!--v-if-->
   <!--v-if-->
   <!-- Edit Order Dialog -->
   <!--v-if-->

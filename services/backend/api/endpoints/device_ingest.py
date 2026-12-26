@@ -179,12 +179,19 @@ def _as_utc(value: Optional[datetime]) -> Optional[datetime]:
 def _recent_reading(
     db: Session, device: models.Device, now: datetime, window: int
 ) -> Optional[models.FermentationReadings]:
-    """This device's newest reading, if it is inside the dedupe window."""
+    """This device's newest reading of the batch it is on, if inside the dedupe window.
+
+    Only of this batch: the last reading of the batch before says nothing
+    about the one it was just moved to (#169).
+    """
     if window <= 0:
         return None
     latest = (
         db.query(models.FermentationReadings)
-        .filter(models.FermentationReadings.device_id == device.id)
+        .filter(
+            models.FermentationReadings.device_id == device.id,
+            models.FermentationReadings.batch_id == device.batch_id,
+        )
         .order_by(models.FermentationReadings.timestamp.desc())
         .first()
     )

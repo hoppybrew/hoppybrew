@@ -76,6 +76,12 @@
         </div>
       </template>
       <p v-if="error" class="text-sm text-destructive" role="alert" data-testid="backup-error">{{ error }}</p>
+      <Button
+        v-if="lookAgain" variant="outline" class="h-11 w-full sm:h-10 sm:w-auto" :disabled="!!busy"
+        data-testid="backup-look-again" @click="look"
+      >
+        Check the file again
+      </Button>
       <p v-if="message" class="text-sm text-good-text" role="status" data-testid="backup-message">{{ message }}</p>
     </CardContent>
 
@@ -122,7 +128,7 @@ import {
 import { Button } from '@/components/ui/button'
 import { Label } from '@/components/ui/label'
 import BackupRestoreDialog from '@/components/settings/BackupRestoreDialog.vue'
-import { useBackup, type BackupContents, type BackupStatus } from '@/composables/useBackup'
+import { canLookAgain, useBackup, type BackupContents, type BackupStatus } from '@/composables/useBackup'
 import { formatDate } from '~/lib/dates'
 import { errorMessage } from '@/lib/errors'
 import { fromServer } from '@/lib/translateServer'
@@ -140,6 +146,7 @@ const message = ref('')
 const pictures = ref(true)
 const picker = ref<HTMLInputElement | null>(null)
 const upload = ref('')
+const lookAgain = ref(false)
 const found = ref<BackupContents | null>(null)
 const askUndo = ref(false)
 
@@ -203,17 +210,33 @@ async function chosen(event: Event) {
   if (!file) return
   busy.value = 'upload'
   share.value = 0
+  lookAgain.value = false
   error.value = restoreError.value = message.value = ''
   try {
     upload.value = await api.upload(file, (done) => { share.value = done })
-    busy.value = 'look'
-    found.value = await api.look(upload.value)
   } catch (e) {
     error.value = why(e, tx('The file could not be uploaded. Nothing was changed.'))
+    return
   } finally {
     busy.value = ''
     // So that choosing the same file again counts as a choice.
     input.value = ''
+  }
+  await look()
+}
+
+/** What is in the file that was sent; again, after there was no room to unpack it. */
+async function look() {
+  busy.value = 'look'
+  error.value = ''
+  lookAgain.value = false
+  try {
+    found.value = await api.look(upload.value)
+  } catch (e) {
+    error.value = why(e, tx('The file could not be uploaded. Nothing was changed.'))
+    lookAgain.value = canLookAgain(e)
+  } finally {
+    busy.value = ''
   }
 }
 

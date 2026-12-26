@@ -13,6 +13,7 @@ import shutil
 import uuid
 import zipfile
 from datetime import datetime, timedelta, timezone
+from types import SimpleNamespace
 
 import pytest
 from alembic import command
@@ -604,6 +605,39 @@ def test_a_backup_nobody_could_sign_in_with_is_refused_and_dropped(client, engin
     answer = client.get(url)
     assert (answer.status_code, answer.json()["detail"]) == (422, messages.NO_ADMIN)
     assert client.get(url).status_code == 404
+
+
+def test_a_full_disk_keeps_the_file_that_was_sent(client, engine, tmp_path, uploads, monkeypatch):
+    """#170: it was dropped, though nothing was wrong with it."""
+    url = send(client, make(engine, tmp_path, uploads).read_bytes())
+    with monkeypatch.context() as full:
+        full.setattr(archive.shutil, "disk_usage", lambda _: SimpleNamespace(free=0))
+        assert client.get(url).status_code == 507
+    assert client.get(url).status_code == 200
+
+
+def test_an_earlier_backup_can_still_be_downloaded_unless_the_disk_is_full(client, monkeypatch):
+    """#171: the next backup deleted it at once."""
+    def make_one():
+        answer = client.post("/api/backup", json={"product_pictures": False})
+        return answer.status_code, f"/api/backup/files/{answer.json().get('id')}"
+
+    first, second = make_one()[1], make_one()[1]
+    assert [client.get(url).status_code for url in (first, second)] == [200, 200]
+
+    # Room for one only: the new one goes before the old ones.
+    write, tries = archive.write, []
+
+    def full_at_first(*args, **kwargs):
+        tries.append(1)
+        if len(tries) == 1:
+            raise OSError(28, "No space left on device")
+        return write(*args, **kwargs)
+
+    monkeypatch.setattr(archive, "write", full_at_first)
+    status, third = make_one()
+    assert status == 201
+    assert [client.get(url).status_code for url in (first, second, third)] == [404, 404, 200]
 
 
 def test_somebody_who_is_not_in_the_backup_is_told_who_is(client, engine, tmp_path, uploads):

@@ -15,6 +15,7 @@ import { flushPromises, mount, type VueWrapper } from '@vue/test-utils'
 import { nextTick } from 'vue'
 
 import MustWorkflow from '@/components/batch/must/MustWorkflow.vue'
+import { toLocalInput } from '@/composables/batchAnnotations'
 import { createAuthFetch } from '@/lib/authFetch'
 import { PRESERVATIVE_WARNING } from '@/lib/must'
 import { specGlobals } from '../utils/specGlobals'
@@ -281,6 +282,36 @@ describe('Prepare must', () => {
     expect(wrapper.find('[data-testid="must-prepare-done"]').exists()).toBe(false)
     expect(wrapper.find('[data-testid="must-prepare-record"]').exists()).toBe(true)
     expect(wrapper.emitted('steps-changed')).toHaveLength(1)
+  })
+
+  // #109: both steps written down in the evening had the same moment.
+  it('corrects the time of a recorded step, and refuses one still to come', async () => {
+    const recorded = installFetch([stepRow(7, 'treat_must', '2026-12-22T17:00:00Z', 24)])
+    const wrapper = await mountWorkflow()
+    await open(wrapper, 'treat_must')
+    await wrapper.get('[data-testid="must-treat-change-time"]').trigger('click')
+    const box = wrapper.get('[data-testid="must-treat-time"]')
+    expect((box.element as HTMLInputElement).value).toBe(toLocalInput('2026-12-22T17:00:00Z'))
+
+    await box.setValue(toLocalInput(NOW.getTime() + 3_600_000))
+    expect(wrapper.get('[data-testid="must-treat-time-save"]').attributes('disabled')).toBeDefined()
+    expect(wrapper.text()).toContain('This time is still to come.')
+
+    const earlier = '2026-12-21T09:15:00.000Z'
+    await box.setValue(toLocalInput(earlier))
+    await wrapper.get('[data-testid="must-treat-done"] form').trigger('submit')
+    await flushPromises()
+
+    // The wait keeps its length, and its task moves with it.
+    expect(writes(recorded)).toEqual([
+      {
+        method: 'POST',
+        url: expect.stringMatching(/\/batches\/4\/steps$/),
+        body: { step_key: 'treat_must', done_at: earlier, wait_ends_on: '2026-12-22' },
+      },
+    ])
+    expect(wrapper.emitted('steps-changed')).toHaveLength(1)
+    expect(wrapper.find('[data-testid="must-treat-time"]').exists()).toBe(false)
   })
 
   it('shows why a refused step was not saved, and keeps the button', async () => {

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { WantedItem, WantedItemPriority, MarkAsOrderedInput, MarkAsShippedInput, ReceiveOrderInput } from '~/composables/useInventoryLedger'
-import { emptyReceiveForm, productPackLabel, receiveFormFor, shoppingListUnitChoices, wantedRowDeletable, wantedStatusTimeline } from '~/composables/shoppingList'
+import { emptyReceiveForm, productPackLabel, receiveCostFor, receiveFormFor, shoppingListUnitChoices, wantedRowDeletable, wantedStatusTimeline } from '~/composables/shoppingList'
 import type { WantedTimelineState } from '~/composables/shoppingList'
 import { isNonStockLine } from '~/composables/orderDetail'
 import { formatMoney } from '~/composables/orderTotals'
@@ -492,6 +492,9 @@ v-if="idx < timeline.length - 1" class="flex-1 h-0.5 mt-[17px] mx-1 transition-c
                         <div class="space-y-1.5">
                             <Label>Unit Cost (€) *</Label>
                             <Input v-model.number="receiveForm.unit_cost" type="number" min="0" step="0.01" />
+                            <p v-if="receiveCostFor(item, linkedProduct).estimated" class="text-xs text-muted-foreground" data-testid="receive-cost-estimated">
+                                Estimated from the shop's price. Correct it when the invoice says otherwise.
+                            </p>
                         </div>
                         <div class="space-y-1.5">
                             <Label>Lot Number</Label>

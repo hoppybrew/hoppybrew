@@ -17,6 +17,7 @@ import {
   orderFormFor,
   productIdMap,
   productImageMap,
+  receiveCostFor,
   receiveFormFor,
   shipFormFor,
   shoppingListStats,
@@ -244,6 +245,17 @@ describe('the dialogs’ forms', () => {
       create_stock_item: true,
     })
     expect(receiveFormFor(item({ stock_item_id: 3, quantity: 2 }))).toMatchObject({ unit: 'g', unit_cost: 0, create_stock_item: false })
+  })
+
+  // #129: with no invoice price the stock went in at 0.
+  it('takes the expected price, then the shop’s, when the order has no cost, and says it is an estimate', () => {
+    const hops = { price: 6, currency: 'EUR', package_size: '100', package_unit: 'g' }
+    expect(receiveCostFor(item({ quantity: 2, unit: 'pkg', order_cost: 11, estimated_cost: 9 }), hops)).toEqual({ cost: 11, estimated: false })
+    expect(receiveCostFor(item({ quantity: 2, unit: 'pkg', estimated_cost: 9 }), hops)).toEqual({ cost: 9, estimated: true })
+    expect(receiveCostFor(item({ quantity: 2, unit: 'pkg' }), hops)).toEqual({ cost: 12, estimated: true })
+    expect(receiveCostFor(item({ quantity: 2, unit: 'pkg' }), { ...hops, currency: 'CZK' })).toEqual({ cost: 0, estimated: false })
+    expect(receiveCostFor(item({ quantity: 2 }))).toEqual({ cost: 0, estimated: false })
+    expect(receiveFormFor(item({ quantity: 2, unit: 'pkg', estimated_cost: 9 }), hops)).toMatchObject({ received_quantity: 200, unit: 'g', unit_cost: 0.045 })
   })
 
   it('starts Create Order with the supplier only when every item names the same one', () => {
