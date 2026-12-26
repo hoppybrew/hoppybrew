@@ -13,7 +13,8 @@ import type {
 import { plural } from '~/lib/plural'
 import { formatDateTime } from '~/lib/dates'
 import { currencyOptionLabel } from '@/composables/useCurrency'
-import { tx, uiLocale } from '@/lib/translate'
+import { shownNumber } from '@/lib/numbers'
+import { tx } from '@/lib/translate'
 
 /** What the Add Supplier dialog edits. */
 export interface NewSupplierForm {
@@ -74,7 +75,7 @@ export const supplierCurrencyOptions = (
  * and "we do not know yet" are different things to read off a dashboard.
  */
 export const formatSupplierStat = (value: number | null) =>
-  value === null || value === undefined ? '--' : value.toLocaleString(uiLocale())
+  value === null || value === undefined ? '--' : shownNumber(value)
 
 /** A scrape time in the app's one format (lib/dates), or "Never". */
 export const formatSupplierDate = (dateStr?: string) => formatDateTime(dateStr, { empty: tx('Never') })

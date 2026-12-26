@@ -54,7 +54,8 @@
  */
 
 import { computed, ref, type Ref } from 'vue'
-import { tx, uiLocale } from '@/lib/translate'
+import { shownNumber } from '@/lib/numbers'
+import { tx } from '@/lib/translate'
 
 /** One amount, before and after, as the preview table renders it. */
 export interface ScaledAmountRow {
@@ -120,8 +121,7 @@ export function finiteOrNull(value: unknown): number | null {
  */
 export function formatQuantity(value: number | null, unit = ''): string {
   if (value === null) return '--'
-  const rounded = Math.round(value * 100) / 100
-  const text = rounded.toLocaleString(uiLocale('en-GB'), { maximumFractionDigits: 2 })
+  const text = shownNumber(Math.round(value * 100) / 100, { atMost: 2, english: 'en-GB' })
   return unit ? `${text} ${unit}` : text
 }
 

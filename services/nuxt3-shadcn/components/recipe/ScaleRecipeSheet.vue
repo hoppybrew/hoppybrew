@@ -302,7 +302,8 @@ import {
   type ScalePreview,
 } from '@/composables/useRecipeScaling'
 import type { Recipe } from '~/types/recipe'
-import { tx, uiLocale } from '@/lib/translate'
+import { shownNumber } from '@/lib/numbers'
+import { tx } from '@/lib/translate'
 
 const props = defineProps<{
   open: boolean
@@ -449,18 +450,12 @@ async function apply() {
 /** A factor as "3.33x", which reads better than 3.3333333333333335. */
 function formatFactor(factor: number | null): string {
   if (factor === null) return '--'
-  return `${formatQuantity(factor)}x`
+  return `${shownNumber(factor, { atMost: 2, english: 'en-GB' })}x`
 }
 
 /** An estimate at its own precision; `--` for one the recipe does not have. */
 function formatMetric(value: number | null, digits: number): string {
   if (value === null) return '--'
-  const locale = uiLocale()
-  if (!locale) return value.toFixed(digits)
-  return Number(value.toFixed(digits)).toLocaleString(locale, {
-    minimumFractionDigits: digits,
-    maximumFractionDigits: digits,
-    useGrouping: false,
-  })
+  return shownNumber(value, { exactly: digits })
 }
 </script>

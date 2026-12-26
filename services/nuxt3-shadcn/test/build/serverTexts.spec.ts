@@ -50,11 +50,6 @@ describe('fromServer', () => {
     expect(fromServer('')).toBe('')
   })
 
-  it('keeps a device name even when it matches a server message', () => {
-    setLanguage('sk', { Other: 'Misc', '{0}: battery low': 'Low battery on {0}' })
-    expect(fromServer('Other: battery low')).toBe('Low battery on Other')
-  })
-
   it('translates the sentence round its values, and a value that is one of its own', () => {
     setLanguage('sk', {
       'Last reading {0}. Check the battery and the Wi-Fi.': 'Posledné meranie {0}. Skontroluj batériu a Wi-Fi.',
@@ -66,5 +61,11 @@ describe('fromServer', () => {
     expect(fromServer('Last reading 3 h ago. Check the battery and the Wi-Fi.')).toBe('Posledné meranie pred 3 h. Skontroluj batériu a Wi-Fi.')
     expect(fromServer('Cleanup Day is overdue')).toBe('Upratovanie: po termíne')
     expect(fromServer('4 stock items expiring within 30 days')).toBe('4 položky')
+  })
+
+  it('leaves a name alone that happens to be a word of the server', () => {
+    setLanguage('cs', { Equipment: 'Vybavení', '{0} has stopped reporting': '{0} přestal hlásit' })
+    expect(fromServer('Equipment')).toBe('Vybavení')
+    expect(fromServer('Equipment has stopped reporting')).toBe('Equipment přestal hlásit')
   })
 })

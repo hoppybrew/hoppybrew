@@ -150,7 +150,7 @@
 
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
-import { uiLocale } from '@/lib/translate'
+import { shownNumber } from '@/lib/numbers'
 import CalculatorStatus from '@/components/tools/CalculatorStatus.vue'
 import { useCalculatorRequest } from '@/composables/useCalculatorRequest'
 import { formatResult, missingInput } from '@/composables/useCalculators'
@@ -244,7 +244,7 @@ const plato = computed(() =>
   pitchMissing.value ? '-' : formatResult(pitch.value?.gravity_plato, 1)
 )
 const batchMl = computed(() =>
-  pitchMissing.value ? '-' : (batchSize.value * 1000).toLocaleString(uiLocale())
+  pitchMissing.value ? '-' : shownNumber(batchSize.value * 1000)
 )
 
 // The answer on screen: none while a box is empty, so a stale one is not shown

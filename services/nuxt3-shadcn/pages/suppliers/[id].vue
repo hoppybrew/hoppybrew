@@ -18,10 +18,11 @@ import { useCurrency } from '@/composables/useCurrency'
 import { useCurrentUser } from '@/composables/useCurrentUser'
 import { formatMoney } from '@/composables/orderTotals'
 import { ORDER_STATUS_CONFIG, formatOrderDate } from '@/composables/orderDetail'
-import { formatSupplierDate, formatSupplierStat, scraperLogStatusClass, supplierCurrencyOptions } from '@/composables/supplierPage'
+import { formatSupplierDate, scraperLogStatusClass, supplierCurrencyOptions } from '@/composables/supplierPage'
 import { parseSupplierId, supplierVatText, useSupplierDetail } from '@/composables/useSupplierDetail'
 import { useSupplierScraper, type ScrapingSupplier } from '@/composables/useSupplierScraper'
 import { errorMessage } from '~/lib/errors'
+import { shownNumber } from '@/lib/numbers'
 import { useHomeCountry } from '@/composables/useHomeCountry'
 import { countryName } from '~/lib/countries'
 import { deliveryLines } from '~/lib/makeItMine/delivery'
@@ -207,8 +208,8 @@ const statusWord = (status: string) => status.charAt(0).toUpperCase() + status.s
           <CardContent class="space-y-3 text-sm">
             <p v-if="catalogueError" class="text-destructive">{{ catalogueError }}</p>
             <div v-else-if="catalogue" class="flex flex-wrap gap-x-6 gap-y-1" data-testid="supplier-catalogue">
-              <span><span class="text-lg font-semibold tabular-nums">{{ formatSupplierStat(catalogue.products) }}</span> {{ catalogue.products === 1 ? 'product' : 'products' }}</span>
-              <span><span class="text-lg font-semibold tabular-nums">{{ formatSupplierStat(catalogue.inStock) }}</span> in stock</span>
+              <span><span class="text-lg font-semibold tabular-nums">{{ shownNumber(catalogue.products) }}</span> {{ catalogue.products === 1 ? 'product' : 'products' }}</span>
+              <span><span class="text-lg font-semibold tabular-nums">{{ shownNumber(catalogue.inStock) }}</span> in stock</span>
             </div>
 
             <p v-if="scrapeError" class="text-destructive">{{ scrapeError }}</p>
