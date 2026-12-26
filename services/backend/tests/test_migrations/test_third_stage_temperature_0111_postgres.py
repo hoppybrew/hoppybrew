@@ -1,4 +1,4 @@
-"""What ``0111_recipe_tertiary_temp`` does to a PostgreSQL schema and its rows.
+"""What ``0111_third_stage_temperature`` does to a PostgreSQL schema and its rows.
 
 One new nullable column, ``recipes.tertiary_temp``. Proved on a real
 server: a recipe that was there stays as it is, a second run is harmless, and the
@@ -29,7 +29,7 @@ needs_postgres = pytest.mark.skipif(
     reason="set TEST_POSTGRES_URL to a PostgreSQL server to run the 0111 tests",
 )
 
-REVISION = "0111_recipe_tertiary_temp"
+REVISION = "0111_third_stage_temperature"
 
 
 def _migration():
