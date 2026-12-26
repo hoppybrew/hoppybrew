@@ -2,6 +2,7 @@
  * An entry as text boxes, and back. Pure.
  */
 import { calendarDay } from '@/composables/calendarDay'
+import type { FlavourDrink } from '@/lib/flavours'
 import type { TastedFlavour } from '@/lib/flavours/tasted'
 import { tastedAt } from '@/lib/tastings'
 import { FIELD_NAMES, type DrinkAgain, type JournalFields } from './entries'
@@ -14,7 +15,7 @@ export interface JournalForm {
   notes: string
   flavours: TastedFlavour[]
   rating: string
-  beverage_type: 'beer' | 'cider' | null
+  beverage_type: FlavourDrink | null
   brewery: string
   style: string
   abv: string

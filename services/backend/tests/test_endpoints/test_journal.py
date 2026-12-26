@@ -115,6 +115,18 @@ def test_what_is_saved_comes_back(journal):
     assert journal.list() == [saved]
 
 
+@pytest.mark.parametrize("drink, flavour", [
+    ("beer", "biscuit"), ("cider", "bruised-apple"), ("wine", "gooseberry"), ("whisky", "peat"),
+])
+def test_every_drink_with_a_wheel_can_be_written_down(journal, drink, flavour):
+    saved = journal.save(
+        drink_name="A drink", beverage_type=drink, flavours=[{"key": flavour, "strength": 3}]
+    )
+    assert saved["beverage_type"] == drink
+    assert saved["flavours"] == [{"key": flavour, "strength": 3}]
+    assert journal.list() == [saved]
+
+
 def test_only_a_name_a_comment_or_a_photo_is_needed(journal):
     assert journal.save(drink_name="Pils")["tasted_at"] is not None
     assert journal.save(notes="Nice")["drink_name"] is None
@@ -126,7 +138,7 @@ def test_only_a_name_a_comment_or_a_photo_is_needed(journal):
 
 
 @pytest.mark.parametrize("bad", [
-    {"beverage_type": "wine"}, {"drink_again": "perhaps"}, {"abv": 101}, {"abv": -1},
+    {"beverage_type": "mead"}, {"drink_again": "perhaps"}, {"abv": 101}, {"abv": -1},
     {"ibu": -1}, {"rating": 0}, {"abv": True}, {"abv": "nan"}, {"colour": "gold"},
     {"drink_name": "x" * 201}, {"notes": "x" * 10_001},
     {"flavours": [{"key": "no-such-flavour"}]}, {"tasted_at": "2199-01-01"},

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 /**
  * "I taste something but can't name it": two or three questions
- * (lib/flavours/finder.ts) that end in a few flavours to compare.
+ * (lib/flavours/finder.ts) that end in a few flavours of this drink to compare.
  *
  * The answers given so far stay on screen as a trail; each one goes back to
  * its own question.
@@ -10,22 +10,24 @@ import { computed, nextTick, ref } from 'vue'
 import { Icon } from '#components'
 import { Button } from '@/components/ui/button'
 import FlavourRow from '@/components/flavour/FlavourRow.vue'
-import { flavourByKey, type Flavour } from '@/lib/flavours'
-import { FLAVOUR_FINDER, isQuestion, type FinderAnswer } from '@/lib/flavours/finder'
+import { flavourIn, type Flavour, type FlavourDrink } from '@/lib/flavours'
+import { finderFor, isQuestion, type FinderAnswer } from '@/lib/flavours/finder'
 import type { FlavourStrength, TastedFlavour } from '@/lib/flavours/tasted'
 
-defineProps<{
+const props = withDefaults(defineProps<{
+  /** Whose flavours. */
+  drink?: FlavourDrink
   pick?: boolean
   picked?: readonly TastedFlavour[]
   active?: string | null
-}>()
+}>(), { drink: 'beer', picked: undefined, active: null })
 defineEmits<{ open: [key: string]; toggle: [key: string]; strength: [key: string, strength: FlavourStrength | null]; close: [] }>()
 
 const trail = ref<FinderAnswer[]>([])
-const here = computed(() => trail.value[trail.value.length - 1]?.next ?? FLAVOUR_FINDER)
+const here = computed(() => trail.value[trail.value.length - 1]?.next ?? finderFor(props.drink))
 const question = computed(() => (isQuestion(here.value) ? here.value : null))
 const found = computed(() =>
-  isQuestion(here.value) ? [] : here.value.map(flavourByKey).filter((flavour): flavour is Flavour => !!flavour)
+  isQuestion(here.value) ? [] : here.value.map((key) => flavourIn(key, props.drink)).filter((flavour): flavour is Flavour => !!flavour)
 )
 
 const heading = ref<HTMLElement | null>(null)

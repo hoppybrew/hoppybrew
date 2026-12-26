@@ -6,7 +6,7 @@
 import { tx } from './translate'
 
 export const FLAVOUR_FIELDS: readonly string[] = [
-  'name', 'short', 'about', 'like', 'from', 'belongs', 'word', 'meaning', 'cider', 'tell',
+  'name', 'short', 'about', 'like', 'from', 'belongs', 'note', 'word', 'meaning', 'cider', 'tell',
   'causes', 'safe', 'fades', 'now', 'next',
 ]
 /** Its `next` is a list of keys, so not that one. */

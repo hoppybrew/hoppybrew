@@ -92,6 +92,11 @@ BEVERAGE_TYPES = ("beer", "cider")
 DEFAULT_BEVERAGE_TYPE = "beer"
 BEVERAGE_TYPE_LENGTH = 16
 
+# What somebody can taste, for ``tastings.beverage_type`` (``0113``): wine and
+# whisky are drunk and written down, never brewed here, so they are no
+# ``BEVERAGE_TYPES``. Each has its wheel in the frontend's ``lib/flavours``.
+TASTED_DRINKS = (*BEVERAGE_TYPES, "wine", "whisky")
+
 
 # ---------------------------------------------------------------------------
 # Packaging (#399; design note sections 3.2 and 4.3)

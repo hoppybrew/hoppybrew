@@ -27,7 +27,7 @@
         on top of it: on a phone the sheet is the whole screen already. What
         is typed below stays as it is.
       -->
-      <FlavourPicker v-if="picking" v-model="form.flavours" class="py-4" />
+      <FlavourPicker v-if="picking" v-model="form.flavours" :drink="drinkOf(type)" class="py-4" />
 
       <div v-show="!picking" class="space-y-5 py-4">
         <div class="space-y-2" data-testid="taste-flavours">
@@ -247,12 +247,12 @@ import { calendarDay } from '@/composables/calendarDay'
 import { useBatchTastings } from '@/composables/useBatchTastings'
 import { useBeverageNoun } from '@/composables/useBeverageNoun'
 import { useToast } from '@/composables/useToast'
-import { flavourName } from '@/lib/flavours'
+import { drinkOf, flavourName } from '@/lib/flavours'
 import type { FlavourStrength as Strength, TastedFlavour } from '@/lib/flavours/tasted'
 import { tastedAt, type Tasting, type TastingPayload } from '@/lib/tastings'
 
 // What the batch on screen makes, for the sentences above: "beer", "cider".
-const { noun } = useBeverageNoun()
+const { type, noun } = useBeverageNoun()
 
 const props = defineProps<{
   open: boolean

@@ -11,7 +11,7 @@ import { computed, ref } from 'vue'
 import FlavourCardDialog from '@/components/flavour/FlavourCardDialog.vue'
 import FlavourStrengthBars from '@/components/flavour/FlavourStrengthBars.vue'
 import FlavourWheel from '@/components/flavour/FlavourWheel.vue'
-import { flavourByKey, flavourName } from '@/lib/flavours'
+import { drinkOf, flavourByKey, flavourName } from '@/lib/flavours'
 import { compareFlavours, type FlavourChange } from '@/lib/flavours/compare'
 import { expectedFlavours, recipeFlavourInput, type ExpectedFlavour, type FlavourInput } from '@/lib/flavours/expected'
 import { tx } from '@/lib/translate'
@@ -26,7 +26,9 @@ const props = defineProps<{
 }>()
 
 const before = computed(() => expectedFlavours(recipeFlavourInput(props.original)))
-const after = computed(() => expectedFlavours(props.ready ? (props.yours as FlavourInput) : recipeFlavourInput(props.yours)))
+const mine = computed(() => (props.ready ? (props.yours as FlavourInput) : recipeFlavourInput(props.yours)))
+const after = computed(() => expectedFlavours(mine.value))
+const drink = computed(() => drinkOf(mine.value.beverageType))
 const comparison = computed(() => compareFlavours(before.value.expected, after.value.expected))
 
 const TITLE: Record<FlavourChange, string> = { gone: tx('Gone'), weaker: tx('Weaker'), stronger: tx('Stronger'), new: tx('New'), kept: tx('The same') }
@@ -50,7 +52,7 @@ const opened = ref<string | null>(null)
       <p class="text-sm text-muted-foreground">An estimate from the ingredients. Your beer can taste different.</p>
     </div>
     <div class="grid items-start gap-6 lg:grid-cols-2">
-      <FlavourWheel v-model:zoom="zoom" :expected="lit(after.expected)" :original="lit(before.expected)" @select="opened = $event" />
+      <FlavourWheel :key="drink" v-model:zoom="zoom" :drink="drink" :expected="lit(after.expected)" :original="lit(before.expected)" @select="opened = $event" />
       <div class="min-w-0 space-y-4">
         <section v-for="{ change, flavours } in comparison.groups" :key="change" :data-testid="`comparison-${change}`">
           <h3 class="mb-1 text-sm font-semibold">{{ TITLE[change] }}</h3>
@@ -83,6 +85,6 @@ const opened = ref<string | null>(null)
         <p v-if="unknown.length" class="text-xs text-muted-foreground">Not known to HoppyBrew, so not counted: {{ unknown.join(', ') }}.</p>
       </div>
     </div>
-    <FlavourCardDialog v-model:flavour="opened" />
+    <FlavourCardDialog v-model:flavour="opened" :drink="drink" />
   </div>
 </template>

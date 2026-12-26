@@ -45,6 +45,11 @@ and do not link to issues here.
   recipe with the amounts you really used. The equipment, mash, water, fermentation and yeast
   settings come along. It replaces **Duplicate Batch** in the batch menu, which did not work
   (#184).
+- **Flavour wheels for cider, wine and whisky**, next to the one for beer: 112 flavours in
+  all, 26 of them new. A card says what the same flavour means in each drink: butter is a
+  fault in beer and welcome in a chardonnay. Every drink has four steps to taste it. A
+  batch of cider shows its flavours on the cider wheel. The Tasting Journal takes wine and
+  whisky too, and opens the wheel of what you drink (#193).
 - `SECRET_KEY` and `DATABASE_PASSWORD` can come from files, with `SECRET_KEY_FILE` and
   `DATABASE_PASSWORD_FILE`.
 

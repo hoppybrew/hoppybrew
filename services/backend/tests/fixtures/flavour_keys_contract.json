@@ -1,5 +1,5 @@
 {
-  "comment": "The keys of the flavour wheel, in its order. Stored on batches: never rename or remove one. Held against Database/flavours.py (backend) and lib/flavours/data.ts (frontend).",
+  "comment": "The keys of the flavour wheels: those of the beer wheel in its order, then the ones only cider, wine or whisky have. Stored on batches and tastings: never rename or remove one. Held against Database/flavours.py (backend) and lib/flavours/data.ts and more.ts (frontend).",
   "keys": [
     "fresh-bread",
     "cracker",
@@ -86,6 +86,32 @@
     "flat",
     "overfizzy",
     "crisp",
-    "sticky-sweet"
+    "sticky-sweet",
+    "pear",
+    "gooseberry",
+    "strawberry",
+    "blackcurrant",
+    "plum",
+    "rose",
+    "elderflower",
+    "green-pepper",
+    "mint",
+    "tobacco",
+    "leather",
+    "petrol",
+    "corked",
+    "grip",
+    "barley",
+    "corn",
+    "peat",
+    "iodine",
+    "seaweed",
+    "tar",
+    "hay",
+    "waxy",
+    "oily",
+    "bruised-apple",
+    "hopped",
+    "feints"
   ]
 }

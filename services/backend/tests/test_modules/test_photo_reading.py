@@ -26,7 +26,7 @@ def test_a_strength_only_when_it_is_one(printed, read):
 
 
 @pytest.mark.parametrize("field, value", [
-    ("name", "x" * 201), ("name", ["a", 1, {}]), ("type", "wine"), ("ibu", "2000"), ("style", 7),
+    ("name", "x" * 201), ("name", ["a", 1, {}]), ("type", "mead"), ("ibu", "2000"), ("style", 7),
     ("hops", "x" * 501), ("brewery", "\x00\u200b"),
 ])
 def test_what_does_not_fit_is_left_out_and_the_rest_stays(field, value):

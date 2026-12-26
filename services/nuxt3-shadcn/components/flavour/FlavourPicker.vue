@@ -14,8 +14,13 @@ import FlavourCardDialog from '@/components/flavour/FlavourCardDialog.vue'
 import FlavourFinder from '@/components/flavour/FlavourFinder.vue'
 import FlavourList from '@/components/flavour/FlavourList.vue'
 import FlavourResults from '@/components/flavour/FlavourResults.vue'
+import type { FlavourDrink } from '@/lib/flavours'
 import type { FlavourStrength, TastedFlavour } from '@/lib/flavours/tasted'
 
+const { drink = 'beer' } = defineProps<{
+  /** What was tasted: its flavours are offered. */
+  drink?: FlavourDrink
+}>()
 const picked = defineModel<TastedFlavour[]>({ required: true })
 
 const search = ref('')
@@ -52,10 +57,10 @@ const setStrength = (key: string, strength: FlavourStrength | null) => {
       </Button>
     </div>
 
-    <FlavourResults v-if="search.trim()" :query="search" pick :picked="picked" @open="opened = $event" @toggle="toggle" @strength="setStrength" />
-    <FlavourFinder v-else-if="finding" pick :picked="picked" @open="opened = $event" @toggle="toggle" @strength="setStrength" @close="finding = false" />
-    <FlavourList v-else pick :picked="picked" @open="opened = $event" @toggle="toggle" @strength="setStrength" />
+    <FlavourResults v-if="search.trim()" :drink="drink" :query="search" pick :picked="picked" @open="opened = $event" @toggle="toggle" @strength="setStrength" />
+    <FlavourFinder v-else-if="finding" :key="drink" :drink="drink" pick :picked="picked" @open="opened = $event" @toggle="toggle" @strength="setStrength" @close="finding = false" />
+    <FlavourList v-else :drink="drink" pick :picked="picked" @open="opened = $event" @toggle="toggle" @strength="setStrength" />
 
-    <FlavourCardDialog v-model:flavour="opened" />
+    <FlavourCardDialog v-model:flavour="opened" :drink="drink" />
   </div>
 </template>

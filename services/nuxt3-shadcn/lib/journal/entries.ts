@@ -3,7 +3,7 @@
  * them. No Vue, no network, no storage.
  */
 import { calendarDay } from '@/composables/calendarDay'
-import { flavourName } from '@/lib/flavours'
+import { DRINKS, flavourName, isFlavourDrink, type FlavourDrink } from '@/lib/flavours'
 import { readTastedFlavours, type TastedFlavour } from '@/lib/flavours/tasted'
 import { tx } from '@/lib/translate'
 
@@ -17,7 +17,7 @@ export interface JournalFields {
   rating: number | null
   notes: string | null
   flavours: TastedFlavour[]
-  beverage_type: 'beer' | 'cider' | null
+  beverage_type: FlavourDrink | null
   drink_name: string | null
   brewery: string | null
   style: string | null
@@ -130,6 +130,9 @@ export interface JournalFilter {
   flavour: string
 }
 
+/** "Wine", in the chosen language; nothing when it was not said. */
+export const drinkName = (type: unknown): string => (isFlavourDrink(type) ? DRINKS[type].name : '')
+
 const plain = (text: string) =>
   text.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase()
 
@@ -143,7 +146,7 @@ export function filterEntries<T extends JournalFields>(entries: readonly T[], fi
     const text = plain(
       [
         entry.drink_name, entry.brewery, entry.style, entry.place, entry.trip, entry.hops,
-        entry.notes, entry.beverage_type, ...entry.flavours.map(({ key }) => flavourName(key)),
+        entry.notes, entry.beverage_type, drinkName(entry.beverage_type), ...entry.flavours.map(({ key }) => flavourName(key)),
       ].join(' ')
     )
     return words.every((word) => text.includes(word))

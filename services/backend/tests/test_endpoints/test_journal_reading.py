@@ -98,6 +98,15 @@ def test_a_label_becomes_suggestions_and_nothing_is_saved(agreed, fake):  # noqa
     assert agreed.get("/ai/chats").json() == []
 
 
+@pytest.mark.parametrize("drink, kept", [
+    ("wine", "wine"), ("whisky", "whisky"), ("rum", None),
+])
+def test_the_kind_of_drink_is_one_the_journal_knows(agreed, fake, drink, kept):  # noqa: F811
+    says(fake, {**LABEL, "drinks": [{**LABEL["drinks"][0], "type": drink}]})
+    done = read(agreed, with_photo(agreed))
+    assert done["reading"]["drinks"][0]["fields"].get("beverage_type") == kept
+
+
 def test_what_the_provider_is_sent(agreed, fake):  # noqa: F811
     """A small JPEG without metadata, the instructions, and nothing else."""
     exif = Image.Exif()

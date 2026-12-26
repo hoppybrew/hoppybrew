@@ -1,6 +1,7 @@
 <script setup lang="ts">
 /**
- * What there is to know about one flavour (lib/flavours/data.ts).
+ * What there is to know about one flavour in one drink (lib/flavours), and what
+ * the same flavour means in the others.
  *
  * What it reminds you of first, since that is how somebody checks they have
  * the right one. If it can be unwelcome, "Is it safe?" comes before the
@@ -12,24 +13,27 @@
 import { computed } from 'vue'
 import { Icon } from '#components'
 import FlavourVerdictBadge from '@/components/flavour/FlavourVerdictBadge.vue'
-import { flavourName, type Flavour } from '@/lib/flavours'
+import { DRINKS, elsewhere, flavourName, type Flavour, type FlavourDrink } from '@/lib/flavours'
 import { tx } from '@/lib/translate'
 
 const props = defineProps<{ flavour: Flavour }>()
 defineEmits<{
   /** Another flavour's card was asked for. */
   open: [key: string]
+  /** This flavour was asked for in another drink. */
+  drink: [drink: FlavourDrink]
 }>()
 
 const steps = computed(() => {
   const trouble = props.flavour.trouble
   if (!trouble) return []
   return [
-    { key: 'causes', title: tx('Why it happens'), note: tx('The most likely reason first.'), items: trouble.causes },
+    { key: 'causes', title: tx('Why it happens'), note: tx('The most likely reason first.'), items: trouble.causes ?? [] },
     { key: 'now', title: tx('What to do now'), items: trouble.now },
-    { key: 'next', title: tx('Next time'), items: trouble.next },
-  ]
+    { key: 'next', title: tx('Next time'), items: trouble.next ?? [] },
+  ].filter(({ items }) => items.length)
 })
+const others = computed(() => elsewhere(props.flavour))
 </script>
 
 <template>
@@ -46,18 +50,23 @@ const steps = computed(() => {
 
     <p v-if="flavour.term" class="rounded-md bg-muted px-3 py-2" data-testid="flavour-term">
       <strong class="font-semibold">{{ flavour.term.word }}</strong>
-      <span class="text-muted-foreground"> (what brewers call it)</span><br >
+      <span class="text-muted-foreground"> {{ flavour.drink === 'beer' || flavour.drink === 'cider' ? '(what brewers call it)' : '(what experts call it)' }}</span><br >
       {{ flavour.term.meaning }}
     </p>
 
-    <section>
+    <section v-if="flavour.drink !== 'beer'" data-testid="flavour-note">
+      <h3 class="font-semibold">{{ DRINKS[flavour.drink].inIt }}</h3>
+      <p>{{ flavour.note }}</p>
+    </section>
+
+    <section v-if="flavour.from">
       <h3 class="font-semibold">Where it comes from</h3>
       <p>{{ flavour.from }}</p>
     </section>
 
-    <section>
+    <section v-if="flavour.drink === 'beer'">
       <h3 class="font-semibold">Where it belongs</h3>
-      <p>{{ flavour.belongs }}</p>
+      <p>{{ flavour.note }}</p>
     </section>
 
     <template v-if="flavour.trouble">
@@ -71,7 +80,7 @@ const steps = computed(() => {
         </h3>
         <p>{{ flavour.trouble.safe }}</p>
       </section>
-      <section data-testid="flavour-fades">
+      <section v-if="flavour.trouble.fades" data-testid="flavour-fades">
         <h3 class="font-semibold">Does it go away?</h3>
         <p>{{ flavour.trouble.fades }}</p>
       </section>
@@ -85,9 +94,33 @@ const steps = computed(() => {
       </section>
     </template>
 
-    <section v-if="flavour.cider" data-testid="flavour-cider">
+    <!-- For the few that the cider wheel leaves out. -->
+    <section v-if="flavour.cider && !others.some(({ drink }) => drink === 'cider')" data-testid="flavour-cider">
       <h3 class="font-semibold">In cider</h3>
       <p>{{ flavour.cider }}</p>
+    </section>
+
+    <section v-if="others.length" data-testid="flavour-elsewhere">
+      <h3 class="font-semibold">The same flavour elsewhere</h3>
+      <ul class="mt-1 divide-y rounded-md border">
+        <li v-for="other in others" :key="other.drink">
+          <button
+            type="button"
+            class="block w-full space-y-1 px-3 py-2 text-left hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            :data-testid="`flavour-in-${other.drink}`"
+            @click="$emit('drink', other.drink)"
+          >
+            <span class="flex flex-wrap items-center justify-between gap-2">
+              <span class="inline-flex items-center gap-1.5 font-medium">
+                <Icon :name="DRINKS[other.drink].icon" class="h-4 w-4 text-muted-foreground" aria-hidden="true" />
+                {{ DRINKS[other.drink].inIt }}
+              </span>
+              <FlavourVerdictBadge :verdict="other.verdict" />
+            </span>
+            <span class="block text-muted-foreground">{{ other.note }}</span>
+          </button>
+        </li>
+      </ul>
     </section>
 
     <section v-if="flavour.confused?.length" data-testid="flavour-confused">

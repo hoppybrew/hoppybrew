@@ -26,6 +26,7 @@ from typing import Any, Callable, Dict, List, Optional
 
 from pydantic import ValidationError
 
+from Database.enums import TASTED_DRINKS
 from Database.Schemas.journal import JournalEntryWrite
 
 from . import chats, providers, transport
@@ -55,7 +56,7 @@ _FIELDS = {
     "abv": "abv", "ibu": "ibu", "hops": "hops",
 }
 _TEXT = {"type": "string"}
-_DRINK = {**{key: _TEXT for key in _FIELDS}, "type": {"type": "string", "enum": ["beer", "cider", ""]},
+_DRINK = {**{key: _TEXT for key in _FIELDS}, "type": {"type": "string", "enum": [*TASTED_DRINKS, ""]},
           "flavour_words": {"type": "array", "items": _TEXT}}
 
 

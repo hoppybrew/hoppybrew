@@ -4,14 +4,14 @@
  * It is a suggestion: nothing in here writes over something that is there
  * unless that field was chosen.
  */
-import type { JournalEntry, JournalFields, JournalPhoto, PhotoKind } from './entries'
+import { drinkName, type JournalEntry, type JournalFields, type JournalPhoto, type PhotoKind } from './entries'
 import { readNumber, type JournalForm } from './form'
 import { tx } from '@/lib/translate'
 
 /** The fields that can be printed on a label, in the order of the sheet. */
 export const READ_FIELDS = [
   { name: 'drink_name', label: tx('Name') },
-  { name: 'beverage_type', label: tx('Beer or cider') },
+  { name: 'beverage_type', label: tx('Kind of drink') },
   { name: 'brewery', label: tx('Brewery') },
   { name: 'style', label: tx('Style') },
   { name: 'abv', label: tx('ABV %') },
@@ -57,6 +57,8 @@ export interface Suggestion {
   value: string
   /** What is in the box now; empty when there is nothing. */
   now: string
+  /** Both as somebody reads them: "wine" is a word of the app, not of the label. */
+  shown: { value: string; now: string }
   same: boolean
 }
 
@@ -68,7 +70,8 @@ export function suggestionsFor(fields: ReadFields, form: JournalForm): Suggestio
     if (read === undefined || read === null) return []
     const now = (form[name] ?? '').trim()
     const same = name === 'abv' || name === 'ibu' ? readNumber(name, now) === read : alike(now, String(read))
-    return [{ name, label, value: String(read), now, same }]
+    const words = (value: string) => (name === 'beverage_type' ? drinkName(value) || value : value)
+    return [{ name, label, value: String(read), now, shown: { value: words(String(read)), now: words(now) }, same }]
   })
 }
 

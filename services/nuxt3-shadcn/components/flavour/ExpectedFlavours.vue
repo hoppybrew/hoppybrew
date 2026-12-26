@@ -19,7 +19,7 @@ import FlavourAge from '@/components/flavour/FlavourAge.vue'
 import FlavourCardDialog from '@/components/flavour/FlavourCardDialog.vue'
 import FlavourStrengthBars from '@/components/flavour/FlavourStrengthBars.vue'
 import FlavourWheel from '@/components/flavour/FlavourWheel.vue'
-import { flavourByKey, flavourName } from '@/lib/flavours'
+import { drinkOf, flavourByKey, flavourName } from '@/lib/flavours'
 import { LAST_DAY, ageForecast, compareTasting, expectedFlavours, type BatchAge, type ComparedTasting, type ExpectedFlavour, type FlavourInput, type FlavourStrength } from '@/lib/flavours/expected'
 import { tastingPlace } from '@/lib/flavours/expected/ageWords'
 import { STRENGTH_LABEL } from '@/lib/flavours/expected/strength'
@@ -38,6 +38,8 @@ const props = withDefaults(
 )
 
 const noun = computed(() => beverageNoun(props.input.beverageType))
+/** A cider is shown on the cider wheel. */
+const drink = computed(() => drinkOf(props.input.beverageType))
 const result = computed(() => expectedFlavours(props.input))
 
 const forecast = computed(() => (props.age && result.value.expected.length ? ageForecast(props.input, props.age) : null))
@@ -116,7 +118,7 @@ function ofAge(key: string): string | null {
       <p v-if="unknown">{{ unknown }}</p>
     </div>
     <div v-else class="grid items-start gap-6 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]">
-      <FlavourWheel v-model:zoom="zoom" :expected="lit" :tasted="tastedKeys" @select="opened = $event" />
+      <FlavourWheel :key="drink" v-model:zoom="zoom" :drink="drink" :expected="lit" :tasted="tastedKeys" @select="opened = $event" />
 
       <div class="min-w-0 space-y-4">
         <section v-for="group in groups" :key="group.key" :data-testid="`expected-group-${group.key}`">
@@ -149,7 +151,7 @@ function ofAge(key: string): string | null {
       </div>
     </div>
 
-    <FlavourCardDialog v-slot="{ flavour }" v-model:flavour="opened">
+    <FlavourCardDialog v-slot="{ flavour }" v-model:flavour="opened" :drink="drink">
       <section class="rounded-md bg-muted px-3 py-2 text-sm" data-testid="why-expected">
         <template v-if="expectedHere(flavour.key)">
           <h3 class="flex items-center justify-between gap-3 font-semibold">

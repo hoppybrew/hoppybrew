@@ -1,19 +1,23 @@
-# The flavour wheel
+# The flavour wheels
 
-**Library > Flavour Wheel** teaches a new brewer to name a flavour, and the
-tastings of a batch record the flavours that were found in it. This page is for
+**Library > Flavour Wheel** teaches somebody new to name a flavour, with a wheel
+each for beer, cider, wine and whisky. The tastings of a batch and the
+[Tasting Journal](tasting-journal.md) record the flavours that were found. This page is for
 whoever changes the content, the drawing or the tastings.
 
 ## Where things are
 
 | Part | Where |
 |---|---|
-| The content: every source, group and flavour | `services/nuxt3-shadcn/lib/flavours/data.ts` |
+| The beer wheel, with everything about its flavours | `services/nuxt3-shadcn/lib/flavours/data.ts` |
+| The flavours that beer does not have | `lib/flavours/more.ts` |
+| The wheels of cider, wine and whisky | `lib/flavours/wheels/` |
+| The four drinks: name, icon, how to taste them | `lib/flavours/drinks.ts` |
 | Its shape; a fault without causes and advice does not compile | `lib/flavours/types.ts` |
 | Search and lookups | `lib/flavours/index.ts` |
 | A flavour as it was tasted: key and strength | `lib/flavours/tasted.ts` |
 | The questions of "I can't name it" | `lib/flavours/finder.ts` |
-| Geometry and colours of the wheel | `lib/flavours/wheel.ts`, `lib/flavours/palette.ts` |
+| Geometry and colours of the wheels | `lib/flavours/wheel.ts`, `lib/flavours/palette.ts` |
 | The page and its components | `pages/library/flavours.vue`, `components/flavour/` |
 | The keys the API accepts | `services/backend/Database/flavours.py` |
 
@@ -22,10 +26,31 @@ Nothing is fetched: the content is part of the app and works offline.
 A batch and a recipe show the same wheel with the flavours to expect lit. Which
 ones, and how strong, is in [expected flavours](expected-flavours.md).
 
+## One flavour, four drinks
+
+A flavour has one key, one name and one line about what it is like, in `data.ts`
+or `more.ts`. What it *means* is different in every drink, so each wheel gives
+it a place with a verdict and a note of its own: butter is a fault in beer,
+depends on the amount in cider, and is welcome in wine. The card shows the drink
+that is chosen, and under **The same flavour elsewhere** the others.
+
+- The beer wheel is written in full: causes, safety, what to do now and next
+  time. In the other wheels a place has a note, and a fault has `now` and `safe`.
+- In **cider** a place without `now` uses the beer card's advice, and one without
+  a note uses the flavour's `cider` text. HoppyBrew makes cider, so the advice is
+  for the maker. In **wine** and **whisky** it is for somebody with a bought bottle.
+- A place without `safe` uses the beer card's answer, with its warning.
+- The order of the sources is the order round the circle. Neighbours must be
+  easy to tell apart, also with red-green colour blindness; a test measures it.
+
+A batch of cider shows its expected flavours on the cider wheel. One that the
+wheel does not have is still in the list beside it.
+
 ## Adding a flavour
 
-1. Add it to `data.ts` with everything its type asks for. If its name does not
-   fit its segment, give it a `short` name; a test says so.
+1. For beer, add it to `data.ts` with everything its type asks for. For another
+   drink, add it to `more.ts` if it is new, and give it a place in that wheel. If
+   its name does not fit its segment, give it a `short` name; a test says so.
 2. Add its key to `FLAVOUR_KEYS` in `Database/flavours.py` and to
    `services/backend/tests/fixtures/flavour_keys_contract.json`. Tests on both
    sides fail until the three agree.
@@ -93,6 +118,15 @@ Facts were checked against these in December 2026.
 | Cider faults, mouse cage | [BJCP](https://www.bjcp.org/education-training/education-resources/cider-faults/) |
 | Geranium leaf | [WineMaker](https://winemakermag.com/article/less-common-winemaking-pitfalls) |
 | Sulphite and asthma | [Cleveland Clinic](https://my.clevelandclinic.org/health/articles/sulfite-sensitivity) |
+| Smells that come from the grape (rose, gooseberry, elderflower) | [Jancis Robinson](https://www.jancisrobinson.com/learn/vocabulary/aromas), [Wine Folly](https://winefolly.com/tutorial/33-bizarre-wine-flavors/) |
+| Pepper in wine | [AWRI](https://www.awri.com.au/files/attachment/fact-sheet-pepper-flavour-in-wine), [Decanter](https://www.decanter.com/premium/rotundone-decoding-pepper-wine-406544/) |
+| Petrol in riesling | [wineanorak](https://wineanorak.com/2020/08/29/introducing-tdn-a-compound-responsible-for-petrol-aromas-in-riesling-and-other-white-wines/), [Wine Spectator](https://www.winespectator.com/drvinny/show/id/What-Causes-Petrol-Note-in-Aged-Riesling-57107) |
+| Butter in wine | [PMC](https://pmc.ncbi.nlm.nih.gov/articles/PMC91089/), [WineMaker](https://winemakermag.com/wine-wizard/crafting-a-buttery-style-of-chardonny) |
+| Oak: vanilla, clove, coconut | [PMC](https://pmc.ncbi.nlm.nih.gov/articles/PMC6963919/), [UC Davis](https://waterhouse.ucdavis.edu/node/561) |
+| Faults of wine, corked bottles | [AWRI](https://www.awri.com.au/industry_support/winemaking_resources/sensory_assessment/recognition-of-wine-faults-and-taints/), [WineMaker](https://winemakermag.com/article/when-wines-go-bad), [Texas A&M](https://aggie-horticulture.tamu.edu/wp-content/uploads/sites/13/2018/03/Wine-Faults.pdf) |
+| Whisky: smoke, fruit and cask | [Cotswolds Distillery](https://www.cotswoldsdistillery.com/blogs/advice/peated-whisky-explained), [Master of Malt](https://www.masterofmalt.com/blog/post/the-source-of-whiskys-flavour/), [RSC](https://rsc.org/images/Whisky_tcm18-138981.pdf) |
+| Whisky: sulphur | [Scotchwhisky.com](https://scotchwhisky.com/magazine/the-way-i-see-it/12069/all-that-s-wrong-with-sulphur-in-whisky/) |
+| Whisky: a few drops of water | [Scientific Reports](https://www.nature.com/articles/s41598-017-06423-5) |
 
 Sources disagree about beer with mould on it, so the card takes the careful
 side: pour it away.

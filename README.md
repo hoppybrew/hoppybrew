@@ -51,11 +51,11 @@ The screenshots show the built-in demo data (see [Try it with demo data](#try-it
 - **AI chat** (optional, off by default): ask about your recipes, batches and
   stock, and have a recipe or a change suggested, with an AI account of your own
   or a model on your own computer. See [AI chat](#ai-chat).
-- **Flavour wheel**: learn to name what you taste, find out where it comes
-  from, and what to do if it should not be there. See
+- **Flavour wheels** for beer, cider, wine and whisky: learn to name what you
+  taste, find out where it comes from, and what to do if it should not be there. See
   [Flavour wheel](#flavour-wheel).
-- **Tasting Journal**: photos and notes of the beers and ciders you try
-  somewhere else, also without a connection. Only you can see yours. See
+- **Tasting Journal**: photos and notes of the beer, cider, wine and whisky you
+  try somewhere else, also without a connection. Only you can see yours. See
   [Tasting Journal](#tasting-journal).
 - **Batches**: follow each batch from planning through brew day and
   fermentation. Keg or bottle it to move it into conditioning, where the page
@@ -134,12 +134,14 @@ The design, the API and the calculations are described in
 
 ## Flavour wheel
 
-**Library > Flavour Wheel** has 86 flavours of beer and cider in everyday
-words. Zoom into the wheel, read the list, search for a word such as "butter"
+**Library > Flavour Wheel** has a wheel for beer, cider, wine and whisky, with 112
+flavours in everyday words, and four steps to taste each drink. Zoom into a wheel, read the list, search for a word such as "butter"
 or "soap", or answer a few questions if you cannot name what you taste. Each
 flavour has a card: what it is like, where it comes from, the styles it belongs
 in and, if it is a fault, why it happens, whether it is safe, and what to do now
-and next time.
+and next time. The same flavour can be right in one drink and a fault in another:
+butter is a fault in beer and welcome in many a chardonnay. Its card says what it means
+in each.
 
 When you write down how a batch tasted, **Pick flavours** adds them, and you can
 say how strong each one was. A batch can have many tastings, each with its own

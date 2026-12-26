@@ -1,6 +1,6 @@
 # The Tasting Journal
 
-**Library > Tasting Journal** is for beers and ciders you drink somewhere else:
+**Library > Tasting Journal** is for beer, cider, wine and whisky you drink somewhere else:
 on a brewery trip, in a bar, at a friend's. A photo of the bottle, the label or
 the tap list is enough for an entry. The name, a comment, a rating, flavours
 with how strong they are, and the rest can be added then or days later.
@@ -49,7 +49,7 @@ data, open the journal and see that nothing waits.
 
 With the [AI chat](ai-chat.md) set up, a drink with an uploaded photo has a
 button **Read the photo**. The AI copies what is printed: the name, the brewery,
-the style, beer or cider, ABV, IBU and hops.
+the style, the kind of drink, ABV, IBU and hops.
 
 - **Nothing is filled in by itself.** What was read stands next to what is in
   the entry. Take it field by field, or all the empty ones together. Something
