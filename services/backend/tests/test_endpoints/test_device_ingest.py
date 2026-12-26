@@ -10,7 +10,8 @@ format, field names and capitalisation included.
 
 import itertools
 import logging
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
+from unittest.mock import patch
 
 import pytest
 
@@ -477,6 +478,23 @@ def test_a_repeat_inside_the_window_does_not_duplicate(client, db_session):
     )
 
 
+def test_the_dedupe_window_starts_anew_on_another_batch(client, db_session):
+    """#169: the batch before silenced the first reading of the next one."""
+    old, new = _make_batch(client), _make_batch(client)
+    device_id, token = _make_device(
+        client, batch_id=old, configuration={"min_interval_seconds": 3600}
+    )
+    start = datetime(2026, 12, 7, 17, 0, tzinfo=timezone.utc)
+    clock = (start + timedelta(minutes=i) for i in itertools.count())
+    with patch("api.endpoints.device_ingest.utcnow", lambda: next(clock)):
+        assert client.post(INGEST, json=_ispindel_body(token)).json()["status"] == "stored"
+        assert client.put(f"/devices/{device_id}", json={"batch_id": new}).status_code == 200
+        first = client.post(INGEST, json=_ispindel_body(token)).json()
+        assert (first["status"], first["batch_id"]) == ("stored", new)
+        assert client.post(INGEST, json=_ispindel_body(token)).json()["status"] == "ignored"
+    assert len(client.get(f"/batches/{new}/fermentation/readings").json()) == 1
+
+
 def test_the_dedupe_window_is_per_device(client, db_session):
     """Two devices on one batch must not silence each other."""
     batch_id = _make_batch(client)
@@ -597,6 +615,22 @@ def test_the_manual_path_is_unaffected_by_the_device_unique_index(client):
     assert len(readings) == 2
     assert all(r["source"] == "manual" for r in readings)
     assert all(r["device_id"] is None for r in readings)
+
+
+def test_moving_a_reading_onto_another_of_the_fermenter_is_a_409(client):
+    """#172: adding one there was a 409, moving one there a 500."""
+    batch_id = _make_batch(client)
+    device_id, _ = _make_device(client, batch_id=batch_id)
+    url = f"/batches/{batch_id}/fermentation/readings"
+    at = ["2026-10-21T12:00:00Z", "2026-10-21T13:00:00Z"]
+    ids = [
+        client.post(url, json={"timestamp": t, "gravity": 1.03, "device_id": device_id}).json()["id"]
+        for t in at
+    ]
+    moved = client.put(f"/fermentation/readings/{ids[1]}", json={"timestamp": at[0]})
+    assert moved.status_code == 409
+    assert "exact time" in moved.json()["detail"]
+    assert sorted(r["timestamp"] for r in client.get(url).json()) == at
 
 
 # --- rate limit ------------------------------------------------------------

@@ -25,7 +25,7 @@ defineProps<{
   readOnly?: boolean
 }>()
 
-defineEmits<{ done: []; undo: [] }>()
+defineEmits<{ done: []; undo: []; 'change-time': [doneAt: string] }>()
 </script>
 
 <template>
@@ -71,11 +71,12 @@ defineEmits<{ done: []; undo: [] }>()
   <MustStepDone
     v-if="record"
     label="Pitched"
-    :when="formatStepMoment(record.done_at)"
+    :done-at="record.done_at"
     :busy="busy"
     :read-only="readOnly"
     test-id="must-pitch"
     @undo="$emit('undo')"
+    @change-time="$emit('change-time', $event)"
   />
   <Button
     v-else-if="!readOnly"

@@ -34,6 +34,7 @@ defineEmits<{
   /** Record the step with this wait, in hours (0 for none). */
   record: [waitHours: number]
   undo: []
+  'change-time': [doneAt: string]
   /** An additive was added to the batch: read the batch again. */
   refetch: []
 }>()
@@ -70,6 +71,7 @@ const TEXTS: TreatAndWaitTexts = {
     :read-only="readOnly"
     @record="$emit('record', $event)"
     @undo="$emit('undo')"
+    @change-time="$emit('change-time', $event)"
     @refetch="$emit('refetch')"
   >
     <template #intro>

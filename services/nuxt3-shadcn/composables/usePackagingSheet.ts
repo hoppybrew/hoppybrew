@@ -95,9 +95,8 @@ export function usePackagingSheet(
 
   function applyReadySuggestion() {
     if (readyDateTouched.value) return
-    if (suggestedReadyDate.value) {
-      form.ready_to_drink_date = suggestedReadyDate.value
-    }
+    // No suggestion clears the one before it: "Not carbonated" has no wait (#175).
+    form.ready_to_drink_date = suggestedReadyDate.value || ''
   }
 
   const readyDateHint = computed(() =>

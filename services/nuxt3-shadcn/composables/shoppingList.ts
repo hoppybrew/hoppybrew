@@ -538,17 +538,39 @@ export function receiveAmountFor(
 }
 
 /**
+ * What a row's goods cost, and whether that is only an estimate (#129): the
+ * order's own cost, else what the shopping list expected, else the shop's
+ * price in the catalogue. 0 when nothing is known.
+ */
+export function receiveCostFor(
+  item: WantedItem,
+  product?: (PricedProduct & { currency?: string | null }) | null
+): { cost: number; estimated: boolean } {
+  const ordered = Number(item.order_cost ?? 0)
+  if (ordered > 0) return { cost: ordered, estimated: false }
+  const expected = Number(item.estimated_cost ?? 0)
+  if (expected > 0) return { cost: expected, estimated: true }
+  // The stock is valued in EUR, so a price in another currency says nothing here.
+  const inEuro = !product?.currency || product.currency === 'EUR'
+  const listed = product && product.price != null && inEuro
+    ? estimateWantedCost(product, item.quantity, item.unit)
+    : null
+  return listed != null && listed > 0 ? { cost: listed, estimated: true } : { cost: 0, estimated: false }
+}
+
+/**
  * Receive Order's form for a row. `product` is the row's catalogue product,
  * when it has one: a row counted in packs is pre-filled in the product's unit
- * (`receiveAmountFor`), and the order cost is spread over that amount.
+ * (`receiveAmountFor`), and its cost (`receiveCostFor`) is spread over that amount.
  */
 export const receiveFormFor = (item: WantedItem, product?: PricedProduct | null): ReceiveOrderInput => {
   const { quantity, unit } = receiveAmountFor(item, product)
+  const { cost } = receiveCostFor(item, product)
   return {
     received_quantity: quantity,
     unit,
     // To 8 places: 11.80 / 200 is 0.059, not 0.059000000000000004 in the box.
-    unit_cost: item.order_cost && quantity ? Math.round((item.order_cost / quantity) * 1e8) / 1e8 : 0,
+    unit_cost: cost && quantity ? Math.round((cost / quantity) * 1e8) / 1e8 : 0,
     lot_number: '',
     expiry_date: '',
     manufacture_date: '',
@@ -557,6 +579,25 @@ export const receiveFormFor = (item: WantedItem, product?: PricedProduct | null)
     create_stock_item: !item.stock_item_id,
     notes: '',
   }
+}
+
+/** One open line of an order, as Receive all shows and sends it (#129). */
+export interface ReceiveAllLine {
+  id: number
+  name: string
+  /** What is sent; null for a line that is not goods, which is only marked received. */
+  form: ReceiveOrderInput | null
+  cost: number
+  estimated: boolean
+}
+
+export const receiveAllLine = (item: WantedItem, goods: boolean): ReceiveAllLine => {
+  const product = item.linked_product ?? undefined
+  const { cost, estimated } = receiveCostFor(item, product)
+  const form = receiveFormFor(item, product)
+  // Kept with the purchase, so the stock's value is known for what it is.
+  if (estimated) form.notes = tx('The price is an estimate')
+  return { id: item.id, name: wantedItemName(item), form: goods ? form : null, cost, estimated }
 }
 
 export interface BulkOrderForm {

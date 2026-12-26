@@ -477,7 +477,8 @@ def apply_device_calibration(
     With a calibration saved, every reading of this device that has a tilt
     (``raw.angle``) gets the calibrated gravity and ``raw.calibrated`` is set.
     With none, each reading goes back to what the device sent
-    (``raw.gravity_received`` in ``raw.gravity_unit``). Either way the result
+    (``raw.gravity_received`` in ``raw.gravity_unit``), which can be no gravity
+    at all. Either way the result
     depends only on the stored raw values and the current calibration, so a
     second call changes nothing. Temperature, pH and manual readings are never
     touched. ``batch_id`` limits it to one batch.
@@ -502,9 +503,11 @@ def apply_device_calibration(
             gravity = calibration.fitted_sg(fit, raw.get("angle"))
         else:
             gravity = sg_from(raw.get("gravity_received"), raw.get("gravity_unit"))
-        if gravity is None:
+        if gravity is None and (fit is not None or not raw.get("calibrated")):
             skipped += 1
             continue
+        # Without a fit and with no gravity of the device's own, the reading
+        # had one only from the calibration: it goes back to none (#174).
         if fit is not None:
             raw["calibrated"] = True
         else:

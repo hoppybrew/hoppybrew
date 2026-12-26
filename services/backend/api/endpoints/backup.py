@@ -151,13 +151,23 @@ def create(body: BackupRequest, db: Session = Depends(get_db)):
     try:
         with guard.one_job():
             folder.tidy()
-            folder.remove(folder.work("ready"))
             path = folder.make("ready") / f"{name}.zip"
-            try:
+
+            def write():
                 path.touch(mode=0o600)
                 archive.write(
                     engine, path, folder.uploads(), product_pictures=body.product_pictures
                 )
+
+            try:
+                try:
+                    write()
+                except OSError:
+                    # The earlier ones may still be downloaded (#171), but not
+                    # at the cost of having no new one on a full disk.
+                    folder.remove(folder.work("ready"))
+                    folder.make("ready")
+                    write()
             except OSError:
                 folder.remove(path)
                 raise BackupError(messages.NO_SPACE, 507) from None
@@ -233,7 +243,10 @@ def look(
     try:
         contents = _check(path)
     except BackupError as error:
-        folder.remove(path)
+        # A full disk says nothing about the file: it can be looked at again
+        # once there is room, without sending it again (#170).
+        if error.status != 507:
+            folder.remove(path)
         raise _refusal(error) from None
     manifest = contents.manifest
     return BackupContents(

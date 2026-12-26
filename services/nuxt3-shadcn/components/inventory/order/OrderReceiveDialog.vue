@@ -7,7 +7,7 @@
  */
 import type { ReceiveOrderInput, WantedItem } from '~/composables/useInventoryLedger'
 import { orderItemName as getItemName } from '~/composables/orderDetail'
-import { shoppingListUnitChoices } from '~/composables/shoppingList'
+import { receiveCostFor, shoppingListUnitChoices } from '~/composables/shoppingList'
 
 defineProps<{ selectedItem: WantedItem | null }>()
 
@@ -45,6 +45,9 @@ const emit = defineEmits<{ submit: [] }>()
                 <div>
                     <Label>Unit Cost (€) *</Label>
                     <Input v-model.number="receiveForm.unit_cost" type="number" min="0" step="0.01" />
+                    <p v-if="selectedItem && receiveCostFor(selectedItem, selectedItem.linked_product).estimated" class="mt-1 text-xs text-muted-foreground" data-testid="receive-cost-estimated">
+                        Estimated from the shop's price. Correct it when the invoice says otherwise.
+                    </p>
                 </div>
                 <div class="grid grid-cols-2 gap-4">
                     <div>

@@ -15,7 +15,7 @@ import { Button } from '@/components/ui/button'
 import BrewDayVolumePrompt from '@/components/batch/BrewDayVolumePrompt.vue'
 import MustStepDone from '@/components/batch/must/MustStepDone.vue'
 import type { BrewDayState, BrewDayWorkflowBatch } from '@/composables/brewDay'
-import { formatStepMoment, type BatchStepRecord } from '@/lib/batchSteps'
+import type { BatchStepRecord } from '@/lib/batchSteps'
 import {
   PRESERVATIVE_WARNING,
   isLitres,
@@ -36,7 +36,7 @@ const props = defineProps<{
   readOnly?: boolean
 }>()
 
-defineEmits<{ done: []; undo: [] }>()
+defineEmits<{ done: []; undo: []; 'change-time': [doneAt: string] }>()
 
 const preservativeJuices = computed(() => juicesWithPreservatives(props.rows))
 
@@ -115,11 +115,12 @@ const strengthOf = (row: BatchMustRow) => {
     <MustStepDone
       v-if="record"
       label="Must ready"
-      :when="formatStepMoment(record.done_at)"
+      :done-at="record.done_at"
       :busy="busy"
       :read-only="readOnly"
       test-id="must-prepare"
       @undo="$emit('undo')"
+      @change-time="$emit('change-time', $event)"
     />
     <Button
       v-else-if="!readOnly"

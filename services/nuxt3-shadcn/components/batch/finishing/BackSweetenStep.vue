@@ -26,7 +26,7 @@ import { failureReason } from '@/composables/useBatchIngredientRows'
 import { useCalculatorRequest } from '@/composables/useCalculatorRequest'
 import { useInventory } from '@/composables/useInventory'
 import { useToast } from '@/composables/useToast'
-import { formatCountdown, formatStepMoment, type BatchStepRecord } from '@/lib/batchSteps'
+import { formatCountdown, type BatchStepRecord } from '@/lib/batchSteps'
 import {
   DEFAULT_JUICE_SG,
   SWEETENER_KINDS,
@@ -71,6 +71,7 @@ const emit = defineEmits<{
   /** Record the step, or change its record, with these measurements. */
   record: [measurements: BackSweetenMeasurements]
   undo: []
+  'change-time': [doneAt: string]
   /** A sweetener was added or removed: read the batch again. */
   refetch: []
 }>()
@@ -594,11 +595,12 @@ const stabiliseCountdown = computed(() => formatCountdown(props.stabiliseRemaini
     <template v-if="record">
       <MustStepDone
         label="Back-sweetened"
-        :when="formatStepMoment(record.done_at)"
+        :done-at="record.done_at"
         :busy="busy"
         :read-only="readOnly"
         test-id="back-sweeten"
         @undo="$emit('undo')"
+        @change-time="$emit('change-time', $event)"
       />
       <Button
         v-if="!readOnly && measurementsChanged"

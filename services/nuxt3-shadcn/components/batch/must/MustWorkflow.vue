@@ -119,6 +119,12 @@ async function markDone(key: string, waitHours?: number) {
   // On to the next step, unless this one now has a countdown to watch.
   if (!(saved.wait_until && waitRemainingMs(saved, Date.now()) > 0)) openOnly(currentStep())
 }
+/** Another moment for a recorded step; its wait keeps its length and ends accordingly. */
+async function changeTime(key: string, doneAt: string) {
+  const waitEnds = waitEndsOn(doneAt, recordOf(key)?.wait_hours)
+  const saved = await record({ step_key: key, done_at: doneAt, ...(waitEnds ? { wait_ends_on: waitEnds } : {}) })
+  if (saved) emit('steps-changed')
+}
 async function takeBack(key: string) {
   if (await undo(key)) emit('steps-changed')
 }
@@ -205,6 +211,7 @@ defineExpose({ steps })
         :read-only="readOnly"
         @done="markDone(step.key)"
         @undo="takeBack(step.key)"
+        @change-time="(at) => changeTime(step.key, at)"
       />
       <MustTreatStep
         v-else-if="step.key === 'treat_must'"
@@ -219,6 +226,7 @@ defineExpose({ steps })
         :read-only="readOnly"
         @record="(hours) => markDone(step.key, hours)"
         @undo="takeBack(step.key)"
+        @change-time="(at) => changeTime(step.key, at)"
         @refetch="emit('refetch')"
       />
       <MustPitchStep
@@ -232,6 +240,7 @@ defineExpose({ steps })
         :read-only="readOnly"
         @done="markDone(step.key)"
         @undo="takeBack(step.key)"
+        @change-time="(at) => changeTime(step.key, at)"
       />
       <BrewDayCleaningPhase
         v-else-if="step.key === 'cleaning'"
