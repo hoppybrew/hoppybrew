@@ -18,7 +18,6 @@ import {
   recipeEditStyleId,
   type RecipeEditForm,
 } from '~/composables/recipeDetail'
-import { useBatches } from '~/composables/useBatches'
 import { detectRecipeCharacter } from '~/composables/useRecipeCharacter'
 import { useRecipeImageDialog } from '~/composables/useRecipeImageDialog'
 import { normalizeRecipePayload } from '~/composables/useRecipes'

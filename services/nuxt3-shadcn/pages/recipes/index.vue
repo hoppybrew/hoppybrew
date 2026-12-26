@@ -47,7 +47,6 @@ import {
 } from '@/components/ui/select'
 import type { Recipe } from '@/composables/useRecipes'
 import { isRenderableImageUrl } from '@/composables/useRecipeImage'
-import { useBatches } from '@/composables/useBatches'
 import { useBeverageTypeFilter } from '@/composables/useBeverageTypeFilter'
 import RecipeListMenu from '@/components/recipe/RecipeListMenu.vue'
 import BeverageTypeBadge from '@/components/BeverageTypeBadge.vue'
