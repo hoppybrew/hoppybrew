@@ -13,6 +13,8 @@ import BatchTasteSheet from '@/components/batch/BatchTasteSheet.vue'
 import FlavourChips from '@/components/flavour/FlavourChips.vue'
 import { Button } from '@/components/ui/button'
 import { useBatchTastings } from '@/composables/useBatchTastings'
+import { useBeverageNoun } from '@/composables/useBeverageNoun'
+import { drinkOf } from '@/lib/flavours'
 import { tastedText } from '@/lib/flavours/tasted'
 import { tastingDate, type Tasting } from '@/lib/tastings'
 
@@ -29,6 +31,7 @@ const emit = defineEmits<{
 
 /** Shown before "Show all". */
 const FEW = 4
+const { type } = useBeverageNoun()
 
 const { tastings, latest, loaded, loadError, load } = useBatchTastings(() => props.batchId)
 onMounted(load)
@@ -92,7 +95,7 @@ function onSaved() {
           />
         </button>
         <div v-if="isOpen(tasting)" :id="`tasting-${tasting.id}-body`" class="space-y-2 pb-3">
-          <FlavourChips v-if="tasting.flavours.length" :flavours="tasting.flavours" />
+          <FlavourChips v-if="tasting.flavours.length" :flavours="tasting.flavours" :drink="drinkOf(type)" />
           <p v-if="tasting.notes" class="whitespace-pre-line text-sm" data-testid="tasting-notes">{{ tasting.notes }}</p>
           <Button
             v-if="canEdit"

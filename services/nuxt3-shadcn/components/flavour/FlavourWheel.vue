@@ -1,6 +1,6 @@
 <script setup lang="ts">
 /**
- * The flavour wheel: where a flavour comes from in the middle, then its
+ * The flavour wheel of one drink: where a flavour comes from in the middle, then its
  * group, then the flavour. Our own drawing in SVG; `lib/flavours/wheel.ts`
  * has the geometry and `lib/flavours/palette.ts` the colours.
  *
@@ -16,20 +16,23 @@
  *
  * With `expected` it is the wheel of one beer: the flavours to expect are lit,
  * further out for a stronger one, the rest is faded, and a dot marks what was
- * tasted. Without it, nothing of that is drawn. `original` outlines a second
+ * tasted. Without it, nothing of that is drawn. An expected flavour that this
+ * wheel does not have is not drawn either; the list beside it has them all. `original` outlines a second
  * beer over it: the one this is a version of.
  */
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
-import { FLAVOUR_SOURCES, VERDICTS, flavourByKey } from '@/lib/flavours'
+import { VERDICTS, flavourIn, sourcesOf, type FlavourDrink } from '@/lib/flavours'
 import { STRENGTHS, STRENGTH_LABEL, strengthLevel } from '@/lib/flavours/expected/strength'
 import type { FlavourStrength } from '@/lib/flavours/expected/types'
 import { fadedFill, inkOn, inkOverLit, litFill, segmentFill } from '@/lib/flavours/palette'
-import { HALF, LINE_HEIGHT, OUTER, WHEEL_NODES, anglesFor, arcPath, fontPixels, labelFor, litOuter, mixAngles, pointAt, ringsFor, splitName, type Angles, type WheelNode, type WheelRing } from '@/lib/flavours/wheel'
+import { HALF, LINE_HEIGHT, OUTER, anglesFor, arcPath, fontPixels, labelFor, litOuter, mixAngles, nodesOf, pointAt, ringsFor, splitName, type Angles, type WheelNode, type WheelRing } from '@/lib/flavours/wheel'
 import { useDarkMode } from '@/composables/useDarkMode'
 import { tx } from '@/lib/translate'
 import { plural } from '@/lib/plural'
 
-const props = defineProps<{
+const props = withDefaults(defineProps<{
+  /** Whose wheel. It does not change while it is shown: give it a `key`. */
+  drink?: FlavourDrink
   /** The flavour whose card is open. */
   selected?: string | null
   /** Light these flavours, each by its strength, and fade the rest. */
@@ -38,12 +41,15 @@ const props = defineProps<{
   tasted?: readonly string[] | null
   /** The flavours of the beer this one is made from. Read only with `expected`. */
   original?: Readonly<Record<string, FlavourStrength>> | null
-}>()
+}>(), { drink: 'beer', selected: null, expected: null, tasted: null, original: null })
 const emit = defineEmits<{ select: [key: string] }>()
 /** The source that fills the circle, or null for the whole wheel. */
 const zoom = defineModel<string | null>('zoom', { default: null })
 
 const { isDark } = useDarkMode()
+
+const sources = sourcesOf(props.drink)
+const nodes = nodesOf(props.drink)
 
 // --- Size -------------------------------------------------------------------
 
@@ -66,7 +72,7 @@ const compact = computed(() => width.value < 480)
 
 // --- Zoom -------------------------------------------------------------------
 
-const angles = ref(anglesFor(zoom.value))
+const angles = ref(anglesFor(zoom.value, props.drink))
 /** 0 is the whole wheel, 1 is zoomed in: the middle grows and the source ring goes. */
 const depth = ref(zoom.value ? 1 : 0)
 let frame = 0
@@ -76,7 +82,7 @@ const calm = () =>
 
 watch(zoom, (key) => {
   const from = angles.value
-  const to = anglesFor(key)
+  const to = anglesFor(key, props.drink)
   const startDepth = depth.value
   const endDepth = key ? 1 : 0
   cancelAnimationFrame(frame)
@@ -102,7 +108,7 @@ onBeforeUnmount(() => {
 
 const rings = computed(() => ringsFor(depth.value, compact.value))
 const middle = computed(() => rings.value.source[0])
-const zoomedSource = computed(() => FLAVOUR_SOURCES.find((source) => source.key === zoom.value) ?? null)
+const zoomedSource = computed(() => sources.find((source) => source.key === zoom.value) ?? null)
 
 // --- Segments ---------------------------------------------------------------
 
@@ -125,13 +131,13 @@ interface Segment {
 
 /** The flavours under a segment of the inner rings, itself for a flavour. */
 const under = (node: WheelNode) =>
-  WHEEL_NODES.filter((other) => other.ring === 'flavour' && other.start >= node.start - 1e-9 && other.end <= node.end + 1e-9)
+  nodes.filter((other) => other.ring === 'flavour' && other.start >= node.start - 1e-9 && other.end <= node.end + 1e-9)
 const isTasted = (key: string) => !!props.expected && !!props.tasted?.includes(key)
 
 /** What a screen reader says, and the tooltip's lines. */
 function describe(node: WheelNode): { name: string; line: string; verdict: string } {
   if (node.ring === 'flavour') {
-    const flavour = flavourByKey(node.key)
+    const flavour = flavourIn(node.key, props.drink)
     if (props.expected) {
       const strength = props.expected[node.key]
       const word = (one: FlavourStrength | undefined) => (one ? STRENGTH_LABEL[one].toLowerCase() : tx('not expected'))
@@ -141,7 +147,7 @@ function describe(node: WheelNode): { name: string; line: string; verdict: strin
     }
     return { name: node.name, line: flavour?.like ?? '', verdict: node.verdict ? VERDICTS[node.verdict].label : '' }
   }
-  const source = FLAVOUR_SOURCES.find((entry) => entry.key === node.sourceKey)
+  const source = sources.find((entry) => entry.key === node.sourceKey)
   const flavours = under(node)
   const count = flavours.length
   if (props.expected) {
@@ -152,7 +158,7 @@ function describe(node: WheelNode): { name: string; line: string; verdict: strin
 }
 
 const segments = computed<Segment[]>(() =>
-  WHEEL_NODES.flatMap((node) => {
+  nodes.flatMap((node) => {
     const at = angles.value.get(node.id) as Angles
     const [inner, outer] = rings.value[node.ring]
     // On the way back the source ring is there from the start: it takes the focus.
@@ -203,7 +209,7 @@ async function zoomTo(key: string | null) {
   tip.value = null
   zoom.value = key
   // The keyboard goes along: to the first flavour of the source, or back to it.
-  const goal = key ? WHEEL_NODES.find((node) => node.ring === 'flavour' && node.sourceKey === key)?.id : left ? `source:${left}` : null
+  const goal = key ? nodes.find((node) => node.ring === 'flavour' && node.sourceKey === key)?.id : left ? `source:${left}` : null
   if (goal) current.value = goal
   if (!box.value?.contains(document.activeElement)) return
   await nextTick()
@@ -213,7 +219,7 @@ async function zoomTo(key: string | null) {
 // --- Keyboard ---------------------------------------------------------------
 
 /** The one segment in the tab order. */
-const current = ref<string>(`source:${FLAVOUR_SOURCES[0].key}`)
+const current = ref<string>(`source:${sources[0].key}`)
 const buttons = computed(() => segments.value.map((segment) => segment.node).filter(isButton))
 const tabStop = computed(() => (buttons.value.some((node) => node.id === current.value) ? current.value : buttons.value[0]?.id))
 
@@ -407,7 +413,7 @@ function onFocus(event: FocusEvent, node: WheelNode) {
 
     <!-- The colours by name, for a segment too narrow to write in; each zooms. -->
     <ul v-if="!expected" class="mt-3 flex flex-wrap justify-center gap-1.5" aria-label="Where a flavour comes from" data-testid="flavour-wheel-sources">
-      <li v-for="source in FLAVOUR_SOURCES" :key="source.key">
+      <li v-for="source in sources" :key="source.key">
         <button
           type="button"
           class="inline-flex min-h-8 items-center gap-1.5 rounded-md border px-2 py-1 text-xs hover:bg-muted"

@@ -349,6 +349,24 @@ describe('JournalSheet', () => {
     expect(journal.save).toHaveBeenLastCalledWith('e', { flavours: [] })
   })
 
+  it('opens the wheel of what it is, and asks nothing about the hops of a wine', async () => {
+    await sheet(drink({ drink_name: 'Riesling' }))
+    expect(wrapper.find('#journal-hops').exists()).toBe(true)
+    await wrapper.get(id('type-wine')).trigger('click')
+    expect(wrapper.find('#journal-hops').exists()).toBe(false)
+    expect(wrapper.find('#journal-ibu').exists()).toBe(false)
+    expect(wrapper.get('label[for="journal-brewery"]').text()).toBe('Winery')
+    await wait()
+    expect(journal.save).toHaveBeenLastCalledWith('e', { beverage_type: 'wine' })
+    await wrapper.get(id('pick')).trigger('click')
+    expect(wrapper.findComponent('[data-testid="picker"]' as any).attributes('drink')).toBe('wine')
+  })
+
+  it('keeps the hops that were written down before it was a wine', async () => {
+    await sheet(drink({ drink_name: 'Mix', beverage_type: 'wine', hops: 'Saaz' }))
+    expect((wrapper.get('#journal-hops').element as HTMLInputElement).value).toBe('Saaz')
+  })
+
   it('shows a photo large, says what it is of, and deletes it', async () => {
     journal.waitingPicture.mockResolvedValue(new ArrayBuffer(4))
     await sheet(drink({ drink_name: 'Pils', photos: [photo('here', { thumb: new ArrayBuffer(1), problem: 'Too large.' }), photo('there')] }))

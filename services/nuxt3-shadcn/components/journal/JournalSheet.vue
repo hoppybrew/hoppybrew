@@ -30,7 +30,7 @@ import JournalRead from '@/components/journal/JournalRead.vue'
 import { calendarDay } from '@/composables/calendarDay'
 import { useJournal } from '@/composables/useJournal'
 import { useJournalReading } from '@/composables/useJournalReading'
-import { flavourName } from '@/lib/flavours'
+import { DRINKS, FLAVOUR_DRINKS, drinkOf, flavourName } from '@/lib/flavours'
 import type { FlavourStrength as Strength } from '@/lib/flavours/tasted'
 import {
   DRINK_AGAIN,
@@ -97,6 +97,10 @@ const moment = ref<string | null>(null)
 const read = computed(() => readForm(form.value, moment.value))
 const photos = computed(() => props.entry?.photos ?? [])
 const empty = computed(() => !saysSomething(read.value.fields, photos.value.length))
+/** Wine and whisky have no hops: their boxes only show what is already in them. */
+const hopped = computed(() => form.value.beverage_type !== 'wine' && form.value.beverage_type !== 'whisky')
+/** The style catalogue is of beer and cider. */
+const styleIdeas = computed(() => (hopped.value ? props.styles : []))
 const takenOver = computed(() => picking.value || viewing.value !== null)
 
 function start() {
@@ -106,7 +110,7 @@ function start() {
   moment.value = entry ? entry.tasted_at : new Date().toISOString()
   form.value = formOf(entry ?? { ...noFields(), tasted_at: moment.value })
   before = entry ? read.value.fields : {}
-  more.value = !!entry && !!(entry.brewery || entry.style || entry.abv !== null || entry.ibu !== null || entry.hops || entry.beverage_type)
+  more.value = !!entry && !!(entry.brewery || entry.style || entry.abv !== null || entry.ibu !== null || entry.hops)
   picking.value = false
   confirming.value = false
   viewing.value = null
@@ -279,7 +283,7 @@ async function dropEntry() {
       </AlertDialogHeader>
 
       <div ref="body" data-testid="journal-sheet">
-        <FlavourPicker v-if="picking" v-model="form.flavours" class="py-4" />
+        <FlavourPicker v-if="picking" v-model="form.flavours" :drink="drinkOf(form.beverage_type)" class="py-4" />
 
         <div v-else-if="viewed" class="space-y-4 py-4" data-testid="journal-viewer">
           <div class="overflow-auto rounded-md border bg-muted" :class="large ? 'max-h-[70dvh]' : ''">
@@ -373,6 +377,26 @@ async function dropEntry() {
             <p v-if="empty" class="text-xs text-muted-foreground" data-testid="journal-empty">A name, a comment or a photo is needed to keep it.</p>
           </div>
 
+          <!-- Before the flavours: it decides which wheel they come from. -->
+          <div class="space-y-2">
+            <p id="journal-type" class="text-sm font-medium leading-none">What is it?</p>
+            <div class="grid grid-cols-2 gap-2 sm:grid-cols-4" role="group" aria-labelledby="journal-type">
+              <Button
+                v-for="type in FLAVOUR_DRINKS"
+                :key="type"
+                type="button"
+                class="h-11"
+                :variant="form.beverage_type === type ? 'default' : 'outline'"
+                :aria-pressed="form.beverage_type === type"
+                :data-testid="`journal-type-${type}`"
+                @click="form.beverage_type = form.beverage_type === type ? null : type"
+              >
+                <Icon :name="DRINKS[type].icon" class="mr-2 h-4 w-4" aria-hidden="true" />
+                {{ DRINKS[type].name }}
+              </Button>
+            </div>
+          </div>
+
           <div class="space-y-2">
             <p id="journal-again" class="text-sm font-medium leading-none">Drink it again?</p>
             <div class="grid grid-cols-3 gap-2" role="group" aria-labelledby="journal-again">
@@ -464,48 +488,34 @@ async function dropEntry() {
               data-testid="journal-more"
               @click="more = !more"
             >
-              Brewery, style, ABV and more
+              {{ DRINKS[drinkOf(form.beverage_type)].maker }}, style, ABV and more
               <Icon name="lucide:chevron-down" class="h-4 w-4 transition-transform" :class="{ 'rotate-180': more }" aria-hidden="true" />
             </button>
             <div v-show="more" id="journal-more" class="space-y-4">
-              <div class="grid grid-cols-2 gap-2" role="group" aria-label="Beer or cider">
-                <Button
-                  v-for="type in (['beer', 'cider'] as const)"
-                  :key="type"
-                  type="button"
-                  class="h-11 capitalize"
-                  :variant="form.beverage_type === type ? 'default' : 'outline'"
-                  :aria-pressed="form.beverage_type === type"
-                  :data-testid="`journal-type-${type}`"
-                  @click="form.beverage_type = form.beverage_type === type ? null : type"
-                >
-                  {{ type }}
-                </Button>
-              </div>
               <div class="space-y-2">
-                <Label for="journal-brewery">Brewery</Label>
+                <Label for="journal-brewery">{{ DRINKS[drinkOf(form.beverage_type)].maker }}</Label>
                 <Input id="journal-brewery" v-model="form.brewery" class="h-11" maxlength="200" autocomplete="off" data-testid="journal-brewery" />
               </div>
               <div class="space-y-2">
                 <Label for="journal-style">Style</Label>
                 <Input id="journal-style" v-model="form.style" class="h-11" maxlength="120" autocomplete="off" list="journal-styles" data-testid="journal-style" />
                 <datalist id="journal-styles">
-                  <option v-for="style in styles" :key="style" :value="style" />
+                  <option v-for="style in styleIdeas" :key="style" :value="style" />
                 </datalist>
               </div>
-              <div class="grid grid-cols-2 gap-4">
+              <div class="grid gap-4" :class="hopped || form.ibu ? 'grid-cols-2' : ''">
                 <div class="space-y-2">
                   <Label for="journal-abv">ABV %</Label>
                   <Input id="journal-abv" v-model="form.abv" class="h-11" inputmode="decimal" autocomplete="off" :aria-invalid="!!read.problems.abv" data-testid="journal-abv" />
                   <p v-if="read.problems.abv" class="text-xs text-destructive" role="alert">{{ read.problems.abv }}</p>
                 </div>
-                <div class="space-y-2">
+                <div v-if="hopped || form.ibu" class="space-y-2">
                   <Label for="journal-ibu">Bitterness (IBU)</Label>
                   <Input id="journal-ibu" v-model="form.ibu" class="h-11" inputmode="decimal" autocomplete="off" :aria-invalid="!!read.problems.ibu" data-testid="journal-ibu" />
                   <p v-if="read.problems.ibu" class="text-xs text-destructive" role="alert">{{ read.problems.ibu }}</p>
                 </div>
               </div>
-              <div class="space-y-2">
+              <div v-if="hopped || form.hops" class="space-y-2">
                 <Label for="journal-hops">Hops</Label>
                 <Input id="journal-hops" v-model="form.hops" class="h-11" maxlength="500" autocomplete="off" data-testid="journal-hops" />
               </div>

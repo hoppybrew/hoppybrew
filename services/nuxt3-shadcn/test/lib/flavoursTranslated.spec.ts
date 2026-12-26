@@ -1,5 +1,5 @@
 /**
- * The flavour wheel in every language it was translated to: names are longer
+ * The flavour wheels in every language they were translated to: names are longer
  * than in English, and the segments are not.
  */
 import { readFileSync } from 'node:fs'
@@ -8,6 +8,8 @@ import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
 import { LANGUAGES } from '@/lib/translate'
 
 const codes = LANGUAGES.map((language) => language.code).filter((code) => code !== 'en')
+
+const DRINKS = ['beer', 'cider', 'wine', 'whisky'] as const
 
 /** A few words per language that somebody would type, and what they mean. */
 const TYPED: Record<string, Record<string, string>> = {
@@ -34,8 +36,9 @@ describe.each(codes)('the flavour wheel in %s', (code) => {
   })
 
   it('names every flavour differently', () => {
-    const names = lib.FLAVOURS.map((flavour) => flavour.name)
-    expect(names.filter((name, i) => names.indexOf(name) !== i)).toEqual([])
+    const names = new Map(lib.FLAVOUR_DRINKS.flatMap((drink) => lib.flavoursOf(drink).map(({ key, name }) => [key, name] as const)))
+    const all = [...names.values()]
+    expect(all.filter((name, i) => all.indexOf(name) !== i)).toEqual([])
   })
 
   it('finds a flavour by the words of that language', () => {
@@ -43,13 +46,13 @@ describe.each(codes)('the flavour wheel in %s', (code) => {
     expect(Object.fromEntries(found)).toEqual(TYPED[code])
   })
 
-  it('writes the names in the segments, with a short one where it is needed', () => {
+  it.each(DRINKS)('writes the names of %s in the segments, with a short one where it is needed', (drink) => {
     const missing: string[] = []
     for (const [width, compact] of [[510, false], [300, true]] as const) {
-      for (const zoom of [null, ...lib.FLAVOUR_SOURCES.map((source) => source.key)]) {
-        const angles = wheel.anglesFor(zoom)
+      for (const zoom of [null, ...lib.sourcesOf(drink).map((source) => source.key)]) {
+        const angles = wheel.anglesFor(zoom, drink)
         const rings = wheel.ringsFor(zoom ? 1 : 0, compact)
-        for (const node of wheel.WHEEL_NODES) {
+        for (const node of wheel.nodesOf(drink)) {
           const at = angles.get(node.id)!
           const [inner, outer] = rings[node.ring]
           const pixels = wheel.fontPixels(node.ring, zoom !== null, compact)
@@ -59,7 +62,7 @@ describe.each(codes)('the flavour wheel in %s', (code) => {
         }
       }
     }
-    // English leaves four slivers without a name; the tooltip has them all.
-    expect(missing.length, missing.join('\n')).toBeLessThanOrEqual(4)
+    // English leaves four slivers of beer without a name; the tooltip has them all.
+    expect(missing.length, missing.join('\n')).toBeLessThanOrEqual(drink === 'beer' ? 4 : 1)
   })
 })

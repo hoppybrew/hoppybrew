@@ -1,5 +1,5 @@
 /**
- * The colours of the flavour wheel, one hue for each source.
+ * The colours of the flavour wheels, one hue for each source.
  *
  * Checked, not picked by eye: in this order round the circle every pair of
  * neighbours can be told apart in both themes, also with red-green colour
@@ -25,6 +25,20 @@ export const SOURCE_HUES: Readonly<Record<string, Hue>> = {
   water: hue('water'),
   'wood-alcohol': hue('stageBrewing'),
   mouthfeel: hue('stageConditioning'),
+  // Cider; its yeast, faults and mouthfeel are those of beer.
+  apples: hue('hop'),
+  added: hue('extra'),
+  wood: hue('malt'),
+  // Wine.
+  fruit: hue('extra'),
+  plants: hue('hop'),
+  winemaking: hue('yeast'),
+  time: hue('malt'),
+  // Whisky.
+  grain: hue('malt'),
+  smoke: hue('neutral'),
+  still: hue('yeast'),
+  cask: hue('stageBrewing'),
 }
 
 /** What the outer rings are mixed with: the card they lie on, light and dark. */

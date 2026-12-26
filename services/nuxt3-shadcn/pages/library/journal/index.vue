@@ -202,7 +202,7 @@ const exportUrl = computed(
   <ListPage
     :title="trip ?? 'Tasting Journal'"
     :icon="trip ? 'lucide:map-pin' : 'lucide:notebook-pen'"
-    :description="trip || entries.length ? undefined : 'Beers and ciders you try somewhere else. Only you can see this.'"
+    :description="trip || entries.length ? undefined : 'Beer, cider, wine and whisky you try somewhere else. Only you can see this.'"
     :count="trip ? undefined : count"
     :loading="!loaded"
     loading-label="Opening your journal…"

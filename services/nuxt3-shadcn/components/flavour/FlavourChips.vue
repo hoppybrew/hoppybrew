@@ -9,15 +9,19 @@
 import { ref } from 'vue'
 import { Icon } from '#components'
 import FlavourCardDialog from '@/components/flavour/FlavourCardDialog.vue'
-import { VERDICTS, flavourByKey, flavourName } from '@/lib/flavours'
+import { VERDICTS, flavourByKey, flavourName, type FlavourDrink } from '@/lib/flavours'
 import { strengthWord, type TastedFlavour } from '@/lib/flavours/tasted'
 
-defineProps<{ flavours: readonly TastedFlavour[] }>()
+const { drink = 'beer' } = defineProps<{
+  flavours: readonly TastedFlavour[]
+  /** What was tasted: a fault in one drink is welcome in another. */
+  drink?: FlavourDrink
+}>()
 
 const opened = ref<string | null>(null)
 /** A fault is marked with the same icon as in the list. */
 const markOf = (key: string) => {
-  const flavour = flavourByKey(key)
+  const flavour = flavourByKey(key, drink)
   return flavour && flavour.verdict === 'fault' ? VERDICTS.fault : null
 }
 </script>
@@ -49,6 +53,6 @@ const markOf = (key: string) => {
         </span>
       </li>
     </ul>
-    <FlavourCardDialog v-model:flavour="opened" />
+    <FlavourCardDialog v-model:flavour="opened" :drink="drink" />
   </div>
 </template>

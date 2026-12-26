@@ -145,7 +145,7 @@ def test_what_the_database_itself_guards(seeded):
 
     add(client_id="a", abv=5, ibu=0, beverage_type="cider", drink_again="maybe")
     for bad in (
-        {"client_id": "a"}, {"beverage_type": "wine"}, {"drink_again": "?"},
+        {"client_id": "a"}, {"beverage_type": "mead"}, {"drink_again": "?"},
         {"abv": 101}, {"abv": float("nan")}, {"ibu": -1},
     ):
         with pytest.raises(IntegrityError):

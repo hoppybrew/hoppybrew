@@ -19,6 +19,8 @@ const jiti = createJiti(import.meta.url, { alias: { '@': root } })
 const { translateTree } = await jiti.import('../i18n/templates.ts')
 const { FINDER_FIELDS, FLAVOUR_FIELDS, textsOf } = await jiti.import('../lib/translateContent.ts')
 const { FLAVOUR_SOURCES } = await jiti.import('../lib/flavours/data.ts')
+const { MORE_FLAVOURS } = await jiti.import('../lib/flavours/more.ts')
+const { DRINK_WHEELS } = await jiti.import('../lib/flavours/index.ts')
 const { SERVER_TEXTS } = await jiti.import('../lib/translateServer.ts')
 const { FINDER_CONTENT } = await jiti.import('../lib/flavours/finder.ts')
 
@@ -81,19 +83,26 @@ const fromScript = (source, found) => {
   visit(babelParse(source, { sourceType: 'module', plugins: ['typescript'] }).program.body)
 }
 
+/** The content of the flavour wheels, by the file it is in. */
+const FLAVOUR_CONTENT = {
+  'lib/flavours/data.ts': FLAVOUR_SOURCES,
+  'lib/flavours/more.ts': MORE_FLAVOURS,
+  ...Object.fromEntries(Object.entries(DRINK_WHEELS).map(([drink, wheel]) => [`lib/flavours/wheels/${drink}.ts`, wheel])),
+}
+
 /**
- * What a language may add to the flavour wheel: a short name for a narrow
+ * What a language may add to the flavour wheels: a short name for a narrow
  * segment, and more words to find a flavour by, with commas. Never missing.
  */
-export const OPTIONAL = new Set(
-  FLAVOUR_SOURCES.flatMap((source) => [
+export const OPTIONAL = new Set([
+  ...[FLAVOUR_SOURCES, ...Object.values(DRINK_WHEELS)].flat().flatMap((source) => [
     `${source.name}##short`,
-    ...source.groups.flatMap((group) => [
-      `${group.name}##short`,
-      ...group.flavours.flatMap((flavour) => [`${flavour.name}##short`, `${flavour.key}##synonyms`]),
-    ]),
-  ])
-)
+    ...source.groups.map((group) => `${group.name}##short`),
+  ]),
+  ...[...FLAVOUR_SOURCES.flatMap((source) => source.groups.flatMap((group) => group.flavours)), ...MORE_FLAVOURS].flatMap(
+    (flavour) => [`${flavour.name}##short`, `${flavour.key}##synonyms`]
+  ),
+])
 
 let collected = null
 /** Every text of the app, with the files that show it. Read once: the Vue parser keeps the tree this changes. */
@@ -101,7 +110,9 @@ export const collectTexts = () => (collected ??= readTexts())
 
 const readTexts = () => {
   const texts = new Map(BY_VALUE.map((word) => [word, new Set()]))
-  for (const text of textsOf(FLAVOUR_SOURCES, FLAVOUR_FIELDS)) texts.set(text, new Set(['lib/flavours/data.ts']))
+  for (const [file, content] of Object.entries(FLAVOUR_CONTENT)) {
+    for (const text of textsOf(content, FLAVOUR_FIELDS)) texts.set(text, (texts.get(text) ?? new Set()).add(file))
+  }
   for (const text of textsOf(FINDER_CONTENT, FINDER_FIELDS)) texts.set(text, new Set(['lib/flavours/finder.ts']))
   for (const text of SERVER_TEXTS) texts.set(text, new Set(['lib/translateServer.ts']))
   for (const file of SOURCES.flatMap((source) => filesIn(join(root, source)))) {

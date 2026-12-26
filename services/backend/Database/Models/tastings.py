@@ -16,13 +16,13 @@ from sqlalchemy.orm import relationship
 from database import Base
 from Database.enums import (
     BEVERAGE_TYPE_LENGTH,
-    BEVERAGE_TYPES,
     DRINK_AGAIN,
     DRINK_AGAIN_LENGTH,
     PHOTO_KIND_LENGTH,
     PHOTO_KINDS,
     TASTE_RATING_MAX,
     TASTE_RATING_MIN,
+    TASTED_DRINKS,
     nullable_between,
     nullable_in_list,
 )
@@ -55,7 +55,7 @@ class Tasting(Base):
             name="ck_tastings_rating",
         ),
         CheckConstraint(
-            nullable_in_list("beverage_type", BEVERAGE_TYPES),
+            nullable_in_list("beverage_type", TASTED_DRINKS),
             name="ck_tastings_beverage_type",
         ),
         CheckConstraint(

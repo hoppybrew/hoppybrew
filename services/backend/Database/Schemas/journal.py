@@ -9,7 +9,8 @@ from Database.flavours import readable_tasted_flavours
 from Database.Schemas.strict_input import InputBound, Percentage, WriteModel
 from Database.Schemas.tastings import TASTING_EXAMPLE, TastedFlavour, TastingWrite
 
-BeverageType = Literal["beer", "cider"]
+#: ``Database.enums.TASTED_DRINKS``.
+TastedDrink = Literal["beer", "cider", "wine", "whisky"]
 DrinkAgain = Literal["yes", "maybe", "no"]
 PhotoKind = Literal["bottle", "label", "tap_list", "other"]
 
@@ -47,7 +48,7 @@ class JournalEntryWrite(TastingWrite):
     """The fields of an entry. Only the keys that are sent change."""
 
     notes: Optional[str] = Field(None, max_length=NOTES_MAX)
-    beverage_type: Optional[BeverageType] = None
+    beverage_type: Optional[TastedDrink] = None
     drink_name: _line(200) = None
     brewery: _line(200) = None
     style: _line(120) = Field(None, description="Free text")

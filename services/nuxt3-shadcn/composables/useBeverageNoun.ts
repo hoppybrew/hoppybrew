@@ -20,6 +20,8 @@ export function provideBeverageType(type: () => string | null | undefined): void
 }
 
 export interface BeverageNoun {
+  /** The stored type itself; undefined outside a batch page. */
+  type: ComputedRef<string | null | undefined>
   /** "beer", "cider": inside a sentence. */
   noun: ComputedRef<string>
   /** "Beer", "Cider": at the start of a label. */
@@ -30,5 +32,5 @@ export function useBeverageNoun(): BeverageNoun {
   const type = inject(BEVERAGE_TYPE, null)
   const noun = computed(() => beverageNoun(type?.value))
   const Noun = computed(() => noun.value.charAt(0).toUpperCase() + noun.value.slice(1))
-  return { noun, Noun }
+  return { type: computed(() => type?.value), noun, Noun }
 }

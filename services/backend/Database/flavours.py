@@ -1,7 +1,7 @@
 """The flavours a tasting may name (``tastings.flavours``), and how strong.
 
 Only the keys. What a flavour is called, what it is like and what to do about
-it is the frontend's (``services/nuxt3-shadcn/lib/flavours/data.ts``): no
+it is the frontend's (``services/nuxt3-shadcn/lib/flavours``): no
 endpoint sends any of it. ``tests/fixtures/flavour_keys_contract.json`` holds
 the two lists together, so a flavour added on one side only fails a test.
 
@@ -13,7 +13,8 @@ from __future__ import annotations
 
 from typing import Any, Dict, FrozenSet, Iterable, List, Tuple
 
-# In the order of the wheel.
+# In the order of the beer wheel; then the ones that are only on the wheels of
+# cider, wine and whisky.
 FLAVOUR_KEYS: Tuple[str, ...] = (
     "fresh-bread",
     "cracker",
@@ -101,6 +102,32 @@ FLAVOUR_KEYS: Tuple[str, ...] = (
     "overfizzy",
     "crisp",
     "sticky-sweet",
+    "pear",
+    "gooseberry",
+    "strawberry",
+    "blackcurrant",
+    "plum",
+    "rose",
+    "elderflower",
+    "green-pepper",
+    "mint",
+    "tobacco",
+    "leather",
+    "petrol",
+    "corked",
+    "grip",
+    "barley",
+    "corn",
+    "peat",
+    "iodine",
+    "seaweed",
+    "tar",
+    "hay",
+    "waxy",
+    "oily",
+    "bruised-apple",
+    "hopped",
+    "feints",
 )
 KNOWN_FLAVOURS: FrozenSet[str] = frozenset(FLAVOUR_KEYS)
 

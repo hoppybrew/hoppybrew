@@ -3,7 +3,7 @@
 import { computed } from 'vue'
 import { Icon } from '#components'
 import JournalPhotoImage from '@/components/journal/JournalPhotoImage.vue'
-import { flavourName } from '@/lib/flavours'
+import { DRINKS, drinkOf, flavourName } from '@/lib/flavours'
 import { DRINK_AGAIN, type JournalEntry } from '@/lib/journal/entries'
 import { tx } from '@/lib/translate'
 
@@ -33,7 +33,7 @@ const flavours = computed(() => {
       class="h-16 w-16 shrink-0 rounded-md"
     />
     <span v-else class="flex h-16 w-16 shrink-0 items-center justify-center rounded-md bg-muted text-muted-foreground">
-      <Icon name="lucide:beer" class="h-6 w-6" aria-hidden="true" />
+      <Icon :name="DRINKS[drinkOf(entry.beverage_type)].icon" class="h-6 w-6" aria-hidden="true" />
     </span>
     <span class="min-w-0 flex-1">
       <span class="block truncate font-medium" :class="{ 'text-muted-foreground': !entry.drink_name }">{{ name }}</span>

@@ -1,5 +1,5 @@
 /**
- * The geometry of the flavour wheel: which segment sits where.
+ * The geometry of a flavour wheel: which segment sits where.
  *
  * Three rings: where a flavour comes from, its group, the flavour. Every
  * flavour gets the same angle, so no segment is a "bigger" flavour. Zooming
@@ -8,7 +8,7 @@
  *
  * Angles are in turns: 0 is twelve o'clock, 1 is all the way round.
  */
-import { FLAVOUR_SOURCES } from './index'
+import { FLAVOUR_DRINKS, sourcesOf, type FlavourDrink } from './index'
 import type { FlavourVerdict } from './types'
 
 export type WheelRing = 'source' | 'group' | 'flavour'
@@ -35,15 +35,17 @@ export interface Angles {
   end: number
 }
 
-const total = FLAVOUR_SOURCES.reduce((sum, source) => sum + source.groups.reduce((n, group) => n + group.flavours.length, 0), 0)
+const NODES = new Map<FlavourDrink, readonly WheelNode[]>(FLAVOUR_DRINKS.map((drink) => [drink, buildNodes(drink)]))
 
-/** Every segment, ring by ring within its source, clockwise. */
-export const WHEEL_NODES: readonly WheelNode[] = buildNodes()
+/** Every segment of a drink's wheel, ring by ring within its source, clockwise. */
+export const nodesOf = (drink: FlavourDrink): readonly WheelNode[] => NODES.get(drink)!
 
-function buildNodes(): WheelNode[] {
+function buildNodes(drink: FlavourDrink): WheelNode[] {
+  const sources = sourcesOf(drink)
+  const total = sources.reduce((sum, source) => sum + source.groups.reduce((n, group) => n + group.flavours.length, 0), 0)
   const nodes: WheelNode[] = []
   let at = 0
-  for (const source of FLAVOUR_SOURCES) {
+  for (const source of sources) {
     const sourceStart = at
     source.groups.forEach((group, groupIndex) => {
       const groupStart = at
@@ -90,12 +92,13 @@ function buildNodes(): WheelNode[] {
 }
 
 /** Where every segment sits with `zoom` (a source key) filling the circle. */
-export function anglesFor(zoom: string | null): Map<string, Angles> {
-  const focus = zoom ? WHEEL_NODES.find((node) => node.ring === 'source' && node.key === zoom) : null
+export function anglesFor(zoom: string | null, drink: FlavourDrink): Map<string, Angles> {
+  const nodes = nodesOf(drink)
+  const focus = zoom ? nodes.find((node) => node.ring === 'source' && node.key === zoom) : null
   const from = focus?.start ?? 0
   const width = (focus?.end ?? 1) - from
   const place = (turn: number) => Math.min(1, Math.max(0, (turn - from) / width))
-  return new Map(WHEEL_NODES.map((node) => [node.id, { start: place(node.start), end: place(node.end) }]))
+  return new Map(nodes.map((node) => [node.id, { start: place(node.start), end: place(node.end) }]))
 }
 
 /** Between two layouts: `t` 0 is `a`, 1 is `b`. */

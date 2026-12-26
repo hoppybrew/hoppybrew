@@ -172,8 +172,8 @@ async function dontSend() {
           <li v-for="row in rows" :key="row.name" class="flex items-center gap-2 py-1.5" :data-testid="`journal-read-${row.name}`">
             <div class="min-w-0 flex-1 text-sm">
               <span class="block text-xs text-muted-foreground">{{ row.label }}</span>
-              <span class="block break-words">{{ row.value }}</span>
-              <span v-if="row.now && !row.same" class="block break-words text-xs text-muted-foreground">You have: {{ row.now }}</span>
+              <span class="block break-words">{{ row.shown.value }}</span>
+              <span v-if="row.now && !row.same" class="block break-words text-xs text-muted-foreground">You have: {{ row.shown.now }}</span>
             </div>
             <span v-if="row.same" class="flex h-11 items-center gap-1 px-2 text-xs text-muted-foreground">
               <Icon name="lucide:check" class="h-4 w-4" aria-hidden="true" />

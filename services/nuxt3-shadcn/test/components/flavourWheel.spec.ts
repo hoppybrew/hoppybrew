@@ -10,7 +10,10 @@ import FlavourFinder from '@/components/flavour/FlavourFinder.vue'
 import FlavourList from '@/components/flavour/FlavourList.vue'
 import FlavourResults from '@/components/flavour/FlavourResults.vue'
 import FlavourWheel from '@/components/flavour/FlavourWheel.vue'
-import { FLAVOURS, FLAVOUR_SOURCES, flavourByKey } from '@/lib/flavours'
+import { flavourByKey, flavourIn, flavoursOf, sourcesOf } from '@/lib/flavours'
+
+const FLAVOURS = flavoursOf('beer')
+const FLAVOUR_SOURCES = sourcesOf('beer')
 
 const global = { stubs: { Icon: true } }
 const held: VueWrapper<any>[] = []
@@ -100,6 +103,16 @@ describe('the wheel', () => {
   })
 })
 
+describe('a wheel of another drink', () => {
+  it.each(['cider', 'wine', 'whisky'] as const)('has the flavours of %s, and lights only those', (drink) => {
+    const keys = flavoursOf(drink).map((flavour) => flavour.key)
+    const wrapper = show(FlavourWheel, { drink, expected: { [keys[0]]: 'clear', skunk: 'strong' } })
+    expect(wrapper.findAll('[data-segment^="flavour:"]')).toHaveLength(keys.length)
+    expect(wrapper.findAll('[data-testid="flavour-lit"]')).toHaveLength(1)
+    expect(show(FlavourList, { drink }).findAll('[data-testid^="flavour-row-"]')).toHaveLength(keys.length)
+  })
+})
+
 describe('the list', () => {
   it('has every flavour of the wheel, the faults first and open', async () => {
     const wrapper = show(FlavourList)
@@ -113,6 +126,12 @@ describe('the list', () => {
 })
 
 describe('the search', () => {
+  it('looks on the other wheels, and says which drink it is from', () => {
+    const wrapper = show(FlavourResults, { query: 'petrol', drink: 'beer' })
+    expect(wrapper.get('[role="status"]').text()).toContain('found in another one')
+    expect(wrapper.get('[data-testid="flavour-row-petrol"]').text()).toContain('(Wine)')
+  })
+
   it('finds everyday words and says so when there is nothing', async () => {
     const wrapper = show(FlavourResults, { query: 'nail polish' })
     expect(wrapper.find('[data-testid^="flavour-row-"]').attributes('data-testid')).toBe('flavour-row-nail-polish')
@@ -142,6 +161,18 @@ describe('the card', () => {
   it('of soap warns about cleaner and says what to do, now and next time', () => {
     const text = show(FlavourCard, { flavour: flavourByKey('soapy') }).text()
     for (const part of ['Is it safe?', 'do not drink it', 'Does it go away?', 'What to do now', 'Next time']) expect(text).toContain(part)
+  })
+
+  it('says what the flavour is in another drink, and goes there', async () => {
+    const wrapper = show(FlavourCard, { flavour: flavourIn('butter', 'wine') })
+    expect(wrapper.get('[data-testid="flavour-verdict"]').text()).toBe('Welcome')
+    expect(wrapper.get('[data-testid="flavour-note"]').text()).toContain('chardonnay')
+    expect(wrapper.text()).not.toContain('Is it safe?')
+    const beer = wrapper.get('[data-testid="flavour-in-beer"]')
+    expect(beer.text()).toContain('A fault')
+    await beer.trigger('click')
+    expect(wrapper.emitted('drink')).toEqual([['beer']])
+    expect(show(FlavourCard, { flavour: flavourByKey('petrol') }).find('[data-testid="flavour-elsewhere"]').exists()).toBe(false)
   })
 
   it('of a welcome flavour has no trouble to tell', () => {
