@@ -263,10 +263,12 @@ def test_list_holds_the_steps_of_each_profile(client):
     made = client.post("/mash", json={"name": "Two rests"}).json()
     client.post("/mash", json={"name": "Without steps"})
     for name, temp in (("Beta", 62), ("Alpha", 72)):
-        step = client.post(f"/mash/{made['id']}/steps", json={"name": name, "type": "Temperature", "step_temp": temp, "step_time": 30})
+        body = {"name": name, "type": "Temperature", "step_temp": temp, "step_time": 30}
+        step = client.post(f"/mash/{made['id']}/steps", json=body)
         assert step.status_code in (200, 201), step.text
 
     rows = {p["name"]: p["steps"] for p in client.get("/mash").json()}
 
-    assert [(s["name"], s["step_temp"], s["step_time"]) for s in rows["Two rests"]] == [("Beta", 62, 30), ("Alpha", 72, 30)]
+    steps = [(s["name"], s["step_temp"], s["step_time"]) for s in rows["Two rests"]]
+    assert steps == [("Beta", 62, 30), ("Alpha", 72, 30)]
     assert rows["Without steps"] == []
