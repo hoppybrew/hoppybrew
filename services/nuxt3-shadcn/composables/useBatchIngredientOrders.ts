@@ -274,7 +274,8 @@ export function useBatchIngredientOrders(
         unit: 'kg',
         reason: `Batch planning - ${batch.value.batch_name || 'Unnamed batch'}`,
         priority: ferm.stockAmount < ferm.amount ? 'high' : 'normal',
-        estimated_cost: estimated != null ? estimated.amount : undefined,
+        estimated_cost: estimated?.amount,
+        estimated_currency: estimated?.currency,
         notes:
           `Required: ${ferm.amount}kg, In stock: ${ferm.stockAmount}kg` +
           packagesNote(fermentable.chosen.value, quantity),
@@ -323,7 +324,8 @@ export function useBatchIngredientOrders(
         quantity,
         unit: 'g',
         priority: row.stockAmount < row.amount ? 'high' : 'normal',
-        estimated_cost: estimated != null ? estimated.amount : undefined,
+        estimated_cost: estimated?.amount,
+        estimated_currency: estimated?.currency,
         notes:
           `Required: ${row.amount}g, In stock: ${row.stockAmount}g` +
           packagesNote(hop.chosen.value, quantity),
@@ -366,7 +368,8 @@ export function useBatchIngredientOrders(
         quantity,
         unit,
         priority: (row.stockAmount || 0) < (row.amount || 0) ? 'high' : 'normal',
-        estimated_cost: estimated != null ? estimated.amount : undefined,
+        estimated_cost: estimated?.amount,
+        estimated_currency: estimated?.currency,
         notes:
           `Required: ${row.amount}${unit}, In stock: ${row.stockAmount}${unit}` +
           packagesNote(misc.chosen.value, quantity),

@@ -117,6 +117,8 @@ export interface LinkedProduct {
   supplier_id?: number | null
   price?: number | null
   currency?: string | null
+  /** In EUR, which the list adds up in; null when there is no rate (#198). */
+  price_eur?: number | null
   package_size?: string | null
   package_unit?: string | null
   package_size_value?: number | null
@@ -330,6 +332,8 @@ export interface CreateWantedItem {
   priority?: WantedItemPriority | ''
   price_notes?: string | null
   estimated_cost?: number | string | null
+  /** What the estimate is in; EUR when left out. */
+  estimated_currency?: string
   ordered_from_supplier_id?: number | string | null
   notes?: string | null
 }

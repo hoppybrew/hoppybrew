@@ -83,6 +83,8 @@ describe('the fermentable order dialog state', () => {
     const item = addToShoppingList.mock.calls[0][0] as any
     expect(item).toMatchObject({ product_id: 155, quantity: 1.5, unit: 'kg' })
     expect(item.estimated_cost).toBeCloseTo(3.9)
+    // The server turns it into euros (#198).
+    expect(item.estimated_currency).toBe('EUR')
     expect(item.notes).toBe(
       'Required: 1.2kg, In stock: 0kg Packages: 1 × 1 kg + 1 × 500 g (supplier sizes, some from product names).'
     )

@@ -102,6 +102,11 @@ const linkedProductImage = computed(() => (linkedProduct.value ? productImageSrc
 // In the product's own currency (#719.3): 3,490 HUF read "3.490,00 €".
 const linkedProductPrice = computed(() =>
     linkedProduct.value ? formatMoney(linkedProduct.value.price, (linkedProduct.value.currency || 'EUR').toUpperCase()) : '')
+// Beside a price in another currency, what the estimate counts it as.
+const linkedProductPriceEur = computed(() => {
+    const p = linkedProduct.value
+    return p?.price_eur && (p.currency || 'EUR').toUpperCase() !== 'EUR' ? tx('about {0}', [formatMoney(p.price_eur)]) : ''
+})
 
 // --- editable fields ---
 const editForm = ref({
@@ -334,6 +339,9 @@ v-if="linkedProduct" class="cursor-pointer hover:border-primary/50 transition-co
                             {{ linkedProductPrice }}
                             <span v-if="linkedProduct.package_size" class="text-muted-foreground font-normal">
                                 / {{ productPackLabel(linkedProduct) }}
+                            </span>
+                            <span v-if="linkedProductPriceEur" class="text-muted-foreground font-normal" data-testid="shopping-list-item-product-price-eur">
+                                {{ linkedProductPriceEur }}
                             </span>
                         </div>
                     </div>

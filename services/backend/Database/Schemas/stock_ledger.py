@@ -439,6 +439,9 @@ class WantedItemCreate(WantedItemBase):
     (#319). On the create schema only: the response inherits the same base.
     """
 
+    # What ``estimated_cost`` is in; it is stored in EUR (#198). None is EUR.
+    estimated_currency: Optional[str] = Field(None, pattern=r"^[A-Za-z]{3}$")
+
     @model_validator(mode="after")
     def _says_what_to_buy(self):
         if not wanted_item_names_something(
@@ -553,6 +556,9 @@ class LinkedProduct(BaseModel):
     supplier_id: Optional[int] = None
     price: Optional[float] = None
     currency: str = "EUR"
+    # The price in EUR, which is what the list adds up in (#198); null in a
+    # currency there is no rate for.
+    price_eur: Optional[float] = None
     package_size: Optional[str] = None
     package_unit: Optional[str] = None
     package_size_value: Optional[float] = None

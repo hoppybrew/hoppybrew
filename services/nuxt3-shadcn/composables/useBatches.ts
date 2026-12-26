@@ -269,7 +269,7 @@ export const useBatches = () => {
     saveSchedule,
   } = batchTaskRequests(api)
 
-  const { startBatch, createBatchFromForm, saveBrewDayState } = batchDirectWrites(buildUrl)
+  const { createBatchFromForm, saveBrewDayState } = batchDirectWrites(buildUrl)
 
   // Force a refetch of the shared list (e.g. after a mutation elsewhere).
   const refresh = () => fetchAll()
@@ -306,7 +306,6 @@ export const useBatches = () => {
     reorderTasks,
     fetchSchedule,
     saveSchedule,
-    startBatch,
     createBatchFromForm,
     saveBrewDayState,
   }

@@ -161,9 +161,9 @@ const WANTED_ITEM_UPDATE_FIELDS: Record<string, FieldKind> = {
   status: 'choice',
 }
 
-/** Body of `POST /inventory/wanted`. */
+/** Body of `POST /inventory/wanted`; the server stores the estimate in EUR (#198). */
 export const wantedItemRequestBody = (item: CreateWantedItem) =>
-  pickFields(item, WANTED_ITEM_FIELDS)
+  pickFields(item, { ...WANTED_ITEM_FIELDS, estimated_currency: 'choice' })
 
 /**
  * Body of `PUT /inventory/wanted/{id}`. Only the keys given are sent, so the

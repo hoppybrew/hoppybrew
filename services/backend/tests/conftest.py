@@ -21,6 +21,7 @@ import importlib
 import logging
 import pkgutil
 
+import httpx
 import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import inspect
@@ -29,6 +30,8 @@ import Database.Models
 from database import Base, get_db, get_session_local, initialize_database
 from main import app
 from Database.timestamps import utc_now
+from Services import currency_service
+from Services.currency_service import CurrencyService
 
 
 logging.basicConfig(level=logging.DEBUG)
@@ -116,6 +119,16 @@ def setup_and_teardown():
         app.dependency_overrides.pop(get_db, None)
     else:
         app.dependency_overrides[get_db] = previous_override
+
+
+@pytest.fixture(autouse=True)
+def no_exchange_rates_from_the_network(monkeypatch):
+    """The app's currency service gets no answer from the ECB, so every test
+    converts at ``DEFAULT_RATES``. A test about the rates installs its own."""
+    offline = httpx.MockTransport(lambda request: httpx.Response(503))
+    monkeypatch.setattr(
+        currency_service, "_currency_service", CurrencyService(transport=offline)
+    )
 
 
 #: The API router is mounted under /api and nowhere else (#378). ``client``

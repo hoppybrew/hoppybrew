@@ -170,6 +170,15 @@ describe('line costs and totals', () => {
     expect(wantedItemCostTotal(item({ product_id: 2, quantity: 2, unit: 'pkg', order_cost: 0, estimated_cost: 9 }), byId)).toBe(4.8)
     expect(wantedItemCostTotal(item({ product_id: 2, quantity: 2, unit: 'kg', estimated_cost: 9 }), byId)).toBe(9)
     expect(wantedItemCostTotal(item({ estimated_cost: 9 }), byId)).toBe(9)
+  })
+
+  it('counts a price in another currency in euros, and shows what the shop asks (#198)', () => {
+    const koruna = { id: 7, price: 849, currency: 'CZK', price_eur: 33.96 }
+    const line = wantedItemLineCost(item({ product_id: 7, quantity: 2, unit: 'pkg' }), new Map([[7, koruna]]))
+    expect(line?.total).toBe(67.92)
+    expect(line?.display.replace(/\s/g, ' ')).toBe('849,00 CZK × 2 pkg')
+    // No rate for it: no total, rather than 849 euros.
+    expect(wantedItemLineCost(item({ product_id: 7 }), new Map([[7, { ...koruna, price_eur: null }]]))).toBeNull()
     expect(wantedItemCostTotal(item({}), byId)).toBe(0)
   })
 
@@ -254,6 +263,8 @@ describe('the dialogs’ forms', () => {
     expect(receiveCostFor(item({ quantity: 2, unit: 'pkg', estimated_cost: 9 }), hops)).toEqual({ cost: 9, estimated: true })
     expect(receiveCostFor(item({ quantity: 2, unit: 'pkg' }), hops)).toEqual({ cost: 12, estimated: true })
     expect(receiveCostFor(item({ quantity: 2, unit: 'pkg' }), { ...hops, currency: 'CZK' })).toEqual({ cost: 0, estimated: false })
+    // With the server's euro price it does (#198).
+    expect(receiveCostFor(item({ quantity: 2, unit: 'pkg' }), { ...hops, price: 100, currency: 'CZK', price_eur: 4 })).toEqual({ cost: 8, estimated: true })
     expect(receiveCostFor(item({ quantity: 2 }))).toEqual({ cost: 0, estimated: false })
     expect(receiveFormFor(item({ quantity: 2, unit: 'pkg', estimated_cost: 9 }), hops)).toMatchObject({ received_quantity: 200, unit: 'g', unit_cost: 0.045 })
   })

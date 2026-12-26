@@ -153,6 +153,19 @@ class CurrencyService:
             rounding=ROUND_HALF_UP
         )
 
+    def to_eur(
+        self, amount: Decimal | float | int, currency: Optional[str]
+    ) -> Optional[Decimal]:
+        """``amount`` in EUR, unrounded; ``None`` in a currency with no rate.
+
+        ``convert`` takes an unknown currency 1:1, which on a shopping list
+        reads as a price (#198). No currency at all is EUR, the app's own.
+        """
+        code = (currency or "EUR").strip().upper()
+        if code != "EUR" and code not in self._rates and code not in LIVE_RATE_CURRENCIES:
+            return None
+        return Decimal(str(amount)) * self.get_rate(code)
+
     def convert_product_price(
         self,
         product: Dict,

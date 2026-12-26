@@ -17,12 +17,8 @@ import MineIngredient from '@/components/makeItMine/MineIngredient.vue'
 import MineShops from '@/components/makeItMine/MineShops.vue'
 import { useAiChat, useAiPage } from '@/composables/useAiChat'
 import { typedQuantity } from '@/composables/batchStockList'
-import { calendarDay } from '@/composables/calendarDay'
-import { recipeStartBatchBody } from '@/composables/recipeDetail'
 import { useEquipment } from '@/composables/useEquipment'
 import { MOST_LITRES, useMakeItMine } from '@/composables/useMakeItMine'
-import { useToast } from '@/composables/useToast'
-import { errorMessage } from '@/lib/errors'
 import { tooMuch } from '@/lib/makeItMine/words'
 import { plural } from '@/lib/plural'
 import { tx } from '@/lib/translate'
@@ -32,8 +28,6 @@ const FlavourComparison = defineAsyncComponent(() => import('@/components/flavou
 definePageMeta({ layout: 'default' })
 
 const route = useRoute()
-const router = useRouter()
-const toast = useToast()
 const recipeId = String(route.params.id)
 const mine = useMakeItMine(recipeId)
 const { plan, loading, error, choices, resolved, beers, shopping, saving, saved, saveError } = mine
@@ -77,21 +71,6 @@ async function load() {
   if (!recipe.value) return
   name.value = `My ${recipe.value.name}`.slice(0, 200)
   equipmentId.value = recipe.value.equipment_id ?? null
-}
-
-const { startBatch } = useBatches()
-const planning = ref(false)
-async function planBrew() {
-  const own = saved.value?.recipe
-  if (!own || planning.value) return
-  planning.value = true
-  try {
-    const batch = await startBatch(recipeStartBatchBody(own, String(own.id), calendarDay(new Date())!))
-    await router.push(`/batches/${batch.id}`)
-  } catch (e) {
-    toast.error(errorMessage(e, tx('The brew could not be planned.')))
-  }
-  planning.value = false
 }
 
 useHead({ title: computed(() => (recipe.value ? tx('Make it mine: {0}', [recipe.value.name]) : tx('Make it mine'))) })
@@ -193,7 +172,7 @@ onMounted(() =>
             {{ saved.shopping_rows ? `${plural(saved.shopping_rows, 'line')} went on your shopping list. Nothing is ordered yet.` : 'There is nothing to buy.' }}
           </p>
           <div class="flex flex-wrap gap-2">
-            <Button :disabled="planning" data-testid="plan-brew" @click="planBrew">{{ planning ? 'Planning…' : 'Plan the brew' }}</Button>
+            <Button as-child><NuxtLink :to="`/batches/newBatch?recipe=${saved.recipe.id}`" data-testid="plan-brew">Plan a batch</NuxtLink></Button>
             <Button v-if="saved.shopping_rows" as-child variant="outline"><NuxtLink to="/inventory/shopping-list">Open the shopping list</NuxtLink></Button>
             <Button as-child variant="outline"><NuxtLink :to="`/recipes/${saved.recipe.id}`">Open the recipe</NuxtLink></Button>
           </div>

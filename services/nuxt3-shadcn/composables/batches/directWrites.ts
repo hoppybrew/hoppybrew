@@ -1,6 +1,6 @@
 /**
- * The batch writes that bypass `useApi` and the shared batch cache: Start
- * batch, the new-batch form and the brew day's saved state.
+ * The batch writes that bypass `useApi` and the shared batch cache: the
+ * new-batch form and the brew day's saved state.
  *
  * Internal to `composables/useBatches`, which is the public face of these
  * modules and re-exports what callers use. This folder is not auto-imported
@@ -11,26 +11,11 @@ import { requestApiJson, sendApiRequest } from '@/composables/useApi'
 
 export function batchDirectWrites(buildUrl: (path: string) => string) {
   /**
-   * Create a batch from a recipe (the recipe list's and the recipe page's
-   * "Start batch"). Resolves the new batch.
-   *
-   * Through `$fetch`, unlike `create` above: it shows no toast of its own, and
-   * a refused request rejects with ofetch's error, which both pages log as
-   * they always did (#5). Moved here from `useRecipes`.
-   */
-  const startBatch = (batch: Record<string, unknown>) =>
-    $fetch<{ id: string | number }>(buildUrl('/batches'), {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(batch),
-    })
-
-  /**
    * Create a batch from the new-batch form. Resolves the new batch.
    *
    * Plain `fetch` with only a Content-Type, as `pages/batches/newBatch.vue`
    * sent it (#5): no toast and no shared-cache update, unlike `create`, and
-   * not `$fetch`, unlike `startBatch`. Rejects with an `ApiError` on a non-2xx
+   * not `$fetch`. Rejects with an `ApiError` on a non-2xx
    * answer and with fetch's own error when there is no answer.
    */
   const createBatchFromForm = (batch: Record<string, unknown>) =>
@@ -62,5 +47,5 @@ export function batchDirectWrites(buildUrl: (path: string) => string) {
     })
   }
 
-  return { startBatch, createBatchFromForm, saveBrewDayState }
+  return { createBatchFromForm, saveBrewDayState }
 }

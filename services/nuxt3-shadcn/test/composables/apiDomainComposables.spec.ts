@@ -953,13 +953,6 @@ describe('useSupplierProducts pairing writes', () => {
   })
 })
 
-describe('startBatch', () => {
-  it('lives on useBatches, not useRecipes', () => {
-    expect('startBatch' in useRecipes()).toBe(false)
-    expect(typeof useBatches().startBatch).toBe('function')
-  })
-})
-
 /** The `$fetch`-based ones keep ofetch's errors, so they are checked at `$fetch`. */
 describe('$fetch-based requests', () => {
   let $fetchMock: ReturnType<typeof vi.fn>
@@ -982,16 +975,6 @@ describe('$fetch-based requests', () => {
       () => useRecipes().unlinkIngredient('42', 'misc', 3),
       '/api/recipes/42/ingredients/misc/3/link',
       { method: 'DELETE' },
-    ],
-    [
-      'useBatches.startBatch',
-      () => useBatches().startBatch({ recipe_id: 42 }),
-      '/api/batches',
-      {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ recipe_id: 42 }),
-      },
     ],
     ['useInventory.getStockItem', () => useInventory().getStockItem(11), '/api/inventory/items/11', undefined],
     [

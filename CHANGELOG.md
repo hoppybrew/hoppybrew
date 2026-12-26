@@ -62,7 +62,8 @@ and do not link to issues here.
 - **Plan a batch, instead of Brew.** The button on a recipe card made a batch at once, always
   as number 1. **Plan a batch** opens the form with the recipe filled in, the next number and
   your name, and the batch is made when you press **Create Batch**. It is in the menu of every
-  recipe in the list, and a button on the recipe's own page.
+  recipe in the list, a button on the recipe's own page, and the next step after
+  **Make it mine**, which called every batch "Batch 1".
 - The recipe list no longer shows an average ABV.
 - **No more buttons that appear under the mouse.** In the recipe list, the ingredients, the
   brew schedule and the fermentation chart they are always on screen. What you can press
@@ -73,6 +74,9 @@ and do not link to issues here.
 
 ### Fixed
 
+- **Prices in koruna and forint on the shopping list.** A product for 849 Kč was added as
+  849 €. The list now counts it in euros at the day's rate of the European Central Bank, and
+  shows the shop's own price beside it.
 - **BeerXML: weighed yeast and small additions.** They came in a thousand times too small,
   and went out a thousand times too large for other brewing programs. Files made by an
   older HoppyBrew are still read correctly where they can be told apart (#153).
