@@ -1,36 +1,25 @@
 <template>
-  <div class="p-2">
-    <!-- Compact (the folded sidebar rail): the dot alone, its word in the
-         tooltip and for a screen reader. -->
-    <div
-      class="flex items-center gap-2"
-      :class="compact ? 'justify-center' : ''"
-      :title="compact ? (isConnectedToDatabase ? 'Connected' : 'Disconnected') : undefined"
-      :role="compact ? 'status' : undefined"
-      :aria-label="compact ? (isConnectedToDatabase ? 'Connected' : 'Disconnected') : undefined"
-    >
-      <div
-        class="indicator"
-        :class="{
-          connected: isConnectedToDatabase,
-          disconnected: !isConnectedToDatabase,
-        }"
-      ></div>
-      <span v-if="!compact">{{ isConnectedToDatabase ? 'Connected' : 'Disconnected' }}</span>
-      <!-- Only when nothing better is being said. The app-wide notice (#433)
-           knows *why* the API is silent -- an expired Cloudflare Access
-           sign-in, or the server being unreachable -- and this widget does
-           not: it would add "Connection error (retry 1/3)" underneath a
-           banner that has just explained it is a sign-in problem, which is a
-           second, worse diagnosis of the same event. Found on the preview at
-           1440x900. The red dot and "Disconnected" stay either way; those are
-           true. -->
-      <span
-        v-if="errorMessage && !apiNotice.showing.value && !compact"
-        class="text-destructive text-sm ml-2"
-        >{{ errorMessage }}</span
-      >
-    </div>
+  <!--
+    Nothing while the server answers: "Connected" on every page told nobody
+    anything. Only a failed check speaks, and only when the app-wide notice
+    (#433) does not: that one knows *why* the API is silent and says it at the
+    top of the page. What is left for this line is a server that answers with
+    an error, for example because its database is down.
+    Compact (the folded sidebar rail): the dot alone, its word in the tooltip
+    and for a screen reader.
+  -->
+  <div
+    v-if="failed && !apiNotice.showing.value"
+    class="flex items-center gap-2 px-3 py-2 text-sm"
+    :class="compact ? 'justify-center px-0' : ''"
+    role="status"
+    :title="compact ? 'Disconnected' : undefined"
+    :aria-label="compact ? 'Disconnected' : undefined"
+    data-testid="connection-lost"
+  >
+    <span class="h-2.5 w-2.5 shrink-0 rounded-full bg-bad" aria-hidden="true" />
+    <span v-if="!compact">Disconnected</span>
+    <span v-if="!compact" class="text-destructive">{{ errorMessage }}</span>
   </div>
 </template>
 
@@ -51,7 +40,7 @@ const POLL_INTERVAL_MS = 30000 // 30 seconds
 const { pingHealth } = useHealth()
 // Whether the app-wide banner is already explaining the silence (#433).
 const apiNotice = useApiNotice()
-const isConnectedToDatabase = ref(false)
+const failed = ref(false)
 const errorMessage = ref('')
 const pollInterval = ref(null)
 const retryCount = ref(0)
@@ -65,12 +54,12 @@ const checkDatabaseConnection = async () => {
       })
     )
 
-    isConnectedToDatabase.value = true
+    failed.value = false
     errorMessage.value = ''
     retryCount.value = 0
   } catch (error) {
     console.error('Connection check error:', error)
-    isConnectedToDatabase.value = false
+    failed.value = true
 
     retryCount.value++
     if (retryCount.value >= MAX_RETRIES) {
@@ -96,22 +85,3 @@ onUnmounted(() => {
   }
 })
 </script>
-
-<style scoped>
-/* Define styling for the indicator */
-.indicator {
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-}
-
-/* Define styling for connected state */
-.connected {
-  background-color: hsl(var(--good));
-}
-
-/* Define styling for disconnected state */
-.disconnected {
-  background-color: hsl(var(--bad));
-}
-</style>

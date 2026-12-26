@@ -25,6 +25,22 @@ describe('Settings About card', () => {
     expect(wrapper.text()).toContain('GNU AGPL v3.0')
   })
 
+  it('names the exact build, for a bug report', () => {
+    ;(globalThis as Record<string, unknown>).useRuntimeConfig = vi.fn(() => ({
+      public: { appVersion: '9.8.7', gitSha: 'abcdef1234567', buildDate: '2026-12-26T10:00:00Z' },
+    }))
+    wrapper = mount(AboutCard)
+    const build = wrapper.get('[data-testid="settings-about-build"]').text()
+    expect(build).toContain('commit abcdef1')
+    expect(build).toContain('built')
+  })
+
+  it('says nothing about a build it does not know', () => {
+    ;(globalThis as Record<string, unknown>).useRuntimeConfig = vi.fn(() => ({ public: { appVersion: '9.8.7' } }))
+    wrapper = mount(AboutCard)
+    expect(wrapper.find('[data-testid="settings-about-build"]').exists()).toBe(false)
+  })
+
   it('the Liberapay link is a plain link that opens in a new tab', () => {
     wrapper = mount(AboutCard)
     const link = wrapper.get('[data-testid="settings-about-liberapay"]')
@@ -39,7 +55,8 @@ describe('Settings About card', () => {
   it('offers only Liberapay -- no Ko-fi or other donation site', () => {
     wrapper = mount(AboutCard)
     const hrefs = wrapper.findAll('a').map(a => a.attributes('href'))
-    expect(hrefs.filter(h => !/^https:\/\/(liberapay\.com|github\.com)\//.test(h ?? ''))).toEqual([])
+    const others = hrefs.filter(h => !/^https:\/\/(liberapay\.com|github\.com)\//.test(h ?? ''))
+    expect(others).toEqual([PROJECT_LINKS.website])
     expect(wrapper.text()).toContain('give once or regularly')
   })
 

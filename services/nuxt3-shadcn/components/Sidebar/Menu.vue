@@ -9,9 +9,8 @@
     >
       <Logo :show-name="!rail">
         <template #subtitle>
-          <p class="text-xs text-muted-foreground" :title="versionTitle">
-            v{{ appVersion }}<span v-if="gitShaShort"> · {{ gitShaShort }}</span>
-          </p>
+          <!-- The version only. The exact build is in Settings > About. -->
+          <p class="text-xs text-muted-foreground" data-testid="sidebar-version">v{{ appVersion }}</p>
         </template>
       </Logo>
       <button
@@ -136,6 +135,20 @@
           <Icon name="lucide:log-out" class="w-4 h-4" />
           <span v-if="!rail">Sign out</span>
         </button>
+        <a
+          :href="PROJECT_LINKS.liberapay"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="flex items-center gap-3 w-full py-2 pointer-coarse:min-h-10 text-sm rounded-md transition-colors hover:bg-accent hover:text-accent-foreground"
+          :class="rail ? 'justify-center px-0' : 'px-3'"
+          title="Support HoppyBrew on Liberapay"
+          :aria-label="rail ? 'Support HoppyBrew on Liberapay' : undefined"
+          data-testid="sidebar-support"
+        >
+          <Icon name="lucide:heart-handshake" class="w-4 h-4 shrink-0 text-here" aria-hidden="true" />
+          <span v-if="!rail">Support HoppyBrew</span>
+        </a>
+        <!-- Says nothing while the server answers. -->
         <CheckDatabaseConnection :compact="rail" />
       </div>
     </footer>
@@ -147,7 +160,7 @@ import { ScrollArea } from '@/components/ui/scroll-area'
 import { roleLabel } from '@/composables/useCurrentUser'
 import { useAiChat } from '@/composables/useAiChat'
 import { useDarkMode } from '@/composables/useDarkMode'
-import { tx } from '@/lib/translate'
+import { PROJECT_LINKS } from '@/utils/projectLinks'
 
 const props = withDefaults(
   defineProps<{
@@ -164,17 +177,6 @@ const { toggle: toggleRail } = useSidebar()
 
 const config = useRuntimeConfig()
 const appVersion = config.public.appVersion
-const gitSha = (config.public.gitSha as string) || ''
-const buildDate = (config.public.buildDate as string) || ''
-const gitShaShort = gitSha ? gitSha.slice(0, 7) : ''
-const versionTitle = computed(() =>
-  [
-    gitSha ? `commit ${gitSha}` : '',
-    buildDate ? tx('built {0}', [new Date(buildDate).toLocaleString()]) : '',
-  ]
-    .filter(Boolean)
-    .join(' · ') || `v${appVersion}`
-)
 const { logout } = useAuth()
 const { loadStatus: loadAiStatus } = useAiChat()
 
