@@ -80,13 +80,13 @@
           <div class="flex items-center justify-between">
             <Label>Schedule Overview</Label>
             <div class="flex items-center gap-1">
-              <button class="p-1 rounded hover:bg-muted transition-colors" @click="prevMonth">
+              <button type="button" aria-label="Previous month" class="p-1 rounded hover:bg-muted transition-colors" @click="prevMonth">
                 <Icon name="lucide:chevron-left" class="w-4 h-4" />
               </button>
               <span class="text-sm font-medium w-28 text-center">
                 {{ MONTHS[calMonth] }} {{ calYear }}
               </span>
-              <button class="p-1 rounded hover:bg-muted transition-colors" @click="nextMonth">
+              <button type="button" aria-label="Next month" class="p-1 rounded hover:bg-muted transition-colors" @click="nextMonth">
                 <Icon name="lucide:chevron-right" class="w-4 h-4" />
               </button>
             </div>

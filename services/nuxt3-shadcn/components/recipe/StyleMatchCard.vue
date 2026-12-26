@@ -329,7 +329,7 @@ const declaredFitNote = computed(() => {
                         How well this recipe matches recognized {{ beverageNoun(beverageType) }} styles
                     </CardDescription>
                 </div>
-                <Button v-if="matches.length > 0" variant="ghost" size="sm" @click="expanded = !expanded">
+                <Button v-if="matches.length > 0" aria-label="Style Match" :aria-expanded="expanded" variant="ghost" size="sm" @click="expanded = !expanded">
                     <Icon :name="expanded ? 'lucide:chevron-up' : 'lucide:chevron-down'" class="w-4 h-4" />
                 </Button>
             </div>

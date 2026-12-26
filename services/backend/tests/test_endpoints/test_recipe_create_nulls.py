@@ -46,6 +46,7 @@ UNFILLED_NUMERIC_COLUMNS = [
     "secondary_age",
     "secondary_temp",
     "tertiary_age",
+    "tertiary_temp",
     "age",
     "age_temp",
     "actual_efficiency",

@@ -34,6 +34,11 @@ import Database.Models as models
 import Database.Schemas as schemas
 from Database.enums import DEFAULT_BEVERAGE_TYPE
 from Database.Models.stock_ledger import StockItem
+from modules.beerxml_exporter import (
+    LITRE_WORDS,
+    MILLILITRES_PER_LITRE,
+    shown_unit_of_same_number,
+)
 from modules.brewing_calculations import calculate_abv, recipe_ibu
 from modules.colour import (
     COLOUR_SOURCE_BEERXML,
@@ -248,7 +253,7 @@ def beerxml_weighed_to_grams(row, *, already_grams_from: Optional[float] = None)
     """The AMOUNT of a BeerXML yeast or misc as the app keeps it (#153).
 
     A weighed one is in kilograms in BeerXML and in grams here. One that is not
-    weighed (packs, litres) stays as it is.
+    weighed (packs) stays as it is.
 
     HoppyBrew up to 2.17.0 wrote the grams themselves. Such a file is known by
     its display text, which says the same number in grams, or by a weight of
@@ -263,6 +268,30 @@ def beerxml_weighed_to_grams(row, *, already_grams_from: Optional[float] = None)
     if amount and shown and abs(float(shown.group(1).replace(",", ".")) - amount) < 0.01 * amount:
         return amount
     return amount * GRAMS_PER_KILOGRAM
+
+
+# Nobody adds a litre of these, or a kilogram.
+_SMALL_ADDITIONS = {"water agent", "fining"}
+
+
+def beerxml_misc_amount(misc) -> Optional[float]:
+    """The AMOUNT of a BeerXML misc as the app keeps it: grams or millilitres (#165).
+
+    One that is not weighed is in litres in BeerXML. Two kinds of number stay
+    as they are: a count ("2 items"), and the millilitres HoppyBrew up to
+    2.17.0 wrote, known by the display text or by a litre or more of
+    something that is only ever added by the gram.
+    """
+    limit = 1 if (misc.type or "").strip().lower() in _SMALL_ADDITIONS else None
+    amount = misc.amount
+    if amount is None or misc.amount_is_weight:
+        return beerxml_weighed_to_grams(misc, already_grams_from=limit)
+    unit = shown_unit_of_same_number(amount, misc.display_amount)
+    if unit is not None and unit not in LITRE_WORDS:
+        return amount
+    if unit is None and limit is not None and amount >= limit:
+        return amount
+    return amount * MILLILITRES_PER_LITRE
 
 
 # --------------------------------------------------------------------------
@@ -1469,6 +1498,7 @@ def import_beerxml(db: Session, content: bytes, owner_id: Optional[int]):
                 secondary_age=beerxml_recipe.secondary_age,
                 secondary_temp=beerxml_recipe.secondary_temp,
                 tertiary_age=beerxml_recipe.tertiary_age,
+                tertiary_temp=beerxml_recipe.tertiary_temp,
                 age=beerxml_recipe.age,
                 age_temp=beerxml_recipe.age_temp,
                 carbonation_used=beerxml_recipe.carbonation_used,
@@ -1594,7 +1624,7 @@ def import_beerxml(db: Session, content: bytes, owner_id: Optional[int]):
                     version=misc.version,
                     type=misc.type,
                     use=misc.use,
-                    amount=beerxml_weighed_to_grams(misc),
+                    amount=beerxml_misc_amount(misc),
                     time=misc.time,
                     amount_is_weight=misc.amount_is_weight,
                     use_for=misc.use_for,

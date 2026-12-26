@@ -147,6 +147,7 @@ const emit = defineEmits<{
                 </Button>
                 <!-- Delete: not a row received into stock, the record of its purchase (#613, #715.3) -->
                 <Button
+title="Delete"
                     v-if="wantedRowDeletable(item)"
                     variant="ghost" size="sm"
                     class="text-destructive hover:text-destructive hover:bg-destructive/10"

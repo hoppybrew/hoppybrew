@@ -123,8 +123,9 @@
 
           <!-- Link button -->
           <Button
-            v-if="showLinkingControls" variant="ghost" size="icon"
-            class="flex-shrink-0 opacity-0 group-hover:opacity-100 pointer-coarse:opacity-100 transition-opacity"
+v-if="showLinkingControls"
+            :aria-label="tx('Link {0}', [fermentable.name])" variant="ghost" size="icon"
+            class="flex-shrink-0 opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 pointer-coarse:opacity-100 transition-opacity"
             :class="getLinkedItem(fermentable) ? 'text-good' : 'text-muted-foreground'"
             @click="openLinkDialog(fermentable)">
             <Icon :name="getLinkedItem(fermentable) ? 'lucide:link' : 'lucide:link-2'" class="w-4 h-4" />

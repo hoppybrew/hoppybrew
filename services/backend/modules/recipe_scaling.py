@@ -41,6 +41,8 @@ scaled twice.
 untidy, it *wins over the scaled number* and shows the brewer the pre-scale
 weight on the page they just scaled. Recomputing it would mean guessing which
 unit the brewer meant; clearing it lets the numeric fallback tell the truth.
+One exception (#166): a misc counted in teaspoons or items has its unit nowhere
+but in that text, so there the number is scaled and the unit kept.
 Live has these NULL on all 900 recipe-ingredient rows today, but the BeerXML
 importer sets them, so this is a live hazard rather than a hypothetical one.
 """
@@ -48,6 +50,7 @@ importer sets them, so this is a live hazard rather than a hypothetical one.
 from __future__ import annotations
 
 import json
+import re
 from typing import Optional
 
 from sqlalchemy.orm import Session
@@ -82,6 +85,16 @@ def _scale_column(row, column: str, factor: float, *, as_int: bool = False) -> N
     if scaled is None:
         return
     setattr(row, column, round(scaled) if as_int else scaled)
+
+
+def _scaled_text(row, factor: float) -> Optional[str]:
+    """What a scaled row's ``display_amount`` becomes: see the module's docstring."""
+    if not isinstance(row, models.RecipeMisc) or row.amount_is_weight:
+        return None
+    shown = re.fullmatch(r"\s*(\d+(?:[.,]\d+)?)\s*([^\W\d_].*?)\s*", row.display_amount or "")
+    if not shown or shown.group(2).lower() in {"g", "kg", "ml", "l"}:
+        return None
+    return f"{float(shown.group(1).replace(',', '.')) * factor:.4g} {shown.group(2)}"
 
 
 def snapshot_recipe(
@@ -149,7 +162,7 @@ def apply_scale(
             # ``int``, which it has not since 0089_column_types (#604).
             if isinstance(row, models.RecipeMisc):
                 _scale_column(row, "batch_size", factor)
-            row.display_amount = None
+            row.display_amount = _scaled_text(row, factor)
 
     for water in (
         db.query(models.WaterProfiles)

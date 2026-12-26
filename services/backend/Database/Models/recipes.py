@@ -117,6 +117,7 @@ class Recipes(Base):
     secondary_age = Column(Integer)
     secondary_temp = Column(Float)
     tertiary_age = Column(Integer)
+    tertiary_temp = Column(Float)
     age = Column(Integer)
     age_temp = Column(Float)
     carbonation_used = Column(String)
