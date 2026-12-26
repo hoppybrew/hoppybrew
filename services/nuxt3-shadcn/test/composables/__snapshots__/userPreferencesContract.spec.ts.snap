@@ -1537,6 +1537,18 @@ exports[`useUserPreferences module contract > syncs, saves and follows the ident
         },
       ],
       [
+        "console.warn",
+        "Could not persist preferences to server.",
+        "Down",
+      ],
+      [
+        "toast.error",
+        "Down The saved units are shown again.",
+        {
+          "title": "Preferences not saved",
+        },
+      ],
+      [
         "fetch",
         "PUT",
         "/api/settings",
@@ -1555,18 +1567,6 @@ exports[`useUserPreferences module contract > syncs, saves and follows the ident
           "vatRate": null,
           "volumeUnit": "liters",
           "weightUnit": "kg",
-        },
-      ],
-      [
-        "console.warn",
-        "Could not persist preferences to server.",
-        "Down",
-      ],
-      [
-        "toast.error",
-        "Down The saved units are shown again.",
-        {
-          "title": "Preferences not saved",
         },
       ],
     ],

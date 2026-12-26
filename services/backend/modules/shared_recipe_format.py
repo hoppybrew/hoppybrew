@@ -32,7 +32,7 @@ import json
 import re
 from datetime import date
 from types import SimpleNamespace
-from typing import Annotated, Any, Dict, List, Literal, Optional
+from typing import Annotated, Any, Dict, List, Literal, Optional, Tuple
 
 from pydantic import (
     AfterValidator,
@@ -397,6 +397,9 @@ def as_document(recipe: SharedRecipe) -> Dict[str, Any]:
 
 
 def _days_text(days: float) -> str:
+    if 0 < days < 1:
+        hours = round(days * 24, 1)
+        return f"{hours:g} hour" if hours == 1 else f"{hours:g} hours"
     return f"{days:g} day" if days == 1 else f"{days:g} days"
 
 
@@ -424,6 +427,11 @@ def _fermentable_row(row: SharedFermentable) -> Dict[str, Any]:
 
 
 def _hop_row(row: SharedHop) -> Dict[str, Any]:
+    days = row.days
+    if days is None and row.use == "Dry Hop" and row.time_min is not None:
+        # The format lets a dry hop be timed in minutes too: 60 minutes is
+        # 1/24 day here, not 60 days (#182).
+        days = round(row.time_min / 1440, 4)
     return {
         "name": row.name,
         "amount": row.amount_g,
@@ -434,8 +442,8 @@ def _hop_row(row: SharedHop) -> Dict[str, Any]:
         "use": row.use,
         # A dry hop's ``time`` holds days here, as the recipe editor's box
         # says ("Time (days)"), and the text beside it says so.
-        "time": row.days if row.days is not None else row.time_min,
-        "display_time": _days_text(row.days) if row.days is not None else None,
+        "time": days if days is not None else row.time_min,
+        "display_time": _days_text(days) if days is not None else None,
         "notes": row.notes,
     }
 
@@ -878,16 +886,35 @@ def has_link(document: SharedRecipe) -> bool:
 
 #: What makes a recipe the recipe it is. Its name, its texts, its tags and its
 #: credit are not in here: renaming a copy does not make it another recipe.
-_BREWING_KEYS = (
+_BREWING_KEYS_1 = (
     "beverage_type", "batch_size_l", "boil_time_min", "efficiency_percent", "targets",
     "fermentables", "hops", "miscs", "yeasts", "mash", "water", "fermentation",
 )
+_BREWING_KEYS = _BREWING_KEYS_1 + ("method", "boil_size_l", "carbonation")
+
+#: In front of a fingerprint of ``_BREWING_KEYS``. One without it was stored
+#: before #181, of ``_BREWING_KEYS_1``, and is still compared as that: with the
+#: new keys, every copy made before would look changed.
+_FINGERPRINT_2 = "2:"
 
 
 def fingerprint(document: SharedRecipe) -> str:
     """A short hash of what is brewed, for "is this copy still the original?"."""
+    return _FINGERPRINT_2 + _hash_of(document, _BREWING_KEYS)
+
+
+def is_unchanged(document: SharedRecipe, stored: Optional[str]) -> bool:
+    """Whether ``document`` is what ``stored``, a copy's fingerprint, was made of."""
+    if not stored:
+        return False
+    if stored.startswith(_FINGERPRINT_2):
+        return stored == fingerprint(document)
+    return stored == _hash_of(document, _BREWING_KEYS_1)
+
+
+def _hash_of(document: SharedRecipe, keys: Tuple[str, ...]) -> str:
     data = as_document(document)
-    brewing = {key: data.get(key) for key in _BREWING_KEYS}
+    brewing = {key: data.get(key) for key in keys}
     for kind in ("fermentables", "hops", "miscs", "yeasts"):
         brewing[kind] = [
             {key: value for key, value in row.items() if key != "notes"}

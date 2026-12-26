@@ -249,8 +249,9 @@ def target_at(target: Sequence[dict], when: datetime) -> Optional[float]:
     """The plan's target temperature at ``when``, interpolating along ramps.
 
     ``target`` is ``fermentation_plan.target_series`` output: points in time
-    order, where two points at the same instant are a vertical step. Outside
-    the plan there is no target.
+    order, where two points at the same instant are a vertical step; at that
+    instant the new step has begun, as in the plan itself (#188). Outside the
+    plan there is no target.
     """
     when = aware(when)
     points = [
@@ -261,7 +262,8 @@ def target_at(target: Sequence[dict], when: datetime) -> Optional[float]:
     points = [(t, v) for t, v in points if v is not None]
     if not points or when < points[0][0] or when > points[-1][0]:
         return None
-    for (t0, v0), (t1, v1) in zip(points, points[1:]):
+    # From the end, so that the later of two segments that meet is the answer.
+    for (t0, v0), (t1, v1) in reversed(list(zip(points, points[1:]))):
         if t0 <= when <= t1:
             if t1 == t0:
                 return v1

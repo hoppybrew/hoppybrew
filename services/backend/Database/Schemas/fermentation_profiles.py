@@ -1,5 +1,6 @@
-from pydantic import Field, ConfigDict
-from typing import Annotated, ClassVar, FrozenSet, List, Optional
+from pydantic import Field, ConfigDict, field_validator
+from pydantic_core import PydanticCustomError
+from typing import Annotated, Any, ClassVar, FrozenSet, List, Optional
 from datetime import datetime
 from decimal import Decimal
 from Database.Schemas.strict_input import (
@@ -93,8 +94,33 @@ class FermentationProfileBase(WriteModel):
     model_config = ConfigDict(from_attributes=True)
 
 
+#: What a fermentation profile write without a usable name is refused with.
+FERMENTATION_PROFILE_NAME_REQUIRED = "A fermentation profile needs a name."
+
+
+def _usable_profile_name(value: Any) -> Any:
+    """The name trimmed, or a ``name_required`` error if nothing is left (#180).
+
+    As a mash profile's (#611): "Ale" and "Ale " are one name, so the unique
+    name rule sees them as one. Anything but text is left to the field's type.
+    """
+    if value is not None and not isinstance(value, str):
+        return value
+    name = (value or "").strip()
+    if not name:
+        raise PydanticCustomError(
+            "name_required", FERMENTATION_PROFILE_NAME_REQUIRED
+        )
+    return name
+
+
 class FermentationProfileCreate(FermentationProfileBase):
     """Schema for creating a fermentation profile"""
+
+    @field_validator("name", mode="before")
+    @classmethod
+    def _name_is_required(cls, value: Any) -> Any:
+        return _usable_profile_name(value)
 
     steps: Optional[List[FermentationStepCreate]] = Field(
         default_factory=list, description="List of fermentation steps"
@@ -111,6 +137,13 @@ class FermentationProfileUpdate(WriteModel):
     NOT_NULLABLE: ClassVar[FrozenSet[str]] = frozenset({"name"})
 
     name: Optional[str] = None
+
+    @field_validator("name", mode="before")
+    @classmethod
+    def _name_is_not_cleared(cls, value: Any) -> Any:
+        # ``null`` keeps the sentence ``NOT_NULLABLE`` gives it.
+        return value if value is None else _usable_profile_name(value)
+
     description: Optional[str] = None
     is_pressurized: Optional[bool] = None
     is_template: Optional[bool] = None

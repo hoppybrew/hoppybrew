@@ -210,6 +210,9 @@ def test_a_unit_longer_than_the_column_is_a_422(client, db_session, path, body):
 
 def test_a_unit_of_twenty_characters_is_still_recorded(client, db_session):
     item = _item(db_session)
+    # Counted in it, as a unit nobody can convert has to be (#177).
+    item.default_unit = "x" * 20
+    db_session.commit()
 
     response = client.post(
         "/inventory/transactions/purchase",

@@ -208,7 +208,7 @@ def test_item_from_product_maps_malt_to_fermentable_in_kg_once(db_session):
 def test_purchase_is_positive_and_priced(db_session):
     item = _item(db_session)
     purchase = PurchaseTransaction(
-        stock_item_id=item.id, quantity=-4.0, unit="kg", unit_cost=2.5
+        stock_item_id=item.id, quantity=4.0, unit="kg", unit_cost=2.5
     )
 
     tx = stock_ledger_service.record_purchase(db_session, purchase)

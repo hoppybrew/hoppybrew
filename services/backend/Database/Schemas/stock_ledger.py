@@ -248,6 +248,11 @@ class StockTransactionCreate(StockTransactionBase):
         return value
 
 
+#: An amount that is bought, used or received: above zero. The ledger sets the
+#: direction, so a minus sign here is a mistake and not a direction (#178).
+Amount = Annotated[float, Field(gt=0)]
+
+
 class PurchaseTransaction(WriteModel):
     """Simplified schema specifically for recording purchases.
 
@@ -257,7 +262,7 @@ class PurchaseTransaction(WriteModel):
     the limits from the model.
     """
     stock_item_id: int
-    quantity: float
+    quantity: Amount
     unit: str = Field(..., max_length=20)
     unit_cost: UnitCost
     currency: str = Field(default="EUR", max_length=3)
@@ -279,7 +284,7 @@ class PurchaseTransaction(WriteModel):
 class UsageTransaction(WriteModel):
     """Simplified schema for recording usage in batches."""
     stock_item_id: int
-    quantity: float  # Always positive, will be stored as negative
+    quantity: Amount  # Will be stored as negative
     unit: str = Field(..., max_length=20)
     # Optional, as the Record Usage dialog labels it (#538): a use that is not
     # for a batch (a sample, a starter) is stored without one.
@@ -292,7 +297,8 @@ class UsageTransaction(WriteModel):
 class AdjustmentTransaction(WriteModel):
     """Schema for inventory adjustments."""
     stock_item_id: int
-    new_quantity: float  # The actual stock level (will calculate delta)
+    # The actual stock level (will calculate delta). Zero is "none left".
+    new_quantity: RequiredNonNegative
     unit: str = Field(..., max_length=20)
     reason: str
 
@@ -519,7 +525,7 @@ class MarkAsShipped(WriteModel):
 
 class ReceiveOrder(WriteModel):
     """Schema for receiving ordered items."""
-    received_quantity: float
+    received_quantity: Amount
     # The purchase's unit, the stock item's ``default_unit`` when one is
     # made, and the row's ``received_unit``: VARCHAR(20) on all three.
     unit: str = Field(..., max_length=20)

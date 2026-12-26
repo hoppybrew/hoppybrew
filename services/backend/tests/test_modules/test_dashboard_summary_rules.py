@@ -638,3 +638,17 @@ def test_the_totals_of_a_beer_brewery_are_what_they_were():
         "by_type": [],
         "efficiency": {"sample_size": 0, "mean_pct": None, "source": "none"},
     }
+
+
+def test_a_step_without_a_ramp_has_its_own_target_from_its_first_moment():
+    """#188: a reading at that instant was compared with the step before."""
+    change = PITCH + timedelta(days=1)
+    target = [
+        {"time": PITCH, "temperature_c": 20},
+        {"time": change, "temperature_c": 20},
+        {"time": change, "temperature_c": 5},
+        {"time": change + timedelta(days=1), "temperature_c": 5},
+    ]
+    assert ds.target_at(target, change - timedelta(seconds=1)) == 20
+    assert ds.target_at(target, change) == 5
+    assert ds.target_at(target, change + timedelta(days=1)) == 5
