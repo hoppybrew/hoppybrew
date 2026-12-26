@@ -72,6 +72,11 @@ and do not link to issues here.
   speaks up only when the server does not answer. The exact build moved from under the logo to
   **Settings → About**. **Support HoppyBrew** has its place at the bottom instead.
 
+- **See what sets your profiles apart.** Fermentation, mash and water profiles are sorted by
+  what they do to the beer, with a sentence that says why. Each has a small curve or, for
+  water, two bars, so you can compare them at a glance, and the list says when two are the
+  same or nearly so. A row opens the profile; **Edit** and **Delete** are in its menu.
+
 ### Fixed
 
 - **Prices in koruna and forint on the shopping list.** A product for 849 Kč was added as

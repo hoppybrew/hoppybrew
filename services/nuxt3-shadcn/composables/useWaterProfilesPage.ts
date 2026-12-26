@@ -110,10 +110,6 @@ export function useWaterProfilesPage() {
     dialogOpen.value = true
   }
 
-  const applyProfile = async (_profile: WaterProfileRow) => {
-    // Placeholder hook for applying the profile to a recipe or batch
-  }
-
   const saveProfile = async () => {
     saving.value = true
     formError.value = null
@@ -209,7 +205,6 @@ export function useWaterProfilesPage() {
     openCreateDialog,
     viewProfile,
     editProfile,
-    applyProfile,
     saveProfile,
     deleteProfile,
   }

@@ -187,6 +187,10 @@ class MashProfile(MashProfileBase):
     owner_id: Optional[int] = None
     owner: Optional[OwnerRef] = None
 
+    # Its rests, for the curve in the list (#209). Response-only: a step is
+    # written through its own endpoint.
+    steps: List[MashStep] = Field(default_factory=list)
+
     model_config = ConfigDict(extra="ignore", from_attributes=True)
 
 

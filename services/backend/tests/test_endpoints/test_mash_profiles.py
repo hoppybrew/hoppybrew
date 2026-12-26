@@ -256,3 +256,17 @@ def test_mash_openapi_uses_typed_schema(root_client: TestClient):
     # A typed list of MashProfile, not a bare object/dict.
     assert list_schema.get("type") == "array"
     assert "MashProfile" in list_schema["items"]["$ref"]
+
+
+def test_list_holds_the_steps_of_each_profile(client):
+    """The list draws a curve per profile (#209)."""
+    made = client.post("/mash", json={"name": "Two rests"}).json()
+    client.post("/mash", json={"name": "Without steps"})
+    for name, temp in (("Beta", 62), ("Alpha", 72)):
+        step = client.post(f"/mash/{made['id']}/steps", json={"name": name, "type": "Temperature", "step_temp": temp, "step_time": 30})
+        assert step.status_code in (200, 201), step.text
+
+    rows = {p["name"]: p["steps"] for p in client.get("/mash").json()}
+
+    assert [(s["name"], s["step_temp"], s["step_time"]) for s in rows["Two rests"]] == [("Beta", 62, 30), ("Alpha", 72, 30)]
+    assert rows["Without steps"] == []

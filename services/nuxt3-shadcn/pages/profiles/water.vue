@@ -2,7 +2,7 @@
   <ListPage
     title="Water Profiles"
     icon="lucide:droplets"
-    description="Manage source and target water chemistry profiles"
+    description="The water you start with and the water you aim for, sorted by what it does to the beer"
     :count="`${filteredProfiles.length} of ${plural(profiles.length, 'profile')}`"
     :loading="loading"
     loading-label="Loading water profiles…"
@@ -53,13 +53,11 @@
       </Button>
     </template>
 
-    <WaterProfilesTable
-      :profiles="filteredProfiles"
-      @view="viewProfile"
-      @apply="applyProfile"
-      @edit="editProfile"
-      @delete="deleteProfile"
-    />
+    <ProfileKindList :groups="list.groups" @open="viewProfile" @edit="editProfile" @delete="deleteProfile">
+      <template #picture="{ profile }">
+        <WaterBalanceBars :sulfate="profile.sulfate" :chloride="profile.chloride" :max="list.max" />
+      </template>
+    </ProfileKindList>
 
     <template #dialogs>
       <WaterProfileFormDialog
@@ -96,9 +94,11 @@ import { plural } from '~/lib/plural'
 import { Button } from '@/components/ui/button'
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import ListPage from '@/components/list/ListPage.vue'
+import ProfileKindList from '@/components/profiles/ProfileKindList.vue'
+import WaterBalanceBars from '@/components/profiles/water/WaterBalanceBars.vue'
 import WaterProfileFormDialog from '@/components/profiles/water/WaterProfileFormDialog.vue'
-import WaterProfilesTable from '@/components/profiles/water/WaterProfilesTable.vue'
 import WaterProfileViewDialog from '@/components/profiles/water/WaterProfileViewDialog.vue'
+import { waterList } from '@/composables/profileLists'
 import { useWaterProfilesPage } from '@/composables/useWaterProfilesPage'
 
 const {
@@ -121,10 +121,11 @@ const {
   openCreateDialog,
   viewProfile,
   editProfile,
-  applyProfile,
   saveProfile,
   deleteProfile,
 } = useWaterProfilesPage()
+
+const list = computed(() => waterList(filteredProfiles.value))
 
 // The tabs follow the filter both ways, so Clear filters shows "All Profiles"
 // again and a tab picked with the arrow keys filters too (it only changed on

@@ -13,7 +13,6 @@ import EquipmentEditDialog from '@/components/profiles/equipment/EquipmentEditDi
 import EquipmentNewProfileDialog from '@/components/profiles/equipment/EquipmentNewProfileDialog.vue'
 import EquipmentProfileCard from '@/components/profiles/equipment/EquipmentProfileCard.vue'
 import WaterProfileFormDialog from '@/components/profiles/water/WaterProfileFormDialog.vue'
-import WaterProfilesTable from '@/components/profiles/water/WaterProfilesTable.vue'
 import WaterProfileViewDialog from '@/components/profiles/water/WaterProfileViewDialog.vue'
 import {
   newEquipmentProfileForm,
@@ -174,37 +173,6 @@ const TAP: WaterProfileRow = {
   sodium: 10, chloride: 50, sulfate: 100, bicarbonate: 120, ph: 7.6,
   total_alkalinity: 98, notes: 'From the kitchen', is_default: false,
 }
-const BURTON: WaterProfileRow = {
-  id: 2, name: 'Burton', profile_type: 'target', calcium: 275, magnesium: 40,
-  sodium: 25, chloride: 35, sulfate: 610, bicarbonate: 270, is_default: true,
-}
-
-describe('WaterProfilesTable', () => {
-  it('lists the profiles with their ions', () => {
-    const wrapper = mount(WaterProfilesTable, { props: { profiles: [TAP, BURTON] }, global: { stubs } })
-    // The count is the page header's (#122): listPagesScaffoldRest.spec.ts.
-    expect(wrapper.text()).not.toContain('available')
-    const rows = wrapper.findAll('tbody tr')
-    expect(rows).toHaveLength(2)
-    expect(rows[1].text()).toContain('Burton')
-    expect(rows[1].text()).toContain('Default')
-    expect(rows[1].findAll('td').map((td) => td.text()).slice(2, 8)).toEqual(['275', '40', '25', '35', '610', '270'])
-  })
-
-  it('sends the row actions, with Edit and Delete off for a default', async () => {
-    const wrapper = mount(WaterProfilesTable, { props: { profiles: [TAP, BURTON] }, global: { stubs } })
-    const [tap, burton] = wrapper.findAll('tbody tr')
-    for (const label of ['View', 'Apply Profile', 'Edit', 'Delete']) {
-      await tap.find(`button[aria-label="${label}"]`).trigger('click')
-    }
-    expect(wrapper.emitted('view')).toEqual([[TAP]])
-    expect(wrapper.emitted('apply')).toEqual([[TAP]])
-    expect(wrapper.emitted('edit')).toEqual([[TAP]])
-    expect(wrapper.emitted('delete')).toEqual([[TAP]])
-    expect(burton.find('button[aria-label="Edit"]').attributes('disabled')).toBeDefined()
-    expect(burton.find('button[aria-label="Delete"]').attributes('disabled')).toBeDefined()
-  })
-})
 
 describe('WaterProfileFormDialog', () => {
   it('writes into the page\'s form and submits as a save', async () => {

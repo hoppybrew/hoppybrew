@@ -69,7 +69,7 @@ let sent: { method: string; url: string }[]
 let nativeConfirm: ReturnType<typeof vi.fn>
 
 beforeEach(() => {
-  replies = {}
+  replies = { '/auth/me': { status: 200, body: { role: 'brewer' } } }
   sent = []
   useToast().clear()
   vi.spyOn(console, 'error').mockImplementation(() => {})
@@ -119,6 +119,11 @@ const deletes = () => sent.filter((s) => s.method === 'DELETE')
 const stubs = {
   Icon: true,
   NuxtLink: { props: ['to', 'href'], template: '<a :href="to || href"><slot /></a>' },
+  // The three-dots menu, open all the time.
+  DropdownMenu: { template: '<div><slot /></div>' },
+  DropdownMenuTrigger: { template: '<div><slot /></div>' },
+  DropdownMenuContent: { template: '<div><slot /></div>' },
+  DropdownMenuItem: { template: '<button type="button"><slot /></button>' },
 }
 
 describe('1. ConfirmDialog', () => {
@@ -293,13 +298,13 @@ describe('2c. deleting a mash profile from the list', () => {
     await mountPage()
     await answer('Cancel')
     expect(deletes()).toEqual([])
-    expect(wrapper!.findAll('tbody tr')).toHaveLength(2)
+    expect(wrapper!.findAll('[data-testid="profile-row"]')).toHaveLength(2)
 
     buttonIn(wrapper!.element, 'Delete').click()
     await settle()
     await answer('Delete')
     expect(deletes().map((d) => d.url)).toEqual(['/api/mash/1'])
-    expect(wrapper!.findAll('tbody tr')).toHaveLength(1)
+    expect(wrapper!.findAll('[data-testid="profile-row"]')).toHaveLength(1)
   })
 })
 
@@ -332,14 +337,14 @@ describe('2d/3. deleting a fermentation profile from the list', () => {
     await settle()
     await answer('Delete')
     expect(deletes().map((d) => d.url)).toEqual(['/api/fermentation-profiles/1'])
-    expect(wrapper!.findAll('tbody tr')).toHaveLength(1)
+    expect(wrapper!.findAll('[data-testid="profile-row"]')).toHaveLength(1)
   })
 
   it('a refused delete keeps the row and says why once, above the list', async () => {
     replies['DELETE /fermentation-profiles/1'] = { status: 409, body: { detail: 'Used by a batch' } }
     await mountPage()
     await answer('Delete')
-    expect(wrapper!.findAll('tbody tr')).toHaveLength(2)
+    expect(wrapper!.findAll('[data-testid="profile-row"]')).toHaveLength(2)
     expect(wrapper!.get('[role="alert"]').text()).toContain('Used by a batch')
     expect(useToast().toasts.value).toHaveLength(0)
   })
