@@ -69,7 +69,7 @@ for (const vp of VIEWPORTS) {
         await context.route(/\/api\/water-profiles\/style-targets/, (route) => fulfill(route, STYLES))
         await context.route(/\/api\/water-profiles(\?.*)?$/, (route) => fulfill(route, [PROFILE]))
         await page.goto('/profiles/water', { waitUntil: 'domcontentloaded' })
-        await page.getByRole('button', { name: 'View' }).first().click()
+        await page.getByTestId('profile-open').first().click()
         const dialog = page.getByRole('dialog')
         await dialog.locator('select').selectOption('pale')
         const radar = dialog.getByRole('img', { name: 'Water ion radar chart' })

@@ -4,8 +4,15 @@
 import type { Page } from '@playwright/test'
 import { createEquipment, expect, test, unique } from '../fixtures/test'
 
-const waterRow = (page: Page, name: string) =>
-  page.getByRole('row').filter({ hasText: name })
+/** A profile in the mash, fermentation or water list (#209). */
+const profileRow = (page: Page, name: string) =>
+  page.getByTestId('profile-row').filter({ hasText: name })
+
+/** Edit or Delete, from the row's three dots. */
+const chooseFromMenu = async (page: Page, name: string, item: 'Edit' | 'Delete') => {
+  await profileRow(page, name).getByRole('button', { name: 'Actions' }).click()
+  await page.getByRole('menuitem', { name: item }).click()
+}
 
 /** Create a water profile through the dialog and wait for its row. */
 const addWaterProfile = async (page: Page, name: string, calcium: string) => {
@@ -16,7 +23,7 @@ const addWaterProfile = async (page: Page, name: string, calcium: string) => {
   await dialog.getByLabel('Sulfate (SO₄²⁻)').fill('250')
   await dialog.getByRole('button', { name: 'Create', exact: true }).click()
   await expect(dialog).toHaveCount(0)
-  await expect(waterRow(page, name)).toBeVisible()
+  await expect(profileRow(page, name)).toBeVisible()
 }
 
 test.describe('Profile configuration', () => {
@@ -53,15 +60,15 @@ test.describe('Profile configuration', () => {
     await page.goto('/profiles/water')
     await addWaterProfile(page, name, '295')
 
-    const row = waterRow(page, name)
-    await expect(row.getByRole('cell', { name: '295.00' })).toBeVisible()
-    await expect(row.getByRole('cell', { name: '250.00' })).toBeVisible()
+    await expect(profileRow(page, name)).toContainText('Sulfate 250 · Chloride 0 · Calcium 295')
+    // Much more sulfate than chloride.
+    await expect(
+      page.getByTestId('profile-kind').filter({ hasText: 'Dry and crisp' })
+    ).toContainText(name)
 
     // From the server, not from the dialog's memory.
     await page.reload()
-    await expect(
-      waterRow(page, name).getByRole('cell', { name: '295.00' })
-    ).toBeVisible()
+    await expect(profileRow(page, name)).toContainText('Calcium 295')
   })
 
   test('a water profile is edited', async ({ page }) => {
@@ -70,20 +77,16 @@ test.describe('Profile configuration', () => {
     await page.goto('/profiles/water')
     await addWaterProfile(page, name, '40')
 
-    await waterRow(page, name).getByRole('button', { name: 'Edit' }).click()
+    await chooseFromMenu(page, name, 'Edit')
     const dialog = page.getByRole('dialog', { name: 'Edit Water Profile' })
     await expect(dialog.getByLabel('Profile Name*')).toHaveValue(name)
     await dialog.getByLabel('Calcium (Ca²⁺)').fill('110')
     await dialog.getByRole('button', { name: 'Update' }).click()
     await expect(dialog).toHaveCount(0)
 
-    await expect(
-      waterRow(page, name).getByRole('cell', { name: '110.00' })
-    ).toBeVisible()
+    await expect(profileRow(page, name)).toContainText('Calcium 110')
     await page.reload()
-    await expect(
-      waterRow(page, name).getByRole('cell', { name: '110.00' })
-    ).toBeVisible()
+    await expect(profileRow(page, name)).toContainText('Calcium 110')
   })
 
   test('a water profile is deleted after a confirmation', async ({ page }) => {
@@ -96,14 +99,12 @@ test.describe('Profile configuration', () => {
       expect(dialog.message()).toContain(name)
       return dialog.accept()
     })
-    await waterRow(page, name).getByRole('button', { name: 'Delete' }).click()
+    await chooseFromMenu(page, name, 'Delete')
 
-    await expect(waterRow(page, name)).toHaveCount(0)
+    await expect(profileRow(page, name)).toHaveCount(0)
     await page.reload()
-    await expect(
-      page.getByRole('heading', { name: 'Water Chemistry Profiles', exact: true })
-    ).toBeVisible()
-    await expect(waterRow(page, name)).toHaveCount(0)
+    await expect(profileRow(page, 'Balanced (Generic)')).toBeVisible()
+    await expect(profileRow(page, name)).toHaveCount(0)
   })
 
   test('a built-in water profile can be neither edited nor deleted', async ({
@@ -112,11 +113,11 @@ test.describe('Profile configuration', () => {
     await page.goto('/profiles/water')
 
     // Migration 0042 seeds it and marks it as a default.
-    const builtIn = waterRow(page, 'Balanced (Generic)')
+    const builtIn = profileRow(page, 'Balanced (Generic)')
     await expect(builtIn).toContainText('Default')
-    await expect(builtIn.getByRole('button', { name: 'Edit' })).toBeDisabled()
-    await expect(builtIn.getByRole('button', { name: 'Delete' })).toBeDisabled()
-    await expect(builtIn.getByRole('button', { name: 'View' })).toBeEnabled()
+    await expect(builtIn.getByRole('button', { name: 'Actions' })).toHaveCount(0)
+    await builtIn.getByRole('button', { name: 'Balanced (Generic)' }).click()
+    await expect(page.getByRole('dialog')).toContainText('Balanced (Generic)')
   })
 
   test('a mash profile made from a template gets the template steps', async ({
@@ -144,7 +145,7 @@ test.describe('Profile configuration', () => {
     await expect(page.getByText('Mash Out').first()).toBeVisible()
 
     await page.goto('/profiles/mash')
-    const row = page.getByRole('row').filter({ hasText: name })
+    const row = profileRow(page, name)
     await expect(row.getByRole('link', { name })).toBeVisible()
     await expect(row).toContainText(
       'Created from template: Single Infusion - Medium Body'
@@ -170,9 +171,8 @@ test.describe('Profile configuration', () => {
     await page.getByRole('button', { name: 'Save Profile' }).click()
 
     await expect(page).toHaveURL(/\/profiles\/mash$/)
-    const row = page.getByRole('row').filter({ hasText: name })
+    const row = profileRow(page, name)
     await expect(row.getByRole('link', { name })).toBeVisible()
-    await expect(row.getByRole('cell', { name: '77°C' })).toBeVisible()
   })
 
 test('Continue with "Start from Scratch" opens the empty form', async ({
