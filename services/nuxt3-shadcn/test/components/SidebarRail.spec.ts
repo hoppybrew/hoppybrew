@@ -20,6 +20,7 @@ import SidebarNavGroup from '@/components/Sidebar/NavGroup.vue'
 import SidebarNavItem from '@/components/Sidebar/NavItem.vue'
 import BatchHeader from '@/components/batch/BatchHeader.vue'
 import { nextCompact, SIDEBAR_COLLAPSED_KEY } from '@/composables/useSidebar'
+import { PROJECT_LINKS } from '@/utils/projectLinks'
 import { specGlobals } from '../utils/specGlobals'
 
 const passThrough = { template: '<div><slot /></div>' }
@@ -32,7 +33,7 @@ const stubs = {
     props: ['to'],
     template: '<a :href="to" v-bind="$attrs"><slot /></a>',
   },
-  Logo: { props: ['showName'], template: '<div data-testid="logo">{{ showName ? "HoppyBrew" : "" }}</div>' },
+  Logo: { props: ['showName'], template: '<div data-testid="logo">{{ showName ? "HoppyBrew" : "" }}<slot name="subtitle" /></div>' },
   ScrollArea: passThrough,
   Collapsible: passThrough,
   CollapsibleTrigger: { template: '<button type="button"><slot /></button>' },
@@ -75,6 +76,20 @@ describe('desktop sidebar rail', () => {
     expect(desktop.get('[data-testid="sidebar-toggle"]').attributes('aria-label')).toBe('Collapse menu')
   })
 
+  it('shows the version without the build, and a plain link to support the project', async () => {
+    const wrapper = mountSidebar()
+    await flushPromises()
+    const desktop = wrapper.get('[data-testid="desktop-sidebar"]')
+    expect(desktop.get('[data-testid="sidebar-version"]').text()).toBe('v1.0.0')
+    expect(desktop.html()).not.toContain('abcdef1')
+
+    const support = desktop.get('[data-testid="sidebar-support"]')
+    expect(support.text()).toBe('Support HoppyBrew')
+    expect(support.attributes('href')).toBe(PROJECT_LINKS.liberapay)
+    expect(support.attributes('target')).toBe('_blank')
+    expect(support.attributes('rel')).toBe('noopener noreferrer')
+  })
+
   it('folds to icons, keeps every page one click away, and remembers it', async () => {
     const wrapper = mountSidebar()
     await flushPromises()
@@ -95,6 +110,7 @@ describe('desktop sidebar rail', () => {
     expect(named['/profiles/water']).toBe('Water Profiles')
     expect(named['/imports/brewfather']).toBe('Brewfather Import')
     expect(desktop.get('[data-testid="db"]').attributes('data-compact')).toBe('true')
+    expect(named[PROJECT_LINKS.liberapay]).toBe('Support HoppyBrew on Liberapay')
     expect(desktop.get('[data-testid="sidebar-toggle"]').attributes('aria-label')).toBe('Expand menu')
   })
 

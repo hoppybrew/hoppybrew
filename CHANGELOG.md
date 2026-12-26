@@ -48,6 +48,12 @@ and do not link to issues here.
 - `SECRET_KEY` and `DATABASE_PASSWORD` can come from files, with `SECRET_KEY_FILE` and
   `DATABASE_PASSWORD_FILE`.
 
+### Changed
+
+- **A calmer menu.** The line "Connected" at the bottom is gone: HoppyBrew still checks, and
+  speaks up only when the server does not answer. The exact build moved from under the logo to
+  **Settings → About**. **Support HoppyBrew** has its place at the bottom instead.
+
 ### Fixed
 
 - **BeerXML: weighed yeast and small additions.** They came in a thousand times too small,
