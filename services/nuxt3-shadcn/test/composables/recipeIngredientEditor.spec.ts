@@ -147,6 +147,8 @@ describe('an edited ingredient', () => {
     expect(amountUnitOf('misc', { display_amount: '1 item' })).toBe('items')
     expect(amountUnitOf('misc', { display_amount: '10 ml' })).toBe('ml')
     expect(amountUnitOf('misc', {})).toBe('g')
+    // The recipe page prints this one as ml, so the editor opens it as ml.
+    expect(amountUnitOf('misc', { amount_is_weight: false })).toBe('ml')
   })
 
   it('offers a stored choice that is not in the list rather than losing it', () => {

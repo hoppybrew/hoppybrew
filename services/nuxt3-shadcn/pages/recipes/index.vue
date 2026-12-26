@@ -493,7 +493,7 @@ onMounted(async () => {
               <TableCell>
                 <DropdownMenu>
                   <DropdownMenuTrigger as-child>
-                    <Button variant="ghost" size="icon" class="opacity-0 group-hover:opacity-100 transition-opacity">
+                    <Button :aria-label="`Actions: ${recipe.name}`" variant="ghost" size="icon" class="opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 pointer-coarse:opacity-100 transition-opacity">
                       <Icon name="lucide:more-horizontal" class="w-4 h-4" />
                     </Button>
                   </DropdownMenuTrigger>
@@ -591,7 +591,7 @@ onMounted(async () => {
               <p class="font-semibold text-sm">{{ recipeVitals(recipe).og.value?.toFixed(3) ?? '—' }}</p>
             </div>
           </div>
-          <div class="flex gap-2 mt-4 opacity-0 group-hover:opacity-100 transition-opacity">
+          <div class="flex gap-2 mt-4 opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 pointer-coarse:opacity-100 transition-opacity">
             <Button
               variant="default" size="sm" class="flex-1"
               :disabled="!!brewBlockedHint(recipe)"
@@ -603,7 +603,7 @@ onMounted(async () => {
               Brew
             </Button>
             <!-- Same destination as the dropdown's "Edit Recipe" (#419). -->
-            <Button variant="outline" size="sm" @click.stop="router.push(`/recipes/${recipe.id}?edit=1`)">
+            <Button :aria-label="`Edit ${recipe.name}`" variant="outline" size="sm" @click.stop="router.push(`/recipes/${recipe.id}?edit=1`)">
               <Icon name="lucide:pencil" class="w-3 h-3" />
             </Button>
           </div>

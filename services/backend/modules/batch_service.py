@@ -409,6 +409,7 @@ def create_batch(
         secondary_age=recipe.secondary_age,
         secondary_temp=recipe.secondary_temp,
         tertiary_age=recipe.tertiary_age,
+        tertiary_temp=recipe.tertiary_temp,
         age=recipe.age,
         age_temp=recipe.age_temp,
         carbonation_used=recipe.carbonation_used,

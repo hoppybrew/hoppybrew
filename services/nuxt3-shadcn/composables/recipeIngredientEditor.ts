@@ -212,7 +212,8 @@ export function amountUnitOf(kind: 'yeast' | 'misc', row: IngredientRow): string
     if (unit) return unit
   }
   if (row.amount_is_weight === true) return 'g'
-  return kind === 'yeast' ? 'pkg' : 'g'
+  if (kind === 'yeast') return 'pkg'
+  return row.amount_is_weight === false ? 'ml' : 'g'
 }
 
 /** The form filled from a stored row, colour in the brewer's unit. */

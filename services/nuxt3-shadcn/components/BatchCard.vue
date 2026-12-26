@@ -158,6 +158,7 @@ function handleDelete() {
         View Details
       </Button>
       <Button
+:aria-label="`Delete ${batch.batch_name}`"
         variant="outline"
         size="sm"
         class="text-destructive hover:text-destructive"

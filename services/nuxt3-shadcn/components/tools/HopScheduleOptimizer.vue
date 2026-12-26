@@ -53,7 +53,7 @@
         >
           <div class="flex items-center justify-between">
             <span class="font-medium">Hop Addition {{ index + 1 }}</span>
-            <Button variant="ghost" size="sm" @click="removeHop(index)">
+            <Button :aria-label="`Remove Hop Addition ${index + 1}`" variant="ghost" size="sm" @click="removeHop(index)">
               <Icon name="lucide:trash" class="h-4 w-4" />
             </Button>
           </div>

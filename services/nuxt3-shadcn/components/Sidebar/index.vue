@@ -1,5 +1,8 @@
 <script setup>
-import { ref, watch } from 'vue'
+import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import {
+  DialogClose, DialogContent, DialogPortal, DialogRoot, DialogTitle, DialogTrigger,
+} from 'radix-vue'
 
 const route = useRoute()
 const open = ref(false)
@@ -26,6 +29,18 @@ watch(open, (isOpen) => {
     document.body.style.overflow = isOpen ? 'hidden' : ''
   }
 })
+
+// A tablet turned on its side gets the sidebar instead. The menu must not stay
+// open unseen, holding the focus and the page behind it.
+let wide
+const closeWhenWide = (event) => {
+  if (event.matches) open.value = false
+}
+onMounted(() => {
+  wide = window.matchMedia?.('(min-width: 1024px)')
+  wide?.addEventListener?.('change', closeWhenWide)
+})
+onBeforeUnmount(() => wide?.removeEventListener?.('change', closeWhenWide))
 </script>
 
 <template>
@@ -57,35 +72,35 @@ watch(open, (isOpen) => {
         <LogoName class="h-5" />
       </NuxtLink>
       <AiChatButton bar class="ml-auto mr-1" />
-      <button
-        type="button"
-        class="flex items-center justify-center h-10 w-10 -mr-2 rounded-md hover:bg-accent"
-        aria-label="Open menu"
-        data-testid="app-bar-menu"
-        @click="open = true"
-      >
-        <Icon size="28" name="lucide:menu" />
-      </button>
-
-      <!-- Teleported so the sticky bar's stacking context cannot put
-           anything on the page above the full-screen menu. -->
-      <Teleport to="body">
-        <div
-          v-if="open"
-          name="overlay"
-          class="dark bg-card text-foreground fixed inset-0 z-[999] w-full h-[100dvh] overflow-y-auto lg:hidden"
+      <!-- A dialog that fills the screen (#160): it takes the focus, keeps it,
+           closes on Escape and gives it back to this button. In a portal, so
+           the sticky bar's stacking context cannot put anything on the page
+           above it. -->
+      <DialogRoot v-model:open="open">
+        <DialogTrigger
+          class="flex items-center justify-center h-10 w-10 -mr-2 rounded-md hover:bg-accent"
+          aria-label="Open menu"
+          data-testid="app-bar-menu"
         >
-          <button
-            type="button"
-            class="absolute z-50 right-2 top-2 flex items-center justify-center h-10 w-10 rounded-md hover:bg-accent"
-            aria-label="Close menu"
-            @click="open = false"
+          <Icon size="28" name="lucide:menu" />
+        </DialogTrigger>
+        <DialogPortal>
+          <DialogContent
+            class="dark bg-card text-foreground fixed inset-0 z-[999] w-full h-[100dvh] overflow-y-auto focus:outline-none lg:hidden"
+            :aria-describedby="undefined"
+            data-testid="phone-menu"
           >
-            <Icon size="30" name="lucide:x" />
-          </button>
-          <SidebarMenu />
-        </div>
-      </Teleport>
+            <DialogTitle class="sr-only">Menu</DialogTitle>
+            <DialogClose
+              class="absolute z-50 right-2 top-2 flex items-center justify-center h-10 w-10 rounded-md hover:bg-accent"
+              aria-label="Close menu"
+            >
+              <Icon size="30" name="lucide:x" />
+            </DialogClose>
+            <SidebarMenu />
+          </DialogContent>
+        </DialogPortal>
+      </DialogRoot>
     </div>
     <div
       class="hidden lg:flex h-full flex-col border-r border-border transition-[width] duration-200"

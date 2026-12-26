@@ -6372,5 +6372,20 @@
   "HoppyBrew needs the code from the computer it runs on.": "HoppyBrew potrebuje kód z počítača, na ktorom beží.",
   "That is not the code HoppyBrew shows now. There is a new one after every start.": "Toto nie je kód, ktorý HoppyBrew teraz ukazuje. Po každom spustení je nový.",
   "That name belongs to the made-up brewery. Choose another one.": "Toto meno patrí ukážkovému pivovaru. Vyber si iné.",
-  "The made-up brewery is already there.": "Ukážkový pivovar tu už je."
+  "The made-up brewery is already there.": "Ukážkový pivovar tu už je.",
+  "Menu": "Menu",
+  "Previous month": "Predchádzajúci mesiac",
+  "Next month": "Ďalší mesiac",
+  "About: Max Capacity": "Vysvetlenie: max. objem",
+  "About: Brewhouse Eff.": "Vysvetlenie: účinnosť varne",
+  "About: Evaporation Rate": "Vysvetlenie: rýchlosť odparu",
+  "About: Trub/Chiller Loss": "Vysvetlenie: straty v kaloch a chladiči",
+  "About: Water": "Vysvetlenie: voda",
+  "About: Mash Water": "Vysvetlenie: voda na rmutovanie",
+  "About: Sparge Water": "Vysvetlenie: voda na vyslaďovanie",
+  "About: Total Water": "Vysvetlenie: voda spolu",
+  "About: Boil Evaporation": "Vysvetlenie: odpar pri chmeľovare",
+  "Done: {0}": "Hotovo: {0}",
+  "Actions: {0}": "Akcie: {0}",
+  "Remove Hop Addition {0}": "Odstrániť prídavok chmeľu {0}"
 }

@@ -332,10 +332,11 @@ onMounted(async () => {
                                 <TableCell>{{ batch.fg?.toFixed(3) || '-' }}</TableCell>
                                 <TableCell>{{ batch.abv?.toFixed(1) || '-' }}%</TableCell>
                                 <TableCell class="text-right" @click.stop>
-                                    <Button variant="ghost" size="sm" @click="navigateTo('/batches/' + batch.id)">
+                                    <Button :aria-label="`Edit ${batch.batch_name}`" variant="ghost" size="sm" @click="navigateTo('/batches/' + batch.id)">
                                         <Icon name="lucide:pencil" class="h-4 w-4" />
                                     </Button>
-                                    <Button variant="ghost" size="sm" class="text-destructive"
+                                    <Button
+:aria-label="`Delete ${batch.batch_name}`" variant="ghost" size="sm" class="text-destructive"
                                         @click="deleteBatch(batch.id)">
                                         <Icon name="lucide:trash-2" class="h-4 w-4" />
                                     </Button>

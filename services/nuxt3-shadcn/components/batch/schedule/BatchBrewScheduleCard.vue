@@ -91,7 +91,7 @@ const subtasksOf       = (parentId: number) => batchSubtasksOf(props.tasks, pare
             class="group flex items-center gap-2 rounded-lg px-2 py-1.5 hover:bg-muted/40 transition-colors"
             :class="task.completed_at ? 'opacity-60' : ''"
           >
-            <button :disabled="readOnly" class="flex-shrink-0" @click="emit('toggle', task)">
+            <button :aria-label="`Done: ${tx(task.title)}`" :aria-pressed="!!task.completed_at" :disabled="readOnly" class="flex-shrink-0" @click="emit('toggle', task)">
               <Icon v-if="task.completed_at" name="lucide:circle-check" class="w-5 h-5 text-good" />
               <Icon v-else name="lucide:circle" class="w-5 h-5 text-muted-foreground/50 hover:text-primary" />
             </button>
@@ -116,19 +116,20 @@ const subtasksOf       = (parentId: number) => batchSubtasksOf(props.tasks, pare
             <!-- Add sub-task, edit, delete: not for a viewer -->
             <template v-if="!readOnly">
             <button
-              class="opacity-0 group-hover:opacity-60 hover:!opacity-100 transition-opacity p-1 rounded"
+              class="opacity-0 group-hover:opacity-60 group-focus-within:opacity-60 pointer-coarse:opacity-60 hover:!opacity-100 focus-visible:!opacity-100 transition-opacity p-1 rounded"
               title="Add sub-task"
               @click="addingSubtaskFor = task.id; newSubtaskTitle = ''">
               <Icon name="lucide:plus" class="w-3.5 h-3.5" />
             </button>
             <button
-              class="opacity-0 group-hover:opacity-60 hover:!opacity-100 transition-opacity p-1 rounded"
+              class="opacity-0 group-hover:opacity-60 group-focus-within:opacity-60 pointer-coarse:opacity-60 hover:!opacity-100 focus-visible:!opacity-100 transition-opacity p-1 rounded"
               title="Edit" @click="emit('edit', task)">
               <Icon name="lucide:pencil" class="w-3.5 h-3.5" />
             </button>
             <Icon v-if="taskSavingId === task.id" name="lucide:loader-circle" class="w-3 h-3 animate-spin text-muted-foreground flex-shrink-0" />
             <button
-              v-else class="opacity-0 group-hover:opacity-60 hover:!opacity-100 hover:text-destructive transition-opacity p-1 rounded"
+v-else :aria-label="`Delete ${tx(task.title)}`"
+              title="Delete" class="opacity-0 group-hover:opacity-60 group-focus-within:opacity-60 pointer-coarse:opacity-60 hover:!opacity-100 focus-visible:!opacity-100 hover:text-destructive transition-opacity p-1 rounded"
               @click="emit('remove', task)">
               <Icon name="lucide:trash" class="w-3.5 h-3.5" />
             </button>
@@ -142,7 +143,7 @@ const subtasksOf       = (parentId: number) => batchSubtasksOf(props.tasks, pare
               class="group flex items-center gap-2 rounded-lg px-2 py-1 hover:bg-muted/30 transition-colors"
               :class="sub.completed_at ? 'opacity-60' : ''"
             >
-              <button :disabled="readOnly" class="flex-shrink-0" @click="emit('toggle', sub)">
+              <button :aria-label="`Done: ${sub.title}`" :aria-pressed="!!sub.completed_at" :disabled="readOnly" class="flex-shrink-0" @click="emit('toggle', sub)">
                 <Icon v-if="sub.completed_at" name="lucide:circle-check" class="w-4 h-4 text-good" />
                 <Icon v-else name="lucide:circle" class="w-4 h-4 text-muted-foreground/40 hover:text-primary" />
               </button>
@@ -156,13 +157,14 @@ const subtasksOf       = (parentId: number) => batchSubtasksOf(props.tasks, pare
               </span>
               <template v-if="!readOnly">
               <button
-                class="opacity-0 group-hover:opacity-60 hover:!opacity-100 transition-opacity p-1 rounded"
+                class="opacity-0 group-hover:opacity-60 group-focus-within:opacity-60 pointer-coarse:opacity-60 hover:!opacity-100 focus-visible:!opacity-100 transition-opacity p-1 rounded"
                 title="Edit" @click="emit('edit', sub)">
                 <Icon name="lucide:pencil" class="w-3 h-3" />
               </button>
               <Icon v-if="taskSavingId === sub.id" name="lucide:loader-circle" class="w-3 h-3 animate-spin text-muted-foreground flex-shrink-0" />
               <button
-                v-else class="opacity-0 group-hover:opacity-60 hover:!opacity-100 hover:text-destructive transition-opacity p-1 rounded"
+v-else :aria-label="`Delete ${sub.title}`"
+                title="Delete" class="opacity-0 group-hover:opacity-60 group-focus-within:opacity-60 pointer-coarse:opacity-60 hover:!opacity-100 focus-visible:!opacity-100 hover:text-destructive transition-opacity p-1 rounded"
                 @click="emit('remove', sub)">
                 <Icon name="lucide:trash" class="w-3 h-3" />
               </button>
@@ -192,7 +194,7 @@ const subtasksOf       = (parentId: number) => batchSubtasksOf(props.tasks, pare
           class="flex-1 text-sm bg-transparent border-0 border-b border-transparent focus:border-primary focus:outline-none py-1 placeholder:text-muted-foreground/50"
           placeholder="Add a task… (Enter to save)"
           @keydown.enter="emit('add-task')" />
-        <Button size="sm" variant="ghost" :disabled="!newTaskTitle.trim() || addingTask" @click="emit('add-task')">
+        <Button aria-label="Add" size="sm" variant="ghost" :disabled="!newTaskTitle.trim() || addingTask" @click="emit('add-task')">
           <Icon v-if="addingTask" name="lucide:loader-circle" class="w-4 h-4 animate-spin" />
           <Icon v-else name="lucide:plus" class="w-4 h-4" />
         </Button>

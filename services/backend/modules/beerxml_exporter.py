@@ -4,6 +4,7 @@ BeerXML Exporter Module
 This module provides functionality to export brewing recipes to BeerXML format.
 """
 
+import re
 import xml.etree.ElementTree as ET
 from typing import List, Optional, Any
 # defusedxml's minidom only for the pretty-print re-parse below. That input is
@@ -19,6 +20,25 @@ class BeerXMLExportError(Exception):
 
 
 GRAMS_PER_KILOGRAM = 1000.0
+MILLILITRES_PER_LITRE = 1000.0
+
+_SHOWN_AMOUNT = re.compile(r"^\s*(\d+(?:[.,]\d+)?)\s*([^\W\d_].*?)\s*$")
+MILLILITRE_WORDS = {"ml", "millilitre", "millilitres", "milliliter", "milliliters"}
+LITRE_WORDS = {"l", "lt", "ltr", "litre", "litres", "liter", "liters"}
+
+
+def shown_unit_of_same_number(amount: Any, display_amount: Optional[str]) -> Optional[str]:
+    """The unit a row's display text gives to the very number in ``amount``.
+
+    "2 items" beside 2 answers "items"; "1 tsp" beside 4.93 (which is that
+    teaspoon in millilitres) answers None, and so does a row without the text.
+    """
+    shown = _SHOWN_AMOUNT.match(display_amount or "")
+    if not shown or not amount:
+        return None
+    if abs(float(shown.group(1).replace(",", ".")) - amount) >= 0.01 * amount:
+        return None
+    return shown.group(2).lower()
 
 
 def _grams_to_kg(amount: Any) -> Any:
@@ -179,6 +199,22 @@ def _export_yeast(parent: ET.Element, yeast: models.RecipeYeast) -> None:
     _add_element(yeast_elem, "CULTURE_DATE", yeast.culture_date)
 
 
+def _misc_amount(misc: models.RecipeMisc) -> Any:
+    """A misc's AMOUNT: kilograms when weighed, litres when not (#153, #165).
+
+    A row counted in something else ("2 items") keeps its number, as other
+    brewing programs write it.
+    """
+    if misc.amount is None:
+        return None
+    if misc.amount_is_weight:
+        return _grams_to_kg(misc.amount)
+    unit = shown_unit_of_same_number(misc.amount, misc.display_amount)
+    if unit is not None and unit not in MILLILITRE_WORDS:
+        return misc.amount
+    return misc.amount / MILLILITRES_PER_LITRE
+
+
 def _export_misc(parent: ET.Element, misc: models.RecipeMisc) -> None:
     """Export a miscellaneous ingredient to BeerXML format"""
     misc_elem = ET.SubElement(parent, "MISC")
@@ -190,7 +226,7 @@ def _export_misc(parent: ET.Element, misc: models.RecipeMisc) -> None:
     _add_element(
         misc_elem,
         "AMOUNT",
-        _grams_to_kg(misc.amount) if misc.amount_is_weight else misc.amount,
+        _misc_amount(misc),
     )
     _add_element(misc_elem, "TIME", misc.time)
 
@@ -260,8 +296,7 @@ def _export_recipe(parent: ET.Element, recipe: models.Recipes) -> None:
     _add_element(recipe_elem, "SECONDARY_AGE", recipe.secondary_age)
     _add_element(recipe_elem, "SECONDARY_TEMP", recipe.secondary_temp)
     _add_element(recipe_elem, "TERTIARY_AGE", recipe.tertiary_age)
-    # Some deployments don't store tertiary temperature; fall back to None when absent
-    _add_element(recipe_elem, "TERTIARY_TEMP", getattr(recipe, "tertiary_temp", None))
+    _add_element(recipe_elem, "TERTIARY_TEMP", recipe.tertiary_temp)
     _add_element(recipe_elem, "AGE", recipe.age)
     _add_element(recipe_elem, "AGE_TEMP", recipe.age_temp)
     _add_element(recipe_elem, "CARBONATION_USED", recipe.carbonation_used)

@@ -1112,6 +1112,32 @@ def _build_recipe_hops(
         )
 
 
+_WEIGHTS_IN_GRAMS = {"g": 1.0, "kg": 1000.0, "mg": 0.001}
+_VOLUMES_IN_ML = {"ml": 1.0, "l": 1000.0}
+
+
+def _recipe_line_amount(bf: Dict[str, Any], *, no_unit: Optional[bool]) -> Dict[str, Any]:
+    """Amount, unit and text of a recipe's yeast or misc line (#166).
+
+    The app keeps grams or millilitres and says which in ``amount_is_weight``.
+    ``no_unit`` is the flag for a line that is neither: False for a yeast,
+    where it means packs, and None for a misc. A misc's other units (tsp,
+    items) have no place but the text beside the number, so they go there.
+    """
+    amount = _as_float(bf.get("amount"))
+    shown = _as_str(bf.get("displayAmount"))
+    unit = (_as_str(bf.get("unit")) or "").strip()
+    for units, weighed in ((_WEIGHTS_IN_GRAMS, True), (_VOLUMES_IN_ML, False)):
+        factor = units.get(unit.lower())
+        if factor is not None:
+            if amount is not None and factor != 1.0:
+                amount = round(amount * factor, 6)
+            return {"amount": amount, "amount_is_weight": weighed, "display_amount": shown}
+    if no_unit is None and unit and amount is not None and not shown:
+        shown = f"{amount:g} {unit}"
+    return {"amount": amount, "amount_is_weight": no_unit, "display_amount": shown}
+
+
 def _build_recipe_yeasts(
     session: Session,
     recipe: Recipes,
@@ -1127,8 +1153,7 @@ def _build_recipe_yeasts(
                 name=_as_str(bf.get("name")),
                 type=_as_str(bf.get("type")),
                 form=_as_str(bf.get("form")),
-                amount=_as_float(bf.get("amount")),
-                amount_is_weight=False,
+                **_recipe_line_amount(bf, no_unit=False),
                 laboratory=_as_str(bf.get("laboratory")),
                 product_id=_as_str(bf.get("productId")),
                 min_temperature=_as_float(bf.get("minTemp")),
@@ -1136,7 +1161,6 @@ def _build_recipe_yeasts(
                 flocculation=_as_str(bf.get("flocculation")),
                 attenuation=_as_float(bf.get("attenuation")),
                 notes=_as_str(bf.get("description")),
-                display_amount=_as_str(bf.get("displayAmount")),
             )
         )
 
@@ -1156,12 +1180,10 @@ def _build_recipe_miscs(
                 name=_as_str(bf.get("name")),
                 type=_as_str(bf.get("type")),
                 use=_as_str(bf.get("use")),
-                amount_is_weight=False,
+                **_recipe_line_amount(bf, no_unit=None),
                 use_for=_as_str(bf.get("useFor")),
                 notes=_as_str(bf.get("notes")),
-                amount=_as_float(bf.get("amount")),
                 time=_as_float(bf.get("time")),
-                display_amount=_as_str(bf.get("displayAmount")),
                 stage=_as_str(bf.get("use")),
                 duration=_as_int(bf.get("time")),
             )

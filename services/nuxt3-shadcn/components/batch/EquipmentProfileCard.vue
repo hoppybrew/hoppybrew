@@ -88,7 +88,7 @@ defineEmits<{ (e: 'edit'): void }>()
           <Icon name="mdi:kettle" class="h-5 w-5 text-stage-brewing" />
           Equipment
         </CardTitle>
-        <Button v-if="!readOnly" variant="ghost" size="sm" @click="$emit('edit')">
+        <Button v-if="!readOnly" aria-label="Edit" variant="ghost" size="sm" @click="$emit('edit')">
           <Icon name="mdi:pencil" class="h-4 w-4" />
         </Button>
       </div>
@@ -105,7 +105,7 @@ defineEmits<{ (e: 'edit'): void }>()
               Max Capacity
               <Tooltip>
                 <TooltipTrigger as-child>
-                  <button type="button" class="inline-flex">
+                  <button aria-label="About: Max Capacity" type="button" class="inline-flex">
                     <Icon name="mdi:help-circle-outline" class="h-3.5 w-3.5 text-muted-foreground/70 cursor-help" />
                   </button>
                 </TooltipTrigger>
@@ -123,7 +123,7 @@ defineEmits<{ (e: 'edit'): void }>()
               Brewhouse Eff.
               <Tooltip>
                 <TooltipTrigger as-child>
-                  <button type="button" class="inline-flex">
+                  <button aria-label="About: Brewhouse Eff." type="button" class="inline-flex">
                     <Icon name="mdi:help-circle-outline" class="h-3.5 w-3.5 text-muted-foreground/70 cursor-help" />
                   </button>
                 </TooltipTrigger>
@@ -162,7 +162,7 @@ defineEmits<{ (e: 'edit'): void }>()
               Evaporation Rate
               <Tooltip>
                 <TooltipTrigger as-child>
-                  <button type="button" class="inline-flex">
+                  <button aria-label="About: Evaporation Rate" type="button" class="inline-flex">
                     <Icon name="mdi:help-circle-outline" class="h-3.5 w-3.5 text-muted-foreground/70 cursor-help" />
                   </button>
                 </TooltipTrigger>
@@ -181,7 +181,7 @@ defineEmits<{ (e: 'edit'): void }>()
               Trub/Chiller Loss
               <Tooltip>
                 <TooltipTrigger as-child>
-                  <button type="button" class="inline-flex">
+                  <button aria-label="About: Trub/Chiller Loss" type="button" class="inline-flex">
                     <Icon name="mdi:help-circle-outline" class="h-3.5 w-3.5 text-muted-foreground/70 cursor-help" />
                   </button>
                 </TooltipTrigger>
